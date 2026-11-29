@@ -11,6 +11,7 @@ export interface Note {
   content: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
+
   /** Set when the note is in the trash */
   deletedAt?: Timestamp;
 }

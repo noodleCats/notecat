@@ -14,7 +14,6 @@ import { variables } from "@/data/variables";
 import { setupLifecycle } from "@/data/lifecycle";
 import { createDebouncer } from "@/lib/debounce";
 import { getByteSize } from "@/lib/stats";
-import type { Finite } from "@/shared/finite";
 
 const ACTIVE_NOTE_ID_STORAGE_KEY = "active-note-id";
 const SAVE_DEBOUNCE_DELAY_MS = 1_000;
@@ -50,7 +49,7 @@ class Notekeeper {
     this.notes.find((note) => note.id === this.selectedNoteId) ?? null,
   );
   public unsavedEditsPresent = $state(false);
-  public byteSize = $state(0 as Finite);
+  public byteSize = $state(0);
 
   async start(): Promise<Result<void>> {
     const cleanup = setupLifecycle({
@@ -323,7 +322,7 @@ class Notekeeper {
   private sumByteSizes(): void {
     let total = 0;
     for (const size of this.noteByteSizes.values()) total += size;
-    this.byteSize = total as Finite;
+    this.byteSize = total;
   }
 
   private restoreSelection(): void {

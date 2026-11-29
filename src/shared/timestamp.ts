@@ -1,4 +1,6 @@
-export type Timestamp = number & { readonly __brand: "Timestamp" };
+import type { Branded } from "@/types/brand";
+
+export type Timestamp = Branded<number, "Timestamp">;
 
 // this does allow dates up into the *distant* future
 // and who knows if JavaScript will still exist by that point but who cares
@@ -13,6 +15,7 @@ export function isValidTimestamp(value: unknown): value is Timestamp {
   );
 }
 
+/** Typed wrapper over `Date.now` */
 export function getCurrentTime(): Timestamp {
   return Date.now() as Timestamp;
 }

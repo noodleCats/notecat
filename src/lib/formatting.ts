@@ -1,7 +1,11 @@
-import type { Finite } from "@/shared/finite";
 import type { Timestamp } from "@/shared/timestamp";
 
-const DATA_SIZE_TIERS = [
+const DATA_SIZE_TIERS: {
+  limit: number;
+  divisor: number;
+  unit: string;
+  singular?: string;
+}[] = [
   {
     limit: 1_000,
     divisor: 1,
@@ -14,11 +18,16 @@ const DATA_SIZE_TIERS = [
     unit: "kB",
   },
   {
-    limit: Infinity,
+    limit: 1_000_000_000,
     divisor: 1_000_000,
     unit: "MB",
   },
-];
+  {
+    limit: Infinity,
+    divisor: 1_000_000_000,
+    unit: "GB",
+  },
+] as const;
 
 const RELATIVE_TIME_FORMAT = new Intl.RelativeTimeFormat(undefined, {
   numeric: "always",
@@ -49,7 +58,9 @@ export function formatCount(count: number, noun: string): string {
   return `${count} ${noun}${Math.abs(count) === 1 ? "" : "s"}`;
 }
 
-export function formatByteSize(bytes: Finite): string {
+export function formatByteSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return "Invalid size";
+
   for (const tier of DATA_SIZE_TIERS) {
     const value = bytes / tier.divisor;
     const rounded = Math.round(value * 10) / 10;
@@ -67,14 +78,24 @@ export function formatByteSize(bytes: Finite): string {
   return "Invalid size";
 }
 
+/**
+ * Absolute date in user's locale long format, e.g.
+ * "November 29, 2026 at 4:01 PM" for `en-US` or
+ * "29 November 2026 at 16:01" for `en-UK`
+ */
 export function formatDate(timestamp: Timestamp): string {
   return DATE_FORMAT.format(timestamp);
 }
 
+/**
+ * Absolute date in user's locale short format, e.g.
+ * "Nov 29, 2026" for `en-US`
+ */
 export function formatShortDate(timestamp: Timestamp): string {
   return SHORT_DATE_FORMAT.format(timestamp);
 }
 
+/** Relative date, e.g. "just now", "5 minutes ago", "3 hours ago", "6 weeks ago" */
 export function formatRelativeDate(
   timestamp: Timestamp,
   relativeTo: Timestamp,
@@ -97,7 +118,7 @@ export function formatRelativeDate(
   return "just now";
 }
 
-/** Compact age for tight spaces, e.g. "now", "5m", "3h", "43d" */
+/** Compact relative date for tight spaces, e.g. "now", "5m", "3h", "6w" */
 export function formatShortRelativeDate(
   timestamp: Timestamp,
   relativeTo: Timestamp,
@@ -113,6 +134,7 @@ export function formatShortRelativeDate(
   return "now";
 }
 
+/** Formats a preview of content to show in places like list items */
 export function formatPreview(content: string): string {
   const head = content.slice(0, PREVIEW_MAX_LENGTH * 4);
   for (const line of head.split("\n")) {
