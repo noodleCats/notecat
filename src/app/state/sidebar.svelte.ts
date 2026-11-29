@@ -1,4 +1,5 @@
 import { variables } from "@/data/variables";
+import { narrowLayout } from "./layout.svelte";
 
 type SidebarVisibility = "visible" | "hidden";
 
@@ -25,6 +26,11 @@ export const sidebarState = $state({
   visibility: convertToVisibility(
     variables.session.get(SIDEBAR_VISIBILITY_STORAGE_KEY),
   ),
+  /**
+   * Whether the sidebar is open over the editor in the narrow layout. Kept
+   * apart from `visibility`, so a phone doesn't inherit the desktop choice
+   */
+  overlayOpen: false,
   trashOpen: false,
   /** Filters the note list; not persisted */
   searchQuery: "",
@@ -51,7 +57,22 @@ export function setSidebarVisibility(value: SidebarVisibility) {
   );
 }
 
+/** Whether the sidebar is showing, in whichever layout is current */
+export function isSidebarShown(): boolean {
+  return narrowLayout.current
+    ? sidebarState.overlayOpen
+    : sidebarState.visibility === "visible";
+}
+
+export function setSidebarOverlayOpen(value: boolean) {
+  sidebarState.overlayOpen = value;
+}
+
 export function toggleSidebarVisibility() {
+  if (narrowLayout.current) {
+    setSidebarOverlayOpen(!sidebarState.overlayOpen);
+    return;
+  }
   setSidebarVisibility(
     sidebarState.visibility === "visible" ? "hidden" : "visible",
   );

@@ -5,9 +5,12 @@
   import X from "@lucide/svelte/icons/x";
   import { notekeeper } from "@/app/notekeeper.svelte";
   import { createNoteAndFocus } from "@/app/commands";
+  import { narrowLayout } from "@/app/state/layout.svelte";
   import {
     sidebarState,
+    isSidebarShown,
     setSearchQuery,
+    setSidebarOverlayOpen,
     setSidebarWidth,
   } from "@/app/state/sidebar.svelte";
   import { searchNotes } from "@/lib/search";
@@ -24,7 +27,8 @@
   );
   const notes = $derived(listItems.map(({ note }) => note));
   const activeNote = $derived(notekeeper.activeNote);
-  const sidebarVisible = $derived(sidebarState.visibility === "visible");
+  const sidebarVisible = $derived(isSidebarShown());
+  const narrow = $derived(narrowLayout.current);
 
   // The note list is a single Tab stop; arrow keys move between rows.
   // The stop is the last row focused, else the active note, else the first.
@@ -93,6 +97,12 @@
       return;
     }
     event.preventDefault();
+  }
+
+  function onSidebarKeydown(event: KeyboardEvent) {
+    if (!narrow || event.defaultPrevented || event.key !== "Escape") return;
+    event.preventDefault();
+    setSidebarOverlayOpen(false);
   }
 
   function clearSearch() {
@@ -175,12 +185,15 @@
   });
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape, delegated from its controls) -->
 <aside
   class="flex flex-col overflow-hidden border-r border-border bg-bg-sidebar"
   class:collapsed={!sidebarVisible}
+  class:narrow
   inert={!sidebarVisible}
   id="sidebar"
   bind:this={sidebar}
+  onkeydown={onSidebarKeydown}
 >
   <div class="flex items-center gap-1 border-b border-border px-2 py-1.5">
     <search
@@ -257,12 +270,24 @@
 
   <SidebarFooter />
 </aside>
+{#if narrow}
+  <!-- Tapping beside the floating sidebar dismisses it; Escape does too -->
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div
+    id="sidebar-backdrop"
+    class="absolute inset-0 z-10 bg-black/40"
+    class:open={sidebarVisible}
+    aria-hidden="true"
+    onclick={() => setSidebarOverlayOpen(false)}
+  ></div>
+{/if}
 <!-- Window splitter pattern: a focusable separator is interactive -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   class="relative -mx-1.5 w-3 cursor-col-resize"
-  class:hidden={!sidebarVisible}
+  class:hidden={!sidebarVisible || narrow}
   id="resizer"
   role="separator"
   aria-label="Resize sidebar"
@@ -303,9 +328,54 @@
     transition-delay: 0s;
   }
 
+  #sidebar.narrow {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    z-index: 20;
+    width: min(20rem, 85%) !important;
+    min-width: 0;
+    box-shadow:
+      0 20px 25px -5px rgb(0 0 0 / 0.1),
+      0 8px 10px -6px rgb(0 0 0 / 0.1);
+    transition: translate var(--default-transition-duration) ease-out;
+  }
+
+  /* Hidden only once it has slid out of view */
+  #sidebar.narrow.collapsed {
+    width: min(20rem, 85%) !important;
+    border-right-width: 1px;
+    translate: -100%;
+    visibility: hidden;
+    transition:
+      translate var(--default-transition-duration) ease-in,
+      visibility 0s var(--default-transition-duration);
+  }
+
+  /* The panel moves as a whole, so its contents stay put */
+  #sidebar.narrow > :global(*) {
+    opacity: 1;
+    visibility: inherit;
+    transition: none;
+  }
+
+  #sidebar-backdrop {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--default-transition-duration);
+
+    &.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #sidebar,
-    #sidebar > :global(*) {
+    #sidebar.narrow,
+    #sidebar.narrow.collapsed,
+    #sidebar > :global(*),
+    #sidebar-backdrop {
       transition: none;
     }
   }

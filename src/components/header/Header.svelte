@@ -1,13 +1,13 @@
 <script lang="ts">
   import PanelLeft from "@lucide/svelte/icons/panel-left";
   import { toggleSidebar } from "@/app/commands";
-  import { sidebarState } from "@/app/state/sidebar.svelte";
+  import { isSidebarShown } from "@/app/state/sidebar.svelte";
   import Icon from "@/components/ui/Icon.svelte";
   import MainMenu from "@/components/header/MainMenu.svelte";
   import NoteStatus from "@/components/header/NoteStatus.svelte";
   import notecatLogo from "@/assets/logo.svg?raw";
 
-  const sidebarVisible = $derived(sidebarState.visibility === "visible");
+  const sidebarVisible = $derived(isSidebarShown());
 </script>
 
 <header id="header" class="flex items-center border-b border-border px-4 py-2">
