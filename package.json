@@ -14,7 +14,7 @@
     "test": "vitest"
   },
   "devDependencies": {
-    "@lucide/svelte": "^1.81.0",
+    "@lucide/svelte": "^1.84.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/svelte": "^5.0.9",
