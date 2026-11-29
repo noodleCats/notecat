@@ -18,7 +18,7 @@
     <button
       type="button"
       class="cursor-pointer rounded-sm p-1.5 text-icon transition-colors hover:bg-bg-hover hover:text-icon-hover"
-      title={sidebarVisible ? "Hide sidebar" : "Show sidebar"}
+      title="{sidebarVisible ? 'Hide sidebar' : 'Show sidebar'} (Ctrl+B)"
       aria-label="Sidebar"
       aria-expanded={sidebarVisible}
       aria-controls="sidebar"

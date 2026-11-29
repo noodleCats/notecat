@@ -10,10 +10,8 @@
     openQuickSwitcher,
     trashActiveNote,
     openRepo,
-    toggleSidebar,
     toggleMonospace,
   } from "@/app/commands";
-  import { isSidebarShown } from "@/app/state/sidebar.svelte";
   import { editorState } from "@/app/state/editor.svelte";
   import { menuState } from "@/app/state/menu.svelte";
   import Menubar from "@/components/ui/menu/Menubar.svelte";
@@ -66,10 +64,6 @@
   <Menu label="view">
     <MenuItem shortcut={{ key: "K", ctrl: true }} onclick={openQuickSwitcher}>
       Search notes…
-    </MenuItem>
-
-    <MenuItem shortcut={{ key: "B", ctrl: true }} onclick={toggleSidebar}>
-      {isSidebarShown() ? "Hide sidebar" : "Show sidebar"}
     </MenuItem>
 
     <MenuItem shortcut={{ key: "M", ctrl: true }} onclick={toggleMonospace}>
