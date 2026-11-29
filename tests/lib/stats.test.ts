@@ -15,6 +15,23 @@ describe("getWordCount", () => {
     expect(getWordCount("АБВГД\u00A0世界\u2003don't foo:bar 👋")).toBe(5);
     expect(getWordCount("one two three")).toBe(3);
   });
+
+  it("ignores standalone symbols like Markdown markers", () => {
+    expect(getWordCount("# Title\n* item & more | … «quote»")).toBe(4);
+  });
+
+  it("keeps numbers and abbreviations whole", () => {
+    expect(getWordCount("3.14 1,000 e.g.")).toBe(3);
+  });
+
+  it("segments languages written without spaces", () => {
+    expect(getWordCount("我喜欢吃苹果")).toBe(4);
+    expect(getWordCount("สวัสดีครับ")).toBe(2);
+  });
+
+  it("counts each emoji, including ZWJ sequences, once", () => {
+    expect(getWordCount("👨‍👩‍👧‍👦 👋👋 ok")).toBe(4);
+  });
 });
 
 describe("getByteSize", () => {

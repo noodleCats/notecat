@@ -1,6 +1,7 @@
 import { countGraphemes } from "unicode-segmenter/grapheme";
 
-const WORD_REGEX = /[^\s.,;!?/\\()[\]{}"“”—\-`]+/gu;
+const wordSegmenter = new Intl.Segmenter(undefined, { granularity: "word" });
+const EMOJI_REGEX = /\p{Extended_Pictographic}/u;
 
 export function getCharacterCount(text: string): number {
   return countGraphemes(text);
@@ -8,7 +9,9 @@ export function getCharacterCount(text: string): number {
 
 export function getWordCount(text: string): number {
   let count = 0;
-  while (WORD_REGEX.test(text)) count += 1;
+  for (const { segment, isWordLike } of wordSegmenter.segment(text)) {
+    if (isWordLike || EMOJI_REGEX.test(segment)) count += 1;
+  }
   return count;
 }
 
