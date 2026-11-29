@@ -1,7 +1,7 @@
+import { type Result, ResultAsync, err, ok, okAsync } from "neverthrow";
 import { type Note, isTrashed, newNote } from "@/shared/note";
 import { getCurrentTime } from "@/shared/timestamp";
 import { type UUIDv4, isValidUUID } from "@/shared/uuid";
-import { type Result, err, ok } from "@/shared/result";
 import {
   deleteTrashedNotes,
   getAllNotes,
@@ -10,6 +10,7 @@ import {
   saveNote,
   trashStoredNote,
 } from "@/data/storage";
+import type { DBError } from "@/data/db";
 import { variables } from "@/data/variables";
 import { setupLifecycle } from "@/data/lifecycle";
 import { createDebouncer } from "@/lib/debounce";
@@ -32,13 +33,13 @@ class Notekeeper {
   private selectedNoteId = $state<UUIDv4 | null>(null);
   private editRevision = 0;
   private consecutiveSaveFailures = 0;
-  private saveInProgress: Promise<Result<void>> | undefined;
+  private saveInProgress: ResultAsync<void, DBError> | undefined;
   private saveScheduler = createDebouncer(
     () => void this.saveActiveNote(),
     SAVE_DEBOUNCE_DELAY_MS,
     MAX_SAVE_DEBOUNCE_DELAY_MS,
   );
-  private refreshInProgress: Promise<Result<void>> | undefined;
+  private refreshInProgress: ResultAsync<void, DBError> | undefined;
   private refreshRequested = false;
   /** Stored size of each note, so a save only re-measures the note it wrote */
   private noteByteSizes = new Map<UUIDv4, number>();
@@ -51,7 +52,7 @@ class Notekeeper {
   public unsavedEditsPresent = $state(false);
   public byteSize = $state(0);
 
-  async start(): Promise<Result<void>> {
+  start(): ResultAsync<void, DBError> {
     const cleanup = setupLifecycle({
       onNotesChanged: () => void this.refreshNotes(),
       hasUnsavedEdits: () => this.unsavedEditsPresent,
@@ -63,73 +64,57 @@ class Notekeeper {
     };
     import.meta.hot?.dispose(dispose);
 
-    const result = await this.refreshNotes();
-    if (!result.ok) {
-      dispose();
-      return err(
-        new Error(`Failed to load notes: ${result.error.message}`, {
-          cause: result.error,
-        }),
-      );
-    }
-    this.restoreSelection();
-    return ok();
+    return this.refreshNotes()
+      .map(() => this.restoreSelection())
+      .orTee(dispose);
   }
 
-  async createNote(title?: string, content?: string): Promise<Result<string>> {
-    const flushResult = await this.flushEdits();
-    if (!flushResult.ok) return flushResult;
-
-    const note = newNote(title, content);
-    const result = await saveNote(note);
-    if (!result.ok) {
-      console.error("Failed to create note:", result.error);
-      return result;
-    }
-
-    const refreshResult = await this.refreshNotes();
-    if (!refreshResult.ok) return refreshResult;
-    this.selectLoadedNote(note.id);
-    return ok(note.id);
+  createNote(title?: string, content?: string): ResultAsync<UUIDv4, DBError> {
+    return this.flushEdits().andThen(() => {
+      const note = newNote(title, content);
+      return saveNote(note)
+        .orTee((error) => console.error("Failed to create note:", error))
+        .andThen(() => this.refreshNotes())
+        .map(() => {
+          this.selectLoadedNote(note.id);
+          return note.id;
+        });
+    });
   }
 
-  async trashNote(noteId: UUIDv4): Promise<Result<void>> {
-    if (this.selectedNoteId === noteId) {
-      // Persist pending edits so they end up in the trash with the note
-      const flushResult = await this.flushEdits();
-      if (!flushResult.ok) return flushResult;
-      // Deselect before saving so a new edit can't save over the trashed copy
-      this.clearSelection();
-    }
+  trashNote(noteId: UUIDv4): ResultAsync<void, DBError> {
+    const prepared: ResultAsync<void, DBError> =
+      this.selectedNoteId === noteId
+        ? // Persist pending edits so they end up in the trash with the note.
+          // Deselect before saving so a new edit can't save over the trashed copy
+          this.flushEdits().map(() => this.clearSelection())
+        : okAsync();
 
-    // Trash the stored copy, not ours, so edits saved by another tab survive
-    const result = await trashStoredNote(noteId, getCurrentTime());
-    if (!result.ok) {
-      console.error("Failed to move note to trash:", result.error);
-      return result;
-    }
-    return this.refreshNotes();
+    return (
+      prepared
+        // Trash the stored copy, not ours, so edits saved by another tab survive
+        .andThen(() =>
+          trashStoredNote(noteId, getCurrentTime()).orTee((error) =>
+            console.error("Failed to move note to trash:", error),
+          ),
+        )
+        .andThen(() => this.refreshNotes())
+    );
   }
 
-  async restoreNote(noteId: UUIDv4): Promise<Result<void>> {
+  restoreNote(noteId: UUIDv4): ResultAsync<void, DBError> {
     // Restore the stored copy so a note deleted forever elsewhere stays gone.
     // Bump updatedAt so the restored note shows up at the top of the list
-    const result = await restoreStoredNote(noteId, getCurrentTime());
-    if (!result.ok) {
-      console.error("Failed to restore note:", result.error);
-      return result;
-    }
-    return this.refreshNotes();
+    return restoreStoredNote(noteId, getCurrentTime())
+      .orTee((error) => console.error("Failed to restore note:", error))
+      .andThen(() => this.refreshNotes());
   }
 
   /** Permanently deletes a note, if it's still in the trash */
-  async deleteNote(noteId: UUIDv4): Promise<Result<void>> {
-    const result = await deleteTrashedNotes([noteId]);
-    if (!result.ok) {
-      console.error("Failed to delete note:", result.error);
-      return result;
-    }
-    return this.refreshNotes();
+  deleteNote(noteId: UUIDv4): ResultAsync<void, DBError> {
+    return deleteTrashedNotes([noteId])
+      .orTee((error) => console.error("Failed to delete note:", error))
+      .andThen(() => this.refreshNotes());
   }
 
   /**
@@ -137,13 +122,10 @@ class Notekeeper {
    * trash since. Pass the IDs the user confirmed, not the current trash,
    * so notes trashed elsewhere in the meantime aren't swept up too
    */
-  async emptyTrash(noteIds: UUIDv4[]): Promise<Result<void>> {
-    const result = await deleteTrashedNotes(noteIds);
-    if (!result.ok) {
-      console.error("Failed to empty trash:", result.error);
-      return result;
-    }
-    return this.refreshNotes();
+  emptyTrash(noteIds: UUIDv4[]): ResultAsync<void, DBError> {
+    return deleteTrashedNotes(noteIds)
+      .orTee((error) => console.error("Failed to empty trash:", error))
+      .andThen(() => this.refreshNotes());
   }
 
   /** Live and trashed notes together, e.g. for a full export */
@@ -151,20 +133,15 @@ class Notekeeper {
     return [...this.notes, ...this.trash];
   }
 
-  async importNotes(notes: Note[]): Promise<Result<void>> {
-    const flushResult = await this.flushEdits();
-    if (!flushResult.ok) return flushResult;
-
-    const result = await replaceAllNotes(notes.map((note) => ({ ...note })));
-    if (!result.ok) {
-      console.error("Failed to import notes:", result.error);
-      return result;
-    }
-
-    const refreshResult = await this.refreshNotes();
-    if (!refreshResult.ok) return refreshResult;
-    this.clearSelection();
-    return ok();
+  importNotes(notes: Note[]): ResultAsync<void, DBError> {
+    return this.flushEdits()
+      .andThen(() =>
+        replaceAllNotes(notes.map((note) => ({ ...note }))).orTee((error) =>
+          console.error("Failed to import notes:", error),
+        ),
+      )
+      .andThen(() => this.refreshNotes())
+      .map(() => this.clearSelection());
   }
 
   updateActiveNote(field: EditableField, value: string): void {
@@ -180,38 +157,35 @@ class Notekeeper {
     this.saveScheduler.schedule();
   }
 
-  saveActiveNote(): Promise<Result<void>> {
+  saveActiveNote(): ResultAsync<void, DBError> {
     return this.flushEdits();
   }
 
-  async closeActiveNote(): Promise<Result<void>> {
-    const flushResult = await this.flushEdits();
-    if (!flushResult.ok) return flushResult;
-    this.clearSelection();
-    return ok();
+  closeActiveNote(): ResultAsync<void, DBError> {
+    return this.flushEdits().map(() => this.clearSelection());
   }
 
-  async selectNote(noteId: UUIDv4): Promise<Result<void>> {
-    const flushResult = await this.flushEdits();
-    if (!flushResult.ok) return flushResult;
-
-    if (this.notes.some(({ id }) => id === noteId)) {
-      this.selectLoadedNote(noteId);
-    }
-    return ok();
-  }
-
-  private flushEdits(): Promise<Result<void>> {
-    this.saveScheduler.cancel();
-    if (!this.unsavedEditsPresent) return Promise.resolve(ok());
-
-    this.saveInProgress ??= this.persistPendingEdits().finally(() => {
-      this.saveInProgress = undefined;
+  selectNote(noteId: UUIDv4): ResultAsync<void, DBError> {
+    return this.flushEdits().andTee(() => {
+      if (this.notes.some(({ id }) => id === noteId)) {
+        this.selectLoadedNote(noteId);
+      }
     });
+  }
+
+  private flushEdits(): ResultAsync<void, DBError> {
+    this.saveScheduler.cancel();
+    if (!this.unsavedEditsPresent) return okAsync();
+
+    this.saveInProgress ??= new ResultAsync(
+      this.persistPendingEdits().finally(() => {
+        this.saveInProgress = undefined;
+      }),
+    );
     return this.saveInProgress;
   }
 
-  private async persistPendingEdits(): Promise<Result<void>> {
+  private async persistPendingEdits(): Promise<Result<void, DBError>> {
     while (this.unsavedEditsPresent) {
       const note = this.activeNote;
       if (!note) return ok();
@@ -225,7 +199,7 @@ class Notekeeper {
       // oxlint-disable-next-line no-await-in-loop
       const result = await saveNote(snapshot);
 
-      if (!result.ok) {
+      if (result.isErr()) {
         console.error("Failed to save note:", result.error);
         this.scheduleSaveRetry();
         return result;
@@ -247,16 +221,18 @@ class Notekeeper {
     return ok();
   }
 
-  private refreshNotes(): Promise<Result<void>> {
+  private refreshNotes(): ResultAsync<void, DBError> {
     this.refreshRequested = true;
-    this.refreshInProgress ??= this.refreshPendingNotes().finally(() => {
-      this.refreshInProgress = undefined;
-    });
+    this.refreshInProgress ??= new ResultAsync(
+      this.refreshPendingNotes().finally(() => {
+        this.refreshInProgress = undefined;
+      }),
+    );
     return this.refreshInProgress;
   }
 
-  private async refreshPendingNotes(): Promise<Result<void>> {
-    let result: Result<void> = ok();
+  private async refreshPendingNotes(): Promise<Result<void, DBError>> {
+    let result: Result<void, DBError> = ok();
     while (this.refreshRequested) {
       this.refreshRequested = false;
       // keeps older reads from replacing newer state
@@ -266,11 +242,11 @@ class Notekeeper {
     return result;
   }
 
-  private async loadNotes(): Promise<Result<void>> {
+  private async loadNotes(): Promise<Result<void, DBError>> {
     const result = await getAllNotes();
-    if (!result.ok) {
+    if (result.isErr()) {
       console.error("Failed to load notes:", result.error);
-      return result;
+      return err(result.error);
     }
     if (this.refreshRequested) return ok();
 
@@ -358,11 +334,11 @@ class Notekeeper {
 
 let notekeeper!: Notekeeper;
 
-export async function init(): Promise<Result<void>> {
+export function init(): ResultAsync<void, DBError> {
   const instance = new Notekeeper();
-  const result = await instance.start();
-  if (result.ok) notekeeper = instance;
-  return result;
+  return instance.start().andTee(() => {
+    notekeeper = instance;
+  });
 }
 
 export { notekeeper };

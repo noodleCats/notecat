@@ -2,9 +2,10 @@
 // oxlint-disable-next-line import/no-unassigned-import
 import "@/app.css";
 
+import { Result, ResultAsync } from "neverthrow";
 import { mount } from "svelte";
 import { init } from "@/app/notekeeper.svelte";
-import { toError } from "@/shared/result";
+import { describeDBError } from "@/data/db";
 import App from "@/views/App.svelte";
 import ErrorScreen from "@/views/ErrorScreen.svelte";
 
@@ -50,27 +51,54 @@ function hideLoader() {
   setTimeout(() => loadingScreen.remove(), 150);
 }
 
-try {
-  configureServiceWorker();
-  const initResult = await init();
-  if (!initResult.ok) throw initResult.error;
+function toError(value: unknown): Error {
+  return value instanceof Error ? value : new Error(String(value));
+}
 
+function mountApp() {
   // oxlint-disable-next-line no-underscore-dangle
   clearTimeout(window.__loadingTimer);
+  mount(App, { target: MOUNT_TARGET });
+}
 
-  mount(App, {
-    target: MOUNT_TARGET,
-  });
-} catch (err) {
+function mountErrorScreen(error: Error) {
   mount(ErrorScreen, {
     props: {
       title: "Failed to launch",
       content:
         "Notecat encountered an unexpected error when trying to launch. Please try again.",
-      error: toError(err),
+      error,
     },
     target: MOUNT_TARGET,
   });
-} finally {
-  hideLoader();
 }
+
+// Turns anything unexpected (sync throws, rejections) into an Err too
+const safeConfigureServiceWorker = Result.fromThrowable(
+  configureServiceWorker,
+  toError,
+);
+const safeInit = ResultAsync.fromThrowable(async () => init(), toError);
+const safeMountApp = Result.fromThrowable(mountApp, toError);
+const safeMountErrorScreen = Result.fromThrowable(mountErrorScreen, toError);
+
+function launch(): ResultAsync<void, Error> {
+  return safeConfigureServiceWorker()
+    .asyncAndThen(safeInit)
+    .andThen((result) =>
+      result.mapErr(
+        (error) =>
+          new Error(`Failed to load notes: ${describeDBError(error)}`, {
+            cause: error,
+          }),
+      ),
+    )
+    .andThen(safeMountApp);
+}
+
+await launch()
+  .orElse(safeMountErrorScreen)
+  .match(hideLoader, (error) => {
+    hideLoader();
+    console.error("Failed to show error screen:", error);
+  });

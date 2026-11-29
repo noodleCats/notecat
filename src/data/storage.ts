@@ -1,45 +1,74 @@
-import { db, NOTES_STORE_NAME } from "./db";
+import { err, ok, ResultAsync } from "neverthrow";
+import {
+  type DBError,
+  getDatabase,
+  NOTES_STORE_NAME,
+  type NotesDB,
+} from "./db";
 import { notifyNotesChanged } from "./channel";
 import { isNote, isNoteArray, isTrashed, type Note } from "@/shared/note";
-import { type Result, tryResult } from "@/shared/result";
 import { type Timestamp } from "@/shared/timestamp";
 import { type UUIDv4 } from "@/shared/uuid";
 
 type PersistenceStatus = "granted" | "denied" | "unavailable";
 
-export function requestPersistentStorage(): Promise<Result<PersistenceStatus>> {
-  return tryResult(async () => {
-    if (!navigator.storage || !navigator.storage.persist) return "unavailable";
-    if (await navigator.storage.persisted()) return "granted";
-    return (await navigator.storage.persist()) ? "granted" : "denied";
-  });
+/**
+ * Runs `run` against the opened database, turning both open failures and
+ * anything `run` throws (sync or async) into a `DBError`
+ */
+function query<T>(
+  op: string,
+  run: (db: NotesDB) => Promise<T>,
+): ResultAsync<T, DBError> {
+  return getDatabase().andThen(
+    ResultAsync.fromThrowable(run, (cause): DBError => ({
+      type: "query-failed",
+      op,
+      cause,
+    })),
+  );
 }
 
-export function getAllNotes(): Promise<Result<Note[]>> {
-  return tryResult(async () => {
-    const notes = (await db.getAll(NOTES_STORE_NAME)).toSorted(
-      (left, right) => right.updatedAt - left.updatedAt,
-    );
-    if (!isNoteArray(notes))
-      throw new Error("Note storage contains malformed notes");
-    return notes;
-  });
+export function requestPersistentStorage(): ResultAsync<
+  PersistenceStatus,
+  unknown
+> {
+  return ResultAsync.fromThrowable(
+    async (): Promise<PersistenceStatus> => {
+      if (!navigator.storage || !navigator.storage.persist)
+        return "unavailable";
+      if (await navigator.storage.persisted()) return "granted";
+      return (await navigator.storage.persist()) ? "granted" : "denied";
+    },
+    (cause) => cause,
+  )();
 }
 
-export function getNote(noteId: UUIDv4): Promise<Result<Note | null>> {
-  return tryResult(async () => {
-    const note = await db.get(NOTES_STORE_NAME, noteId);
-    if (!note) return null;
-    if (!isNote(note)) throw new Error(`Requested note is malformed`);
-    return note;
-  });
+export function getAllNotes(): ResultAsync<Note[], DBError> {
+  return query("getAll", (db) => db.getAll(NOTES_STORE_NAME)).andThen(
+    (notes) =>
+      isNoteArray(notes)
+        ? ok(notes.toSorted((left, right) => right.updatedAt - left.updatedAt))
+        : err<never, DBError>({ type: "malformed" }),
+  );
 }
 
-export function saveNote(note: Note): Promise<Result<void>> {
-  return tryResult(async () => {
+export function getNote(noteId: UUIDv4): ResultAsync<Note, DBError> {
+  return query("get", (db) => db.get(NOTES_STORE_NAME, noteId)).andThen(
+    (note) => {
+      if (note === undefined)
+        return err<never, DBError>({ type: "not-found", id: noteId });
+      if (!isNote(note))
+        return err<never, DBError>({ type: "malformed", id: noteId });
+      return ok(note);
+    },
+  );
+}
+
+export function saveNote(note: Note): ResultAsync<void, DBError> {
+  return query("put", async (db) => {
     await db.put(NOTES_STORE_NAME, note, note.id);
-    notifyNotesChanged();
-  });
+  }).andTee(notifyNotesChanged);
 }
 
 /**
@@ -51,15 +80,18 @@ export function saveNote(note: Note): Promise<Result<void>> {
 function updateStoredNote(
   noteId: UUIDv4,
   update: (note: Note) => Note | null,
-): Promise<Result<boolean>> {
-  return tryResult(async () => {
+): ResultAsync<boolean, DBError> {
+  return query("update", async (db) => {
     const transaction = db.transaction(NOTES_STORE_NAME, "readwrite");
     const stored = await transaction.store.get(noteId);
+
     const updated = stored && isNote(stored) ? update(stored) : null;
     if (updated) await transaction.store.put(updated, noteId);
+
     await transaction.done;
-    if (updated) notifyNotesChanged();
     return updated !== null;
+  }).andTee((written) => {
+    if (written) notifyNotesChanged();
   });
 }
 
@@ -67,7 +99,7 @@ function updateStoredNote(
 export function trashStoredNote(
   noteId: UUIDv4,
   deletedAt: Timestamp,
-): Promise<Result<boolean>> {
+): ResultAsync<boolean, DBError> {
   return updateStoredNote(noteId, (note) =>
     isTrashed(note) ? null : { ...note, deletedAt },
   );
@@ -80,7 +112,7 @@ export function trashStoredNote(
 export function restoreStoredNote(
   noteId: UUIDv4,
   updatedAt: Timestamp,
-): Promise<Result<boolean>> {
+): ResultAsync<boolean, DBError> {
   return updateStoredNote(noteId, (note) => {
     if (!isTrashed(note)) return null;
     const { deletedAt: _, ...restored } = note;
@@ -94,33 +126,40 @@ export function restoreStoredNote(
  * one transaction, so a concurrent restore can't slip in between them.
  * Resolves to the number of notes deleted.
  */
-export function deleteTrashedNotes(noteIds: UUIDv4[]): Promise<Result<number>> {
-  return tryResult(async () => {
+export function deleteTrashedNotes(
+  noteIds: UUIDv4[],
+): ResultAsync<number, DBError> {
+  return query("deleteTrashed", async (db) => {
     const transaction = db.transaction(NOTES_STORE_NAME, "readwrite");
     const stored = await Promise.all(
       noteIds.map((noteId) => transaction.store.get(noteId)),
     );
+
     const trashedIds = noteIds.filter((_, index) => {
       const note = stored[index];
       return note !== undefined && isNote(note) && isTrashed(note);
     });
+
     await Promise.all(
       trashedIds.map((noteId) => transaction.store.delete(noteId)),
     );
+
     await transaction.done;
-    if (trashedIds.length > 0) notifyNotesChanged();
     return trashedIds.length;
+  }).andTee((deleted) => {
+    if (deleted > 0) notifyNotesChanged();
   });
 }
 
-export function replaceAllNotes(notes: Note[]): Promise<Result<void>> {
-  return tryResult(async () => {
+export function replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
+  return query("replaceAll", async (db) => {
     const transaction = db.transaction(NOTES_STORE_NAME, "readwrite");
+
     await Promise.all([
       transaction.store.clear(),
       ...notes.map((note) => transaction.store.put(note, note.id)),
     ]);
+
     await transaction.done;
-    notifyNotesChanged();
-  });
+  }).andTee(notifyNotesChanged);
 }

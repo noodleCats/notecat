@@ -12,15 +12,15 @@ export function setupLifecycle({
 }): () => void {
   const unsubscribe = subscribeToNotesChanges(onNotesChanged);
 
-  void requestPersistentStorage().then((result) => {
-    if (!result.ok) {
-      console.warn("Could not request persistent storage:", result.error);
-    } else if (result.value === "denied") {
-      console.warn(
-        "Persistent storage was denied; locally stored notes may be removed if the browser needs to free space.",
-      );
-    }
-  });
+  void requestPersistentStorage().match(
+    (status) => {
+      if (status === "denied")
+        console.warn(
+          "Persistent storage was denied; locally stored notes may be removed if the browser needs to free space.",
+        );
+    },
+    (error) => console.warn("Could not request persistent storage:", error),
+  );
 
   // Mobile browsers often discard backgrounded pages without firing
   // beforeunload, so pending edits are saved as soon as the page is hidden.

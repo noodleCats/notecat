@@ -82,7 +82,7 @@ async function showError(title: string, message: string) {
 
 export async function createNoteAndFocus() {
   const result = await notekeeper.createNote();
-  if (!result.ok) {
+  if (result.isErr()) {
     await showError(
       "Couldn't create note",
       "Failed to create note. Please try again.",
@@ -111,7 +111,7 @@ export async function trashActiveNote() {
 // Trashing is reversible, so it doesn't ask for confirmation
 export async function trashNote(note: Note) {
   const result = await notekeeper.trashNote(note.id);
-  if (!result.ok)
+  if (result.isErr())
     await showError(
       "Couldn't move to trash",
       "Failed to move note to trash. Please try again.",
@@ -120,7 +120,7 @@ export async function trashNote(note: Note) {
 
 export async function restoreNote(note: Note) {
   const result = await notekeeper.restoreNote(note.id);
-  if (!result.ok)
+  if (result.isErr())
     await showError(
       "Restore failed",
       "Failed to restore note. Please try again.",
@@ -139,7 +139,7 @@ export async function requestDeleteNote(note: Note) {
   if (choice !== "delete") return;
 
   const result = await notekeeper.deleteNote(note.id);
-  if (!result.ok)
+  if (result.isErr())
     await showError(
       "Deletion failed",
       "Failed to delete note. Please try again.",
@@ -163,7 +163,7 @@ export async function requestEmptyTrash() {
   if (choice !== "empty") return;
 
   const result = await notekeeper.emptyTrash(noteIds);
-  if (!result.ok)
+  if (result.isErr())
     await showError(
       "Couldn't empty trash",
       "Failed to empty trash. Please try again.",
@@ -172,7 +172,7 @@ export async function requestEmptyTrash() {
 
 export async function exportActiveNoteAsText() {
   const saveResult = await notekeeper.saveActiveNote();
-  if (!saveResult.ok) {
+  if (saveResult.isErr()) {
     await showError(
       "Export failed",
       "Failed to save current note. Please try again.",
@@ -195,7 +195,7 @@ export async function exportActiveNoteAsText() {
 
 export async function exportAllNotesAsJson() {
   const saveResult = await notekeeper.saveActiveNote();
-  if (!saveResult.ok) {
+  if (saveResult.isErr()) {
     await showError(
       "Export failed",
       "Failed to save current note. Please try again.",
@@ -223,7 +223,7 @@ async function confirmImportNotes(notes: Note[], fileName: string) {
   if (choice !== "replace") return;
 
   const result = await notekeeper.importNotes(notes);
-  if (!result.ok)
+  if (result.isErr())
     await showError(
       "Import failed",
       "Failed to import notes. Please try again.",
@@ -277,7 +277,7 @@ export async function importNoteFromText() {
     titleFromFilename(file.name),
     content,
   );
-  if (!result.ok) {
+  if (result.isErr()) {
     await showError(
       "Import failed",
       "The selected file could not be imported.",
