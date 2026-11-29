@@ -1,7 +1,9 @@
+import { countGraphemes } from "unicode-segmenter/grapheme";
+
 const WORD_REGEX = /[^\s.,;!?/\\()[\]{}"“”—\-`]+/gu;
 
 export function getCharacterCount(text: string): number {
-  return text.length;
+  return countGraphemes(text);
 }
 
 export function getWordCount(text: string): number {
