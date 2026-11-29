@@ -38,7 +38,6 @@ export default defineConfig({
     VitePWA({
       manifest: false,
       injectRegister: false,
-      registerType: "autoUpdate",
       workbox: {
         clientsClaim: true,
         skipWaiting: true,
