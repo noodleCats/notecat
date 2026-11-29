@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { flushSync } from "svelte";
   import type { Note } from "@/shared/note";
 
   interface Props {
@@ -6,14 +7,26 @@
   }
 
   let { note }: Props = $props();
+
+  // Only rendered while printing, so edits don't copy the whole note into a
+  // hidden text node on every keystroke. flushSync renders it before the
+  // browser lays out the page for printing
+  let printing = $state(false);
 </script>
 
-<article class="print">
-  {#if note.title}
-    <h1>{note.title}</h1>
-  {/if}
-  <div class="print-content">{note.content}</div>
-</article>
+<svelte:window
+  onbeforeprint={() => flushSync(() => (printing = true))}
+  onafterprint={() => (printing = false)}
+/>
+
+{#if printing}
+  <article class="print">
+    {#if note.title}
+      <h1>{note.title}</h1>
+    {/if}
+    <div class="print-content">{note.content}</div>
+  </article>
+{/if}
 
 <style>
   .print {
