@@ -21,6 +21,7 @@
     <button
       type="button"
       class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-text transition-colors hover:bg-bg-hover"
+      aria-keyshortcuts="Alt+N"
       onclick={createNoteAndFocus}
       onpointerenter={() => (hovered = true)}
       onpointerleave={() => (hovered = false)}

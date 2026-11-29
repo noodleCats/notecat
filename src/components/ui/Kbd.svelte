@@ -29,7 +29,10 @@
   <span class={disabled ? "text-text-disabled" : "text-text-secondary"}>+</span>
 {/snippet}
 
-<span class="flex items-center gap-0.5 [transition:inherit]">
+<span
+  class="flex items-center gap-0.5 [transition:inherit] not-any-pointer-fine:hidden"
+  aria-hidden="true"
+>
   {#if ctrl}
     {@render kbd("Ctrl")}
     {@render plus()}

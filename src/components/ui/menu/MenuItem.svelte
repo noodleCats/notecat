@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import ExternalLink from "@lucide/svelte/icons/external-link";
+  import { toAriaKeyshortcuts } from "@/lib/shortcut";
   import type { ShortcutKeys } from "@/types/shortcut";
   import Kbd from "@/components/ui/Kbd.svelte";
   import { getMenubarContext } from "./context";
@@ -37,6 +38,7 @@
 <button
   type="button"
   role="menuitem"
+  aria-keyshortcuts={shortcut ? toAriaKeyshortcuts(shortcut) : undefined}
   tabindex="-1"
   class="
     flex w-full items-center justify-between gap-4 rounded-lg border-none
