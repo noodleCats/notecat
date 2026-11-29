@@ -44,7 +44,7 @@
 </svelte:head>
 
 <Header />
-<main class="relative flex min-h-0 flex-1">
+<main class="relative isolate flex min-h-0 flex-1">
   <Sidebar />
   {#if activeNote !== null}
     <Editor note={activeNote} />
