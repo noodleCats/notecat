@@ -93,7 +93,7 @@
 <div
   bind:this={editor}
   id="editor"
-  class="flex flex-1 flex-col items-center overflow-y-scroll px-8"
+  class="flex flex-1 flex-col items-center overflow-y-scroll px-8 max-sm:px-4"
 >
   <div
     class={[
@@ -105,7 +105,7 @@
       bind:this={titleInput}
       type="text"
       id="title-input"
-      class="shrink-0 border-b border-border pt-8 pb-2 text-2xl font-semibold"
+      class="w-full shrink-0 border-b border-border pt-8 pb-2 text-2xl font-semibold max-sm:pt-5"
       value={note.title}
       oninput={(event) =>
         notekeeper.updateActiveNote("title", event.currentTarget.value)}
@@ -118,7 +118,9 @@
       placeholder="Title"
     />
 
-    <div class="mt-2 mb-4 flex shrink-0 gap-4 font-sans text-sm">
+    <div
+      class="mt-2 mb-4 flex shrink-0 flex-wrap gap-x-4 gap-y-1 font-sans text-sm"
+    >
       <time
         datetime={new Date(note.createdAt).toISOString()}
         title={formatDate(note.createdAt)}
@@ -135,7 +137,7 @@
       </time>
     </div>
 
-    <div bind:this={contentField} class="flex-1 text-xl/8">
+    <div bind:this={contentField} class="flex-1 text-xl/8 max-sm:text-lg/7">
       <textarea
         bind:this={textarea}
         {onselectionchange}

@@ -21,7 +21,7 @@
   let {
     ondismiss,
     onopen,
-    layout = "items-center",
+    layout = "items-center px-4",
     class: panelClass,
     children,
     ...rest

@@ -204,7 +204,7 @@
       <input
         bind:this={searchInput}
         type="search"
-        class="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-text outline-none placeholder:text-text-tertiary"
+        class="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-text outline-none placeholder:text-text-tertiary pointer-coarse:text-base"
         placeholder="Search..."
         aria-label="Search notes"
         aria-controls="note-list"
