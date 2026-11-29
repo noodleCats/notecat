@@ -32,7 +32,10 @@
     }
   }
 
-  function onmouseenter(event: MouseEvent) {
+  // A tap fires its hover events just before `click`, so switching
+  // here would let that click toggle the menu it just opened closed again
+  function onpointerenter(event: PointerEvent) {
+    if (event.pointerType !== "mouse") return;
     if (menubar.open !== null && !open) {
       menubar.show(label);
       // Focus was in the menu that just closed, so keep it in the menubar
@@ -57,7 +60,7 @@
     aria-haspopup="menu"
     aria-expanded={open}
     {onclick}
-    {onmouseenter}
+    {onpointerenter}
   >
     {label}
   </button>
