@@ -32,7 +32,7 @@ function getStoredByteSize(note: Note): number {
 class Notekeeper {
   private selectedNoteId = $state<UUIDv4 | null>(null);
   private editRevision = 0;
-  private consecutiveSaveFailures = 0;
+  private consecutiveSaveFailures = $state(0);
   private saveInProgress: ResultAsync<void, DBError> | undefined;
   private saveScheduler = createDebouncer(
     () => void this.saveActiveNote(),
@@ -50,6 +50,7 @@ class Notekeeper {
     this.notes.find((note) => note.id === this.selectedNoteId) ?? null,
   );
   public unsavedEditsPresent = $state(false);
+  public failingToSave = $derived(this.consecutiveSaveFailures > 0);
   public byteSize = $state(0);
 
   start(): ResultAsync<void, DBError> {

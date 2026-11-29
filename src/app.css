@@ -37,6 +37,7 @@
   --color-danger: var(--color-rose-600);
   --color-danger-hover: var(--color-rose-500);
   --color-danger-border: var(--color-rose-800);
+  --color-text-danger: var(--color-rose-400);
 }
 
 /* Overrides the dark defaults above.
@@ -46,6 +47,7 @@
   --color-text-secondary: oklch(42% 0 0);
   --color-text-tertiary: oklch(50% 0 0);
   --color-text-disabled: var(--color-neutral-400);
+  --color-text-danger: var(--color-rose-700);
 
   --color-bg: oklch(100% 0 0);
   --color-bg-sidebar: var(--color-neutral-100);
