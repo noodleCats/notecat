@@ -20,6 +20,6 @@ bun run build
 ## Features
 
 - create, edit, export plain text notes
-- lightweight (~150 kB bundle size)
+- lightweight (~200 kB bundle size)
 - persistence via IndexedDB
 - usable offline
