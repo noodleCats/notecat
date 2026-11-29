@@ -125,6 +125,27 @@
     color: var(--color-danger-hover);
   }
 
+  /* Always show the actions is there's no hover */
+  @media (hover: none) {
+    /* Also beats the reveal above, as a tap leaves the row hovered */
+    .row .age,
+    .row:is(:hover, :focus-visible, :focus-within) .age {
+      opacity: 1;
+    }
+
+    .row .actions {
+      position: static;
+      opacity: 1;
+      margin-left: 0.25rem;
+      margin-right: -0.5rem;
+    }
+
+    .actions :global(button) {
+      padding: 0.375rem 0.5rem;
+      margin-block: -0.375rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .age,
     .actions,
