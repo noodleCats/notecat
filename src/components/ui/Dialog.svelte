@@ -2,6 +2,7 @@
   import { onDestroy, onMount, type Snippet } from "svelte";
   import type { ClassValue, HTMLDialogAttributes } from "svelte/elements";
   import { fade, scale } from "svelte/transition";
+  import { cubicOut } from "svelte/easing";
 
   // `oncancel` and `onclose` are handled here, and `...rest` would override them
   interface Props extends Omit<
@@ -101,7 +102,7 @@
     {onpointerup}
     {onclick}
     role="presentation"
-    transition:fade={{ duration }}
+    transition:fade={{ duration, easing: cubicOut }}
   >
     <div class={panelClass} transition:scale={{ start: 0.975, duration }}>
       {@render children()}
