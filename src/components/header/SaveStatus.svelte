@@ -42,7 +42,7 @@
   <!-- Unlike "Saved", this stays until a save succeeds, so it can be
        hovered for the explanation -->
   <div
-    class="flex items-center gap-1.5 text-text-danger select-none"
+    class="flex shrink-0 items-center gap-1.5 text-text-danger select-none"
     title="Your latest edits aren't stored yet. Notecat keeps retrying; storage may be full."
     aria-hidden="true"
   >
@@ -52,12 +52,12 @@
 {:else}
   <!-- Purely a visual cue, as the label is too fleeting to interact with -->
   <div
-    class="pointer-events-none flex items-center gap-1.5 select-none"
+    class="pointer-events-none flex shrink-0 items-center gap-1.5 select-none"
     aria-hidden="true"
   >
     <span
       class={[
-        "whitespace-nowrap text-text-tertiary",
+        "whitespace-nowrap text-text-tertiary max-sm:hidden",
         labelVisible
           ? "opacity-100"
           : "opacity-0 transition-opacity duration-500",

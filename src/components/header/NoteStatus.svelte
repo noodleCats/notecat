@@ -24,19 +24,23 @@
   const bytes = $derived(formatByteSize(getByteSize(content)));
 </script>
 
-<div class="flex items-center gap-4 text-sm text-text-secondary tabular-nums">
+<div
+  class="flex min-w-0 items-center gap-4 text-sm text-text-secondary tabular-nums max-sm:gap-2"
+>
   {#if activeNote !== null}
     <SaveStatus />
-    <span class="whitespace-nowrap">
-      {`${words} · ${characters} · ${bytes}`}
+    <span class="truncate">
+      {words}<span class="max-sm:hidden">{` · ${characters} · ${bytes}`}</span>
     </span>
   {:else if hasNotes}
-    <p class="text-sm text-text-tertiary tabular-nums">
+    <p class="truncate text-sm text-text-tertiary tabular-nums">
       {formatCount(notekeeper.notes.length, "note")}
       {#if notekeeper.trash.length > 0}
         ({notekeeper.trash.length} trashed)
       {/if}
-      · {formatByteSize(notekeeper.byteSize)} total
+      <span class="max-sm:hidden">
+        · {formatByteSize(notekeeper.byteSize)} total
+      </span>
     </p>
   {/if}
 </div>
