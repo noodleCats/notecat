@@ -1,25 +1,15 @@
-import type { Note } from "@/shared/note";
-import { isNoteArray } from "@/shared/note";
+import { type Note, isNoteArray, newNote } from "@/shared/note";
+import {
+  formatFilenameDate,
+  sanitizeFilenamePart,
+  titleFromFilename,
+  uniqueFilenames,
+} from "@/lib/filename";
 import { notekeeper } from "./notekeeper.svelte";
 import { showModal } from "./state/modal.svelte";
 import { requestFocusTitle, toggleEditorFont } from "./state/editor.svelte";
 import { toggleSidebarVisibility } from "./state/sidebar.svelte";
 import { openSwitcher } from "./state/switcher.svelte";
-
-function sanitizeFilenamePart(value: string): string {
-  const sanitized = Array.from(value.trim())
-    .filter((character) => character >= " " && !/[<>:"/\\|?*]/u.test(character))
-    .join("")
-    .replaceAll(/\s+/gu, " ")
-    .slice(0, 64);
-
-  return sanitized || "untitled";
-}
-
-function titleFromFilename(filename: string): string {
-  const title = filename.replace(/\.txt$/iu, "").trim();
-  return title || "Untitled";
-}
 
 function downloadFile(file: Blob, filename: string) {
   const url = URL.createObjectURL(file);
@@ -171,14 +161,7 @@ export async function requestEmptyTrash() {
 }
 
 export async function exportActiveNoteAsText() {
-  const saveResult = await notekeeper.saveActiveNote();
-  if (saveResult.isErr()) {
-    await showError(
-      "Export failed",
-      "Failed to save current note. Please try again.",
-    );
-    return;
-  }
+  if (!(await saveBeforeExport("Export failed"))) return;
 
   const note = notekeeper.activeNote;
   // The menu item for this command is disabled when there is no active note
@@ -193,27 +176,38 @@ export async function exportActiveNoteAsText() {
   );
 }
 
-export async function exportAllNotesAsJson() {
+/** Saves pending edits first, so exports include them */
+async function saveBeforeExport(errorTitle: string): Promise<boolean> {
   const saveResult = await notekeeper.saveActiveNote();
   if (saveResult.isErr()) {
     await showError(
-      "Export failed",
+      errorTitle,
       "Failed to save current note. Please try again.",
     );
-    return;
+    return false;
   }
+  return true;
+}
+
+function countNotes(count: number): string {
+  return count === 1 ? "1 note" : `${count} notes`;
+}
+
+/** Everything, including the trash, in a form that restores losslessly */
+export async function backUpAllNotes() {
+  if (!(await saveBeforeExport("Backup failed"))) return;
 
   const file = new Blob([JSON.stringify(notekeeper.allNotes, null, 2)], {
     type: "application/json;charset=utf-8",
   });
 
-  downloadFile(file, "notecat-notes.json");
+  downloadFile(file, `notecat-backup-${formatFilenameDate(new Date())}.json`);
 }
 
-async function confirmImportNotes(notes: Note[], fileName: string) {
+async function confirmRestoreBackup(notes: Note[], fileName: string) {
   const choice = await showModal({
-    title: "Import notes?",
-    content: `Import ${notes.length} ${notes.length === 1 ? "note" : "notes"} from '${fileName}'? This will replace all existing notes.`,
+    title: "Restore from backup?",
+    content: `Restore ${countNotes(notes.length)} from '${fileName}'? This will replace all existing notes, including the trash.`,
     buttons: [
       { id: "cancel", label: "Cancel" },
       { id: "replace", label: "Replace all", variant: "danger" },
@@ -222,15 +216,15 @@ async function confirmImportNotes(notes: Note[], fileName: string) {
 
   if (choice !== "replace") return;
 
-  const result = await notekeeper.importNotes(notes);
+  const result = await notekeeper.replaceAllNotes(notes);
   if (result.isErr())
     await showError(
-      "Import failed",
-      "Failed to import notes. Please try again.",
+      "Restore failed",
+      "Failed to restore notes. Please try again.",
     );
 }
 
-export async function importAllNotesFromJson() {
+export async function restoreFromBackup() {
   const file = await pickFile("application/json,.json");
   if (file === null) return;
 
@@ -238,7 +232,7 @@ export async function importAllNotesFromJson() {
   try {
     contents = await file.text();
   } catch {
-    await showError("Import failed", "The selected file could not be read.");
+    await showError("Restore failed", "The selected file could not be read.");
     return;
   }
 
@@ -246,25 +240,123 @@ export async function importAllNotesFromJson() {
   try {
     parsed = JSON.parse(contents);
   } catch {
-    await showError("Import failed", "The selected file is not valid JSON.");
+    await showError("Restore failed", "The selected file is not valid JSON.");
     return;
   }
 
   if (!isNoteArray(parsed)) {
     await showError(
-      "Import failed",
-      "The selected JSON file does not contain a valid note export.",
+      "Restore failed",
+      "The selected file is not a valid Notecat backup.",
     );
     return;
   }
 
-  await confirmImportNotes(parsed, file.name);
+  await confirmRestoreBackup(parsed, file.name);
 }
 
-export async function importNoteFromText() {
-  const file = await pickFile("text/plain,.txt");
+/** Live notes as plain text files, one per note. The trash is left out */
+export async function exportAllNotesAsZip() {
+  if (!(await saveBeforeExport("Export failed"))) return;
+
+  const notes = notekeeper.notes;
+  if (notes.length === 0) return;
+
+  let archive: Uint8Array;
+  try {
+    const { createTextZip } = await import("@/lib/zip");
+    const filenames = uniqueFilenames(
+      notes.map(({ title }) => title),
+      ".txt",
+    );
+    archive = createTextZip(
+      notes.map((note, index) => ({
+        name: filenames[index],
+        content: note.content,
+        modifiedAt: note.updatedAt,
+      })),
+    );
+  } catch (error) {
+    console.error("Failed to create zip:", error);
+    await showError(
+      "Export failed",
+      "Failed to create the zip file. Please try again.",
+    );
+    return;
+  }
+
+  downloadFile(
+    new Blob([archive as Uint8Array<ArrayBuffer>], { type: "application/zip" }),
+    `notecat-notes-${formatFilenameDate(new Date())}.zip`,
+  );
+}
+
+function isZipFile(file: File): boolean {
+  // Windows reports zips as `application/x-zip-compressed`
+  return /\.zip$/iu.test(file.name) || /zip/u.test(file.type);
+}
+
+/** Imports a `.txt` file as a note, or a `.zip` of them as several notes */
+export async function importNotes() {
+  const file = await pickFile("text/plain,.txt,application/zip,.zip");
   if (file === null) return;
 
+  await (isZipFile(file) ? importZipFile(file) : importTextFile(file));
+}
+
+/** Adds each `.txt` file in a zip as a new note, keeping existing ones */
+async function importZipFile(file: File) {
+  let data: Uint8Array;
+  try {
+    data = new Uint8Array(await file.arrayBuffer());
+  } catch {
+    await showError("Import failed", "The selected file could not be read.");
+    return;
+  }
+
+  let textFiles: { name: string; content: string }[];
+  try {
+    const { readTextZip } = await import("@/lib/zip");
+    textFiles = readTextZip(data);
+  } catch (error) {
+    console.error("Failed to read zip:", error);
+    await showError(
+      "Import failed",
+      "The selected file is not a valid zip file.",
+    );
+    return;
+  }
+
+  if (textFiles.length === 0) {
+    await showError(
+      "Import failed",
+      "The selected zip file doesn't contain any .txt files.",
+    );
+    return;
+  }
+
+  const choice = await showModal({
+    title: "Import notes?",
+    content: `Import ${countNotes(textFiles.length)} from '${file.name}'? They will be added alongside your existing notes.`,
+    buttons: [
+      { id: "cancel", label: "Cancel" },
+      { id: "import", label: "Import" },
+    ],
+  });
+  if (choice !== "import") return;
+
+  const notes = textFiles.map(({ name, content }) =>
+    newNote(titleFromFilename(name), content),
+  );
+  const result = await notekeeper.addNotes(notes);
+  if (result.isErr())
+    await showError(
+      "Import failed",
+      "Failed to import notes. Please try again.",
+    );
+}
+
+async function importTextFile(file: File) {
   let content: string;
   try {
     content = await file.text();

@@ -8,6 +8,7 @@ import {
   replaceAllNotes,
   restoreStoredNote,
   saveNote,
+  saveNotes,
   trashStoredNote,
 } from "@/data/storage";
 import type { DBError } from "@/data/db";
@@ -134,11 +135,23 @@ class Notekeeper {
     return [...this.notes, ...this.trash];
   }
 
-  importNotes(notes: Note[]): ResultAsync<void, DBError> {
+  /** Adds new notes alongside the existing ones, leaving the selection alone */
+  addNotes(notes: Note[]): ResultAsync<void, DBError> {
+    return this.flushEdits()
+      .andThen(() =>
+        saveNotes(notes).orTee((error) =>
+          console.error("Failed to add notes:", error),
+        ),
+      )
+      .andThen(() => this.refreshNotes());
+  }
+
+  /** Replaces every note, live and trashed, e.g. when restoring a backup */
+  replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
     return this.flushEdits()
       .andThen(() =>
         replaceAllNotes(notes.map((note) => ({ ...note }))).orTee((error) =>
-          console.error("Failed to import notes:", error),
+          console.error("Failed to replace notes:", error),
         ),
       )
       .andThen(() => this.refreshNotes())

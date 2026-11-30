@@ -4,9 +4,10 @@
     closeActiveNote,
     createNoteAndFocus,
     exportActiveNoteAsText,
-    exportAllNotesAsJson,
-    importNoteFromText,
-    importAllNotesFromJson,
+    backUpAllNotes,
+    exportAllNotesAsZip,
+    importNotes,
+    restoreFromBackup,
     openQuickSwitcher,
     trashActiveNote,
     openRepo,
@@ -39,20 +40,26 @@
 
     <MenuSeparator />
 
-    <MenuItem onclick={importNoteFromText}>Import note from TXT…</MenuItem>
+    <MenuItem onclick={importNotes}>Import notes…</MenuItem>
     <MenuItem disabled={noActiveNote} onclick={exportActiveNoteAsText}>
       Export note as TXT
+    </MenuItem>
+    <MenuItem
+      disabled={notekeeper.notes.length === 0}
+      onclick={exportAllNotesAsZip}
+    >
+      Export all as ZIP
     </MenuItem>
 
     <MenuSeparator />
 
-    <MenuItem onclick={importAllNotesFromJson}>Import all from JSON…</MenuItem>
     <MenuItem
       disabled={notekeeper.allNotes.length === 0}
-      onclick={exportAllNotesAsJson}
+      onclick={backUpAllNotes}
     >
-      Export all as JSON
+      Back up all notes
     </MenuItem>
+    <MenuItem onclick={restoreFromBackup}>Restore from backup…</MenuItem>
 
     <MenuSeparator />
 

@@ -151,6 +151,19 @@ export function deleteTrashedNotes(
   });
 }
 
+/** Writes several notes in one transaction, so it's all or nothing */
+export function saveNotes(notes: Note[]): ResultAsync<void, DBError> {
+  return query("putMany", async (db) => {
+    const transaction = db.transaction(NOTES_STORE_NAME, "readwrite");
+
+    await Promise.all(
+      notes.map((note) => transaction.store.put(note, note.id)),
+    );
+
+    await transaction.done;
+  }).andTee(notifyNotesChanged);
+}
+
 export function replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
   return query("replaceAll", async (db) => {
     const transaction = db.transaction(NOTES_STORE_NAME, "readwrite");
