@@ -29,10 +29,7 @@ function query<T>(
   );
 }
 
-export function requestPersistentStorage(): ResultAsync<
-  PersistenceStatus,
-  unknown
-> {
+function requestPersistentStorage(): ResultAsync<PersistenceStatus, unknown> {
   return ResultAsync.fromThrowable(
     async (): Promise<PersistenceStatus> => {
       if (!navigator.storage || !navigator.storage.persist)
@@ -44,12 +41,36 @@ export function requestPersistentStorage(): ResultAsync<
   )();
 }
 
+let persistenceRequested = false;
+
+/**
+ * Asks for persistent storage the first time something is saved, so the
+ * request (and Firefox's permission prompt) only happens once there's actual
+ * data to store. Runs at most once per page load, unless the request fails
+ */
+function requestPersistentStorageOnce(): void {
+  if (persistenceRequested) return;
+  persistenceRequested = true;
+
+  void requestPersistentStorage().match(
+    (status) => {
+      if (status === "denied")
+        console.warn(
+          "Persistent storage was denied; locally stored notes may be removed if the browser needs to free space.",
+        );
+    },
+    (error) => {
+      persistenceRequested = false;
+      console.warn("Could not request persistent storage:", error);
+    },
+  );
+}
+
 export function getAllNotes(): ResultAsync<Note[], DBError> {
-  return query("getAll", (db) => db.getAll(NOTES_STORE_NAME)).andThen(
-    (notes) =>
-      isNoteArray(notes)
-        ? ok(notes.toSorted((left, right) => right.updatedAt - left.updatedAt))
-        : err<never, DBError>({ type: "malformed" }),
+  return query("getAll", (db) => db.getAll(NOTES_STORE_NAME)).andThen((notes) =>
+    isNoteArray(notes)
+      ? ok(notes.toSorted((left, right) => right.updatedAt - left.updatedAt))
+      : err<never, DBError>({ type: "malformed" }),
   );
 }
 
@@ -68,7 +89,9 @@ export function getNote(noteId: UUIDv4): ResultAsync<Note, DBError> {
 export function saveNote(note: Note): ResultAsync<void, DBError> {
   return query("put", async (db) => {
     await db.put(NOTES_STORE_NAME, note, note.id);
-  }).andTee(notifyNotesChanged);
+  })
+    .andTee(notifyNotesChanged)
+    .andTee(requestPersistentStorageOnce);
 }
 
 /**
@@ -161,7 +184,9 @@ export function saveNotes(notes: Note[]): ResultAsync<void, DBError> {
     );
 
     await transaction.done;
-  }).andTee(notifyNotesChanged);
+  })
+    .andTee(notifyNotesChanged)
+    .andTee(requestPersistentStorageOnce);
 }
 
 export function replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
@@ -174,5 +199,7 @@ export function replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
     ]);
 
     await transaction.done;
-  }).andTee(notifyNotesChanged);
+  })
+    .andTee(notifyNotesChanged)
+    .andTee(requestPersistentStorageOnce);
 }
