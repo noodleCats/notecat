@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
+  import { onMount } from "svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
   import { registerAppShortcuts } from "@/app/shortcuts";
   import { setTickInterval } from "@/app/state/time.svelte";
@@ -13,17 +13,8 @@
   import QuickSwitcher from "@/components/dialogs/QuickSwitcher.svelte";
   import { switcherState } from "@/app/state/switcher.svelte";
   import { applyTheme, resolveTheme } from "@/app/state/theme.svelte";
-  import { setSidebarOverlayOpen } from "@/app/state/sidebar.svelte";
 
   const activeNote = $derived(notekeeper.activeNote);
-  const activeNoteId = $derived(activeNote?.id ?? null);
-
-  // In the narrow layout opening a note hides the sidebar, and
-  // closing one brings it back
-  $effect(() => {
-    const noNote = activeNoteId === null;
-    untrack(() => setSidebarOverlayOpen(noNote));
-  });
 
   $effect(() => {
     applyTheme(resolveTheme());

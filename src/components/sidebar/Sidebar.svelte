@@ -1,283 +1,95 @@
 <script lang="ts">
-  import Plus from "@lucide/svelte/icons/plus";
-  import Search from "@lucide/svelte/icons/search";
-  import X from "@lucide/svelte/icons/x";
+  import { untrack } from "svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
-  import { createNoteAndFocus } from "@/app/commands";
+  import { openNote } from "@/app/commands";
   import { narrowLayout } from "@/app/state/layout.svelte";
   import {
     sidebarState,
+    clampSidebarWidth,
     isSidebarShown,
-    setSearchQuery,
     setSidebarOverlayOpen,
-    setSidebarWidth,
   } from "@/app/state/sidebar.svelte";
   import { searchNotes } from "@/lib/search";
-  import { formatCount } from "@/lib/formatting";
-  import NoteItem from "@/components/sidebar/NoteItem.svelte";
+  import NoteList from "@/components/sidebar/NoteList.svelte";
   import SidebarFooter from "@/components/sidebar/SidebarFooter.svelte";
+  import SidebarResizer from "@/components/sidebar/SidebarResizer.svelte";
+  import SidebarSearch from "@/components/sidebar/SidebarSearch.svelte";
 
-  const query = $derived(sidebarState.searchQuery);
   // null when not searching
-  const found = $derived(searchNotes(notekeeper.notes, query));
-  const listItems = $derived(
-    found?.results ??
-      notekeeper.notes.map((note) => ({ note, match: undefined })),
+  const found = $derived(
+    searchNotes(notekeeper.notes, sidebarState.searchQuery),
   );
-  const notes = $derived(listItems.map(({ note }) => note));
-  const activeNote = $derived(notekeeper.activeNote);
-  const sidebarVisible = $derived(isSidebarShown());
+  const listItems = $derived(
+    found?.results ?? notekeeper.notes.map((note) => ({ note })),
+  );
+  const shown = $derived(isSidebarShown());
+  // Below the md breakpoint the sidebar floats over the editor
   const narrow = $derived(narrowLayout.current);
 
-  // The note list is a single Tab stop; arrow keys move between rows.
-  // The stop is the last row focused, else the active note, else the first.
-  // Each must be in the (possibly filtered) list, or there'd be no stop.
-  let lastFocusedId = $state<string | null>(null);
-  const tabbableId = $derived(
-    notes.find((note) => note.id === lastFocusedId)?.id ??
-      notes.find((note) => note.id === activeNote?.id)?.id ??
-      notes[0]?.id,
-  );
+  // Set by the resizer while dragging
+  let dragWidth = $state<number | null>(null);
+  const width = $derived(clampSidebarWidth(dragWidth ?? sidebarState.width));
 
-  function rowOf(target: EventTarget | null): HTMLElement | null {
-    return target instanceof HTMLElement
-      ? target.closest<HTMLElement>("[data-note-id]")
-      : null;
+  // In the narrow layout opening a note hides the sidebar, and
+  // closing one brings it back
+  const activeNoteId = $derived(notekeeper.activeNote?.id ?? null);
+  $effect(() => {
+    const noNote = activeNoteId === null;
+    untrack(() => setSidebarOverlayOpen(noNote));
+  });
+
+  let search: SidebarSearch;
+  let noteList: NoteList;
+
+  function openFirstNote() {
+    const first = listItems[0]?.note;
+    if (first) void openNote(first);
   }
 
-  function onListFocusin(event: FocusEvent) {
-    const id = rowOf(event.target)?.dataset.noteId;
-    if (id) lastFocusedId = id;
-  }
-
-  function onListKeydown(event: KeyboardEvent) {
-    const row = rowOf(event.target);
-    if (!row) return;
-
-    const rows = [
-      ...noteList.querySelectorAll<HTMLElement>(":scope > [data-note-id]"),
-    ];
-    const index = rows.indexOf(row);
-    if (index === 0 && event.key === "ArrowUp") {
-      event.preventDefault();
-      searchInput.focus();
-      return;
-    }
-
-    const next = {
-      ArrowDown: rows[index + 1],
-      ArrowUp: rows[index - 1],
-      Home: rows[0],
-      End: rows.at(-1),
-    }[event.key];
-
-    if (next === undefined) return;
-    event.preventDefault();
-    next.focus();
-  }
-
-  // Assigned with bind:this anad only read in event handlers after mount
-  let sidebar: HTMLElement;
-  let noteList: HTMLElement;
-  let searchInput: HTMLInputElement;
-
-  function onSearchKeydown(event: KeyboardEvent) {
-    if (event.key === "Escape") {
-      if (query === "") searchInput.blur();
-      else setSearchQuery("");
-    } else if (event.key === "Enter") {
-      const first = notes[0];
-      if (first) void notekeeper.selectNote(first.id);
-    } else if (event.key === "ArrowDown") {
-      noteList.querySelector<HTMLElement>(":scope > [data-note-id]")?.focus();
-    } else {
-      return;
-    }
-    event.preventDefault();
-  }
-
-  function onSidebarKeydown(event: KeyboardEvent) {
+  function onkeydown(event: KeyboardEvent) {
     if (!narrow || event.defaultPrevented || event.key !== "Escape") return;
     event.preventDefault();
     setSidebarOverlayOpen(false);
-  }
-
-  function clearSearch() {
-    setSearchQuery("");
-    searchInput.focus();
-  }
-
-  const MIN_WIDTH = 240;
-  const KEYBOARD_STEP = 16;
-
-  function maxWidth() {
-    const parentWidth = sidebar.parentElement?.offsetWidth ?? window.innerWidth;
-    return Math.max(parentWidth * 0.5, MIN_WIDTH);
-  }
-
-  function clampWidth(width: number) {
-    return Math.min(Math.max(width, MIN_WIDTH), maxWidth());
-  }
-
-  // The width while dragging. While set, the
-  // width transition is off so the sidebar tracks the pointer without lag.
-  // Saved to the store only on release
-  let dragWidth = $state<number | null>(null);
-  const width = $derived(dragWidth ?? sidebarState.width);
-
-  function onResizerMousedown(downEvent: MouseEvent) {
-    if (downEvent.button !== 0) return;
-    downEvent.preventDefault();
-
-    const startX = downEvent.clientX;
-    const startWidth = sidebarState.width;
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-      dragWidth = clampWidth(startWidth + moveEvent.clientX - startX);
-    };
-
-    const onMouseUp = () => {
-      if (dragWidth !== null) setSidebarWidth(dragWidth);
-      dragWidth = null;
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
-    };
-
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
-  }
-
-  function onResizerKeydown(event: KeyboardEvent) {
-    const current = sidebarState.width;
-    const target = {
-      ArrowLeft: current - KEYBOARD_STEP,
-      ArrowRight: current + KEYBOARD_STEP,
-      Home: MIN_WIDTH,
-      End: maxWidth(),
-    }[event.key];
-
-    if (target === undefined) return;
-    event.preventDefault();
-
-    setSidebarWidth(clampWidth(target));
   }
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape, delegated from its controls) -->
 <aside
   class="flex flex-col overflow-hidden border-r border-border bg-bg-sidebar"
-  class:collapsed={!sidebarVisible}
+  class:collapsed={!shown}
   class:narrow
   style:--sidebar-width="{width}px"
-  inert={!sidebarVisible}
+  inert={!shown}
   id="sidebar"
-  bind:this={sidebar}
-  onkeydown={onSidebarKeydown}
+  {onkeydown}
 >
-  <div class="flex items-center gap-1 border-b border-border px-2 py-1.5">
-    <search
-      class="flex min-w-0 flex-1 items-center gap-2 rounded-sm px-1.5 text-icon transition-colors focus-within:bg-bg-sidebar-hover hover:bg-bg-sidebar-hover"
-      id="sidebar-search"
-    >
-      <span class="flex shrink-0"><Search size={16} /></span>
-      <input
-        bind:this={searchInput}
-        type="search"
-        class="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-text outline-none placeholder:text-text-tertiary pointer-coarse:text-base"
-        placeholder="Search..."
-        aria-label="Search notes"
-        aria-controls="note-list"
-        autocomplete="off"
-        spellcheck="false"
-        value={query}
-        oninput={(event) => setSearchQuery(event.currentTarget.value)}
-        onkeydown={onSearchKeydown}
-      />
-      {#if query}
-        <!-- Not a Tab stop, like the native clear button; Escape clears too -->
-        <button
-          type="button"
-          tabindex="-1"
-          class="-mr-0.5 flex shrink-0 cursor-pointer rounded-sm p-0.5 transition-colors hover:text-icon-hover"
-          title="Clear search"
-          aria-label="Clear search"
-          onclick={clearSearch}
-        >
-          <X size={14} />
-        </button>
-      {/if}
-      <p class="sr-only" aria-live="polite">
-        {found === null ? "" : formatCount(found.total, "matching note")}
-      </p>
-    </search>
-    <button
-      type="button"
-      class="cursor-pointer rounded-sm p-1.5 text-icon transition-colors hover:bg-bg-sidebar-hover hover:text-icon-hover"
-      title="New note"
-      aria-label="New note"
-      onclick={createNoteAndFocus}
-    >
-      <Plus size={20} />
-    </button>
-  </div>
-
-  <!-- tabindex -1: Firefox otherwise makes the scroller its own Tab stop -->
-  <!-- svelte-ignore a11y_no_noninteractive_element_interactions (delegated from the rows) -->
-  <nav
-    class="flex flex-1 flex-col gap-1 overflow-y-auto p-3"
-    id="note-list"
-    tabindex="-1"
+  <SidebarSearch
+    bind:this={search}
+    matchCount={found?.total ?? null}
+    onsubmit={openFirstNote}
+    onarrowdown={() => noteList.focusFirst()}
+  />
+  <NoteList
     bind:this={noteList}
-    onfocusin={onListFocusin}
-    onkeydown={onListKeydown}
-  >
-    {#if notes.length > 0}
-      {#each listItems as { note, match } (note.id)}
-        <NoteItem
-          {note}
-          {match}
-          isActive={note.id === activeNote?.id}
-          tabbable={note.id === tabbableId}
-        />
-      {/each}
-    {:else if found !== null}
-      <p class="p-3 text-center text-sm text-text-secondary">
-        No matching notes
-      </p>
-    {/if}
-  </nav>
-
+    items={listItems}
+    searching={found !== null}
+    onexittop={() => search.focus()}
+  />
   <SidebarFooter />
 </aside>
 {#if narrow}
-  <!-- Tapping beside the floating sidebar dismisses it; Escape does too -->
+  <!-- Tapping beside the floating sidebar or pressing Escape dismisses it -->
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
     id="sidebar-backdrop"
     class="absolute inset-0 z-10 bg-black/40"
-    class:open={sidebarVisible}
+    class:open={shown}
     aria-hidden="true"
     onclick={() => setSidebarOverlayOpen(false)}
   ></div>
 {/if}
-<!-- Window splitter pattern: a focusable separator is interactive -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<div
-  class="relative -mx-1.5 w-3 cursor-col-resize"
-  class:hidden={!sidebarVisible || narrow}
-  id="resizer"
-  role="separator"
-  aria-label="Resize sidebar"
-  aria-controls="sidebar"
-  aria-orientation="vertical"
-  aria-valuenow={Math.round(width)}
-  aria-valuemin={MIN_WIDTH}
-  tabindex="0"
-  onmousedown={onResizerMousedown}
-  onkeydown={onResizerKeydown}
-></div>
+<SidebarResizer {width} bind:dragWidth hidden={!shown || narrow} />
 
 <style>
   #sidebar:not(.narrow) {
@@ -334,10 +146,5 @@
     #sidebar-backdrop {
       transition: none;
     }
-  }
-
-  /* The clear button above replaces the native one */
-  #sidebar-search input::-webkit-search-cancel-button {
-    appearance: none;
   }
 </style>

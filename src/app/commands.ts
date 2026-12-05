@@ -8,7 +8,10 @@ import {
 import { notekeeper } from "./notekeeper.svelte";
 import { showModal } from "./state/modal.svelte";
 import { requestFocusTitle, toggleEditorFont } from "./state/editor.svelte";
-import { toggleSidebarVisibility } from "./state/sidebar.svelte";
+import {
+  setSidebarOverlayOpen,
+  toggleSidebarVisibility,
+} from "./state/sidebar.svelte";
 import { openSwitcher } from "./state/switcher.svelte";
 
 function downloadFile(file: Blob, filename: string) {
@@ -81,6 +84,15 @@ export async function createNoteAndFocus() {
   }
 
   requestFocusTitle();
+}
+
+/**
+ * Opens a note and closes the narrow sidebar overlay, even if
+ * the note was already open
+ */
+export async function openNote(note: Note) {
+  await notekeeper.selectNote(note.id);
+  setSidebarOverlayOpen(false);
 }
 
 export async function closeActiveNote() {

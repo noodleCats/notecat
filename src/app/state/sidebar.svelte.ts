@@ -1,3 +1,4 @@
+import { innerWidth } from "svelte/reactivity/window";
 import { variables } from "@/data/variables";
 import { narrowLayout } from "./layout.svelte";
 
@@ -6,7 +7,17 @@ type SidebarVisibility = "visible" | "hidden";
 const SIDEBAR_WIDTH_STORAGE_KEY = "sidebar-width";
 const SIDEBAR_VISIBILITY_STORAGE_KEY = "sidebar-visibility";
 
-const DEFAULT_SIDEBAR_WIDTH = 240;
+export const MIN_SIDEBAR_WIDTH = 240;
+const DEFAULT_SIDEBAR_WIDTH = MIN_SIDEBAR_WIDTH;
+
+export function maxSidebarWidth(): number {
+  const windowWidth = innerWidth.current ?? window.innerWidth;
+  return Math.max(windowWidth * 0.5, MIN_SIDEBAR_WIDTH);
+}
+
+export function clampSidebarWidth(width: number): number {
+  return Math.min(Math.max(width, MIN_SIDEBAR_WIDTH), maxSidebarWidth());
+}
 
 function convertToWidth(value: string | null): number {
   if (value === null) return DEFAULT_SIDEBAR_WIDTH;
@@ -22,6 +33,10 @@ function convertToVisibility(value: string | null): SidebarVisibility {
 }
 
 export const sidebarState = $state({
+  /**
+   * The width the user chose. Clamped on use rather than when the window
+   * shrinks, so it comes back once the window is wide enough again
+   */
   width: convertToWidth(variables.local.get(SIDEBAR_WIDTH_STORAGE_KEY)),
   visibility: convertToVisibility(
     variables.session.get(SIDEBAR_VISIBILITY_STORAGE_KEY),

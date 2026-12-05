@@ -2,8 +2,7 @@
   import X from "@lucide/svelte/icons/x";
   import Trash from "@lucide/svelte/icons/trash";
   import { notekeeper } from "@/app/notekeeper.svelte";
-  import { trashNote } from "@/app/commands";
-  import { setSidebarOverlayOpen } from "@/app/state/sidebar.svelte";
+  import { openNote, trashNote } from "@/app/commands";
   import { formatPreview } from "@/lib/formatting";
   import type { SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
@@ -23,9 +22,7 @@
   const preview = $derived(match?.snippet?.text ?? formatPreview(note.content));
 
   async function onclick() {
-    await notekeeper.selectNote(note.id);
-    // Also when the note was already open, which doesn't hide it on its own
-    setSidebarOverlayOpen(false);
+    await openNote(note);
   }
 
   async function onCloseClick(event: MouseEvent) {

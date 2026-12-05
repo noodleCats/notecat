@@ -1,6 +1,7 @@
 <script lang="ts">
   import SearchIcon from "@lucide/svelte/icons/search";
   import { notekeeper } from "@/app/notekeeper.svelte";
+  import { openNote } from "@/app/commands";
   import {
     closeSwitcher,
     switcherState,
@@ -56,9 +57,9 @@
 
   let input: HTMLInputElement;
 
-  function openNote(note: Note) {
+  function selectResult(note: Note) {
     closeSwitcher();
-    void notekeeper.selectNote(note.id);
+    void openNote(note);
   }
 
   // The selection stays at the same index, landing on the first new note
@@ -73,7 +74,7 @@
       selectedIndex = Math.max(activeIndex - 1, 0);
     } else if (event.key === "Enter") {
       if (showMoreActive) showMore();
-      else if (activeNote) openNote(activeNote);
+      else if (activeNote) selectResult(activeNote);
     } else if (
       event.key === "Escape" ||
       (event.key === "k" && event.ctrlKey && !event.altKey && !event.shiftKey)
@@ -155,7 +156,7 @@
             selected && "bg-bg-active",
           ]}
           onpointermove={() => (selectedIndex = index)}
-          onclick={() => openNote(note)}
+          onclick={() => selectResult(note)}
         >
           <div class="flex items-center gap-2">
             <p
