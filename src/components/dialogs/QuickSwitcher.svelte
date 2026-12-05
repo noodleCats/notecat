@@ -14,6 +14,7 @@
     formatPreview,
     formatShortRelativeDate,
   } from "@/lib/formatting";
+  import { isComposing } from "@/lib/keyboard";
   import { searchNotes, type SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
   import Dialog from "@/components/ui/Dialog.svelte";
@@ -68,6 +69,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (isComposing(event)) return;
     if (event.key === "ArrowDown") {
       selectedIndex = Math.min(activeIndex + 1, rowCount - 1);
     } else if (event.key === "ArrowUp") {

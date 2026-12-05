@@ -9,6 +9,7 @@ import { modalState } from "./state/modal.svelte";
 import { menuState } from "./state/menu.svelte";
 import { switcherState } from "./state/switcher.svelte";
 import type { Shortcut } from "@/types/shortcut";
+import { isComposing } from "@/lib/keyboard";
 
 let shortcuts: Shortcut[] = [];
 let listening = false;
@@ -19,7 +20,7 @@ function onKeydown(event: KeyboardEvent) {
   //
   // any future component that handles keys with `onkeydown` and
   // calls `preventDefault()` gets this for free
-  if (event.defaultPrevented) return;
+  if (event.defaultPrevented || isComposing(event)) return;
 
   for (const shortcut of shortcuts) {
     if (

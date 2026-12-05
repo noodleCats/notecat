@@ -10,6 +10,7 @@
     setSidebarOverlayOpen,
   } from "@/app/state/sidebar.svelte";
   import { searchNotes } from "@/lib/search";
+  import { isComposing } from "@/lib/keyboard";
   import NoteList from "@/components/sidebar/NoteList.svelte";
   import SidebarFooter from "@/components/sidebar/SidebarFooter.svelte";
   import SidebarResizer from "@/components/sidebar/SidebarResizer.svelte";
@@ -47,7 +48,13 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (!narrow || event.defaultPrevented || event.key !== "Escape") return;
+    if (
+      !narrow ||
+      event.defaultPrevented ||
+      event.key !== "Escape" ||
+      isComposing(event)
+    )
+      return;
     event.preventDefault();
     setSidebarOverlayOpen(false);
   }

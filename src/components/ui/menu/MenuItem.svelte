@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import ExternalLink from "@lucide/svelte/icons/external-link";
-  import { toAriaKeyshortcuts } from "@/lib/shortcut";
+  import { toAriaKeyshortcuts } from "@/lib/keyboard";
   import type { ShortcutKeys } from "@/types/shortcut";
   import Kbd from "@/components/ui/Kbd.svelte";
   import { getMenubarContext } from "./context";

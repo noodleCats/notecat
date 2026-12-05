@@ -5,6 +5,7 @@
   import { createNoteAndFocus } from "@/app/commands";
   import { sidebarState, setSearchQuery } from "@/app/state/sidebar.svelte";
   import { formatCount } from "@/lib/formatting";
+  import { isComposing } from "@/lib/keyboard";
 
   interface Props {
     /** Announced to screen readers. `null` when not searching */
@@ -25,6 +26,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (isComposing(event)) return;
     if (event.key === "Escape") {
       if (query === "") input.blur();
       else setSearchQuery("");

@@ -10,6 +10,7 @@
   } from "@/app/state/editor.svelte";
   import { time } from "@/app/state/time.svelte";
   import { formatDate, formatRelativeDate } from "@/lib/formatting";
+  import { isComposing } from "@/lib/keyboard";
   import type { Note } from "@/shared/note";
 
   interface Props {
@@ -110,7 +111,7 @@
       oninput={(event) =>
         notekeeper.updateActiveNote("title", event.currentTarget.value)}
       onkeydown={(event) => {
-        if (event.key === "Enter") {
+        if (event.key === "Enter" && !isComposing(event)) {
           event.preventDefault();
           textarea.focus();
         }
