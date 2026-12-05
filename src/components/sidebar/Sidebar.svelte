@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import Plus from "@lucide/svelte/icons/plus";
   import Search from "@lucide/svelte/icons/search";
   import X from "@lucide/svelte/icons/x";
@@ -77,10 +76,8 @@
     next.focus();
   }
 
-  // assigned with bind:this, and only accessed in
-  // an event listener that gets attached in onMount so I guess that's fine
+  // Assigned with bind:this anad only read in event handlers after mount
   let sidebar: HTMLElement;
-  let resizer: HTMLDivElement;
   let noteList: HTMLElement;
   let searchInput: HTMLInputElement;
 
@@ -122,33 +119,26 @@
     return Math.min(Math.max(width, MIN_WIDTH), maxWidth());
   }
 
-  function onresize(resizeEvent: MouseEvent) {
-    resizeEvent.preventDefault();
+  // The width while dragging. While set, the
+  // width transition is off so the sidebar tracks the pointer without lag.
+  // Saved to the store only on release
+  let dragWidth = $state<number | null>(null);
+  const width = $derived(dragWidth ?? sidebarState.width);
 
-    const startX = resizeEvent.clientX;
-    const startWidth = sidebar.offsetWidth;
+  function onResizerMousedown(downEvent: MouseEvent) {
+    if (downEvent.button !== 0) return;
+    downEvent.preventDefault();
 
-    let latestX = startX;
-    let rafId: number | null = null;
-    let newWidth: number | null = null;
+    const startX = downEvent.clientX;
+    const startWidth = sidebarState.width;
 
     const onMouseMove = (moveEvent: MouseEvent) => {
-      latestX = moveEvent.clientX;
-
-      if (rafId !== null) return;
-
-      rafId = requestAnimationFrame(() => {
-        newWidth = clampWidth(startWidth + latestX - startX);
-        sidebar.style.width = `${newWidth}px`;
-
-        rafId = null;
-      });
+      dragWidth = clampWidth(startWidth + moveEvent.clientX - startX);
     };
 
     const onMouseUp = () => {
-      if (newWidth) {
-        setSidebarWidth(newWidth);
-      }
+      if (dragWidth !== null) setSidebarWidth(dragWidth);
+      dragWidth = null;
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseup", onMouseUp);
     };
@@ -158,7 +148,6 @@
   }
 
   function onResizerKeydown(event: KeyboardEvent) {
-    // Not offsetWidth: it lags behind mid-transition when the key repeats
     const current = sidebarState.width;
     const target = {
       ArrowLeft: current - KEYBOARD_STEP,
@@ -170,19 +159,8 @@
     if (target === undefined) return;
     event.preventDefault();
 
-    const newWidth = clampWidth(target);
-    sidebar.style.width = `${newWidth}px`;
-    setSidebarWidth(newWidth);
+    setSidebarWidth(clampWidth(target));
   }
-
-  onMount(() => {
-    sidebar.style.width = `${sidebarState.width}px`;
-
-    resizer.addEventListener("mousedown", onresize);
-    return () => {
-      resizer.removeEventListener("mousedown", onresize);
-    };
-  });
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape, delegated from its controls) -->
@@ -190,6 +168,8 @@
   class="flex flex-col overflow-hidden border-r border-border bg-bg-sidebar"
   class:collapsed={!sidebarVisible}
   class:narrow
+  class:resizing={dragWidth !== null}
+  style:--sidebar-width="{width}px"
   inert={!sidebarVisible}
   id="sidebar"
   bind:this={sidebar}
@@ -293,21 +273,25 @@
   aria-label="Resize sidebar"
   aria-controls="sidebar"
   aria-orientation="vertical"
-  aria-valuenow={Math.round(sidebarState.width)}
+  aria-valuenow={Math.round(width)}
   aria-valuemin={MIN_WIDTH}
   tabindex="0"
-  bind:this={resizer}
+  onmousedown={onResizerMousedown}
   onkeydown={onResizerKeydown}
 ></div>
 
 <style>
   #sidebar {
-    width: 240px;
+    width: var(--sidebar-width);
     min-width: 240px;
     transition:
       width var(--default-transition-duration),
       min-width var(--default-transition-duration),
       border-right-width var(--default-transition-duration);
+  }
+
+  #sidebar.resizing {
+    transition: none;
   }
 
   #sidebar > :global(*) {
@@ -317,7 +301,7 @@
 
   /* Hides fully; the toggle lives in the header */
   #sidebar.collapsed {
-    width: 0 !important;
+    width: 0;
     min-width: 0;
     border-right-width: 0;
   }
@@ -333,7 +317,7 @@
     inset-block: 0;
     left: 0;
     z-index: 20;
-    width: min(20rem, 85%) !important;
+    width: min(20rem, 85%);
     min-width: 0;
     box-shadow:
       0 20px 25px -5px rgb(0 0 0 / 0.1),
@@ -343,7 +327,7 @@
 
   /* Hidden only once it has slid out of view */
   #sidebar.narrow.collapsed {
-    width: min(20rem, 85%) !important;
+    width: min(20rem, 85%);
     border-right-width: 1px;
     translate: -100%;
     visibility: hidden;
