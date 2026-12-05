@@ -168,7 +168,6 @@
   class="flex flex-col overflow-hidden border-r border-border bg-bg-sidebar"
   class:collapsed={!sidebarVisible}
   class:narrow
-  class:resizing={dragWidth !== null}
   style:--sidebar-width="{width}px"
   inert={!sidebarVisible}
   id="sidebar"
@@ -281,35 +280,19 @@
 ></div>
 
 <style>
-  #sidebar {
+  #sidebar:not(.narrow) {
+    flex-shrink: 0;
     width: var(--sidebar-width);
-    min-width: 240px;
-    transition:
-      width var(--default-transition-duration),
-      min-width var(--default-transition-duration),
-      border-right-width var(--default-transition-duration);
+    /* Front-loaded both ways, so a toggle responds at once */
+    transition: margin-left var(--default-transition-duration) ease;
   }
 
-  #sidebar.resizing {
-    transition: none;
-  }
-
-  #sidebar > :global(*) {
-    opacity: 1;
-    transition: opacity 0.05s 0.05s;
-  }
-
-  /* Hides fully; the toggle lives in the header */
-  #sidebar.collapsed {
-    width: 0;
-    min-width: 0;
-    border-right-width: 0;
-  }
-
-  #sidebar.collapsed > :global(*) {
-    opacity: 0;
+  #sidebar:not(.narrow).collapsed {
+    margin-left: calc(-1 * var(--sidebar-width));
     visibility: hidden;
-    transition-delay: 0s;
+    transition:
+      margin-left var(--default-transition-duration) ease,
+      visibility 0s var(--default-transition-duration);
   }
 
   #sidebar.narrow {
@@ -318,29 +301,18 @@
     left: 0;
     z-index: 20;
     width: min(20rem, 85%);
-    min-width: 0;
     box-shadow:
       0 20px 25px -5px rgb(0 0 0 / 0.1),
       0 8px 10px -6px rgb(0 0 0 / 0.1);
     transition: translate var(--default-transition-duration) ease-out;
   }
 
-  /* Hidden only once it has slid out of view */
   #sidebar.narrow.collapsed {
-    width: min(20rem, 85%);
-    border-right-width: 1px;
     translate: -100%;
     visibility: hidden;
     transition:
       translate var(--default-transition-duration) ease-in,
       visibility 0s var(--default-transition-duration);
-  }
-
-  /* The panel moves as a whole, so its contents stay put */
-  #sidebar.narrow > :global(*) {
-    opacity: 1;
-    visibility: inherit;
-    transition: none;
   }
 
   #sidebar-backdrop {
@@ -355,10 +327,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #sidebar,
+    #sidebar:not(.narrow),
+    #sidebar:not(.narrow).collapsed,
     #sidebar.narrow,
     #sidebar.narrow.collapsed,
-    #sidebar > :global(*),
     #sidebar-backdrop {
       transition: none;
     }
