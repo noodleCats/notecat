@@ -101,7 +101,7 @@
     ></span>
 
     {#each options as option, optionIndex (option.value)}
-      {const Icon = option.icon}
+      {const Icon = $derived(option.icon)}
       <!-- Pressing keeps focus on the item rather than moving it here -->
       <button
         type="button"

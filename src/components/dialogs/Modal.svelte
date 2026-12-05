@@ -34,7 +34,7 @@
         >
       {/each}
 
-      {const lastButton = buttons.at(-1)!}
+      {const lastButton = $derived(buttons.at(-1)!)}
       <Button
         bind:this={lastButtonRef}
         onclick={() => closeModal(lastButton.id)}
