@@ -10,9 +10,11 @@
   import Print from "@/components/editor/Print.svelte";
   import Empty from "@/components/editor/Empty.svelte";
   import Modal from "@/components/dialogs/Modal.svelte";
+  import About from "@/components/dialogs/About.svelte";
   import QuickSwitcher from "@/components/dialogs/QuickSwitcher.svelte";
   import { switcherState } from "@/app/state/switcher.svelte";
   import { applyTheme, resolveTheme } from "@/app/state/theme.svelte";
+  import { aboutDialogState } from "@/app/state/about.svelte";
 
   const activeNote = $derived(notekeeper.activeNote);
 
@@ -45,6 +47,10 @@
 
   {#if switcherState.open}
     <QuickSwitcher />
+  {/if}
+
+  {#if aboutDialogState.open}
+    <About />
   {/if}
 
   {#if modalState.modal !== null}

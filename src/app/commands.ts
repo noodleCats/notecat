@@ -13,6 +13,9 @@ import {
   toggleSidebarVisibility,
 } from "./state/sidebar.svelte";
 import { openSwitcher } from "./state/switcher.svelte";
+import { openAboutDialog } from "./state/about.svelte";
+
+export const REPO_URL = "https://github.com/noodleCats/notecat";
 
 function downloadFile(file: Blob, filename: string) {
   const url = URL.createObjectURL(file);
@@ -404,10 +407,6 @@ export function toggleMonospace() {
   toggleEditorFont();
 }
 
-export function openRepo() {
-  window.open(
-    "https://github.com/noodleCats/notecat",
-    "_blank",
-    "noopener,noreferrer",
-  );
+export function openAbout() {
+  openAboutDialog();
 }

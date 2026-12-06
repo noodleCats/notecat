@@ -10,8 +10,8 @@
     restoreFromBackup,
     openQuickSwitcher,
     trashActiveNote,
-    openRepo,
     toggleMonospace,
+    openAbout,
   } from "@/app/commands";
   import { editorState } from "@/app/state/editor.svelte";
   import { menuState } from "@/app/state/menu.svelte";
@@ -20,7 +20,6 @@
   import MenuItem from "@/components/ui/menu/MenuItem.svelte";
   import MenuSeparator from "@/components/ui/menu/MenuSeparator.svelte";
   import ThemeSwitch from "./ThemeSwitch.svelte";
-  import HelpFooter from "../ui/menu/HelpFooter.svelte";
 
   const noActiveNote = $derived(notekeeper.activeNote === null);
 </script>
@@ -85,10 +84,6 @@
   </Menu>
 
   <Menu label="help">
-    <MenuItem external onclick={openRepo}>View source code</MenuItem>
-
-    <MenuSeparator />
-
-    <HelpFooter />
+    <MenuItem onclick={openAbout}>About Notecat…</MenuItem>
   </Menu>
 </Menubar>
