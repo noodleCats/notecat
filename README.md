@@ -2,11 +2,16 @@
 
 a minimal, local-first note taking app in your browser
 
-<img width="2018" height="1378" alt="image" src="https://github.com/user-attachments/assets/eb0c94ef-7a7f-4dfc-817b-db20c0782f5f" />
+<img 
+  width="2230" 
+  height="1586" 
+  alt="A screenshot of a browser with Notecat open. The note is titled 'Notecat' and it reads: 'A cat that notes'" 
+  src="https://github.com/user-attachments/assets/6733cbb0-450b-4593-bef0-e20c9d8ef02a" 
+/>
 
 ## Usage
 
-You can use Notecat by going [here](https://notecat.ncats.xyz/).
+You can use Notecat by going [here](https://notecat.page/).
 
 You can also build and host it yourself:
 
