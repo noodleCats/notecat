@@ -44,11 +44,11 @@ function requestPersistentStorage(): ResultAsync<PersistenceStatus, unknown> {
 let persistenceRequested = false;
 
 /**
- * Asks for persistent storage the first time something is saved, so the
- * request (and Firefox's permission prompt) only happens once there's actual
- * data to store. Runs at most once per page load, unless the request fails
+ * Asks for persistent storage, at most once per page load unless the request
+ * fails. Callers should only ask once there's user data worth keeping, since
+ * Firefox shows a permission prompt for it
  */
-function requestPersistentStorageOnce(): void {
+export function requestPersistentStorageOnce(): void {
   if (persistenceRequested) return;
   persistenceRequested = true;
 
@@ -89,9 +89,7 @@ export function getNote(noteId: UUIDv4): ResultAsync<Note, DBError> {
 export function saveNote(note: Note): ResultAsync<void, DBError> {
   return query("put", async (db) => {
     await db.put(NOTES_STORE_NAME, note, note.id);
-  })
-    .andTee(notifyNotesChanged)
-    .andTee(requestPersistentStorageOnce);
+  }).andTee(notifyNotesChanged);
 }
 
 /**
@@ -184,9 +182,7 @@ export function saveNotes(notes: Note[]): ResultAsync<void, DBError> {
     );
 
     await transaction.done;
-  })
-    .andTee(notifyNotesChanged)
-    .andTee(requestPersistentStorageOnce);
+  }).andTee(notifyNotesChanged);
 }
 
 export function replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
@@ -199,7 +195,5 @@ export function replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
     ]);
 
     await transaction.done;
-  })
-    .andTee(notifyNotesChanged)
-    .andTee(requestPersistentStorageOnce);
+  }).andTee(notifyNotesChanged);
 }

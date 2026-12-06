@@ -6,6 +6,7 @@ import {
   deleteTrashedNotes,
   getAllNotes,
   replaceAllNotes,
+  requestPersistentStorageOnce,
   restoreStoredNote,
   saveNote,
   saveNotes,
@@ -75,6 +76,12 @@ class Notekeeper {
     return this.flushEdits().andThen(() => {
       const note = newNote(title, content);
       return saveNote(note)
+        .andTee(() => {
+          // A blank note isn't worth a permission prompt yet (its first
+          // edit will ask instead), but one made from a file is
+          if (title !== undefined || content !== undefined)
+            requestPersistentStorageOnce();
+        })
         .orTee((error) => console.error("Failed to create note:", error))
         .andThen(() => this.refreshNotes())
         .map(() => {
@@ -139,9 +146,9 @@ class Notekeeper {
   addNotes(notes: Note[]): ResultAsync<void, DBError> {
     return this.flushEdits()
       .andThen(() =>
-        saveNotes(notes).orTee((error) =>
-          console.error("Failed to add notes:", error),
-        ),
+        saveNotes(notes)
+          .andTee(requestPersistentStorageOnce)
+          .orTee((error) => console.error("Failed to add notes:", error)),
       )
       .andThen(() => this.refreshNotes());
   }
@@ -150,9 +157,9 @@ class Notekeeper {
   replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
     return this.flushEdits()
       .andThen(() =>
-        replaceAllNotes(notes.map((note) => ({ ...note }))).orTee((error) =>
-          console.error("Failed to replace notes:", error),
-        ),
+        replaceAllNotes(notes.map((note) => ({ ...note })))
+          .andTee(requestPersistentStorageOnce)
+          .orTee((error) => console.error("Failed to replace notes:", error)),
       )
       .andThen(() => this.refreshNotes())
       .map(() => this.clearSelection());
@@ -219,6 +226,7 @@ class Notekeeper {
         return result;
       }
       this.consecutiveSaveFailures = 0;
+      requestPersistentStorageOnce();
       this.noteByteSizes.set(noteId, getStoredByteSize(snapshot));
 
       if (
