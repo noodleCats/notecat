@@ -63,11 +63,13 @@ function mountApp() {
 }
 
 function mountErrorScreen(error: Error) {
+  // Clear whatever the app managed to render before it failed
+  MOUNT_TARGET.replaceChildren();
   mount(ErrorScreen, {
     props: {
-      title: "Failed to launch",
+      title: "Notecat couldn't start",
       content:
-        "Notecat encountered an unexpected error when trying to launch. Please try again.",
+        "Something went wrong while launching. Reloading the page usually fixes it.",
       error,
     },
     target: MOUNT_TARGET,
