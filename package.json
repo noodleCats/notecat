@@ -19,7 +19,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.11",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "idb": "^8.0.4",
     "neverthrow": "^8.2.0",
     "oxfmt": "^0.81.0",
