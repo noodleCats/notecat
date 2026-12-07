@@ -5,9 +5,8 @@ import {
   toggleMonospace,
   toggleSidebar,
 } from "./commands";
-import { modalState } from "./state/modal.svelte";
+import { dialogState } from "./state/dialog.svelte";
 import { menuState } from "./state/menu.svelte";
-import { switcherState } from "./state/switcher.svelte";
 import type { Shortcut } from "@/types/shortcut";
 import { isComposing } from "@/lib/keyboard";
 
@@ -32,12 +31,7 @@ function onKeydown(event: KeyboardEvent) {
       if (shortcut.preventDefault !== false) event.preventDefault();
 
       // Each of these handles its own keys while open
-      if (
-        modalState.modal !== null ||
-        menuState.open !== null ||
-        switcherState.open
-      )
-        return;
+      if (dialogState.open || menuState.open !== null) return;
 
       shortcut.action(event);
       return;

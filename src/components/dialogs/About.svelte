@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { closeAboutDialog } from "@/app/state/about.svelte";
+  import type { DialogProps } from "@/app/state/dialog.svelte";
   import { REPO_URL } from "@/app/commands";
   import { formatDate } from "@/lib/formatting";
   import type { Timestamp } from "@/shared/timestamp";
@@ -12,6 +12,8 @@
   const buildDate = formatDate(buildTimestamp);
   const commitShort = __APP_COMMIT__?.slice(0, 7);
 
+  let { close }: DialogProps = $props();
+
   const id = $props.id();
   const titleId = `${id}-title`;
 
@@ -23,7 +25,7 @@
 
 <Dialog
   aria-labelledby={titleId}
-  ondismiss={closeAboutDialog}
+  ondismiss={() => close()}
   onopen={() => doneButton?.focus()}
   class="w-full max-w-sm rounded-2xl border border-border bg-bg p-6 shadow-md"
 >
@@ -74,6 +76,6 @@
         class={linkStyle}>License</a
       >
     </p>
-    <Button bind:this={doneButton} onclick={closeAboutDialog}>Close</Button>
+    <Button bind:this={doneButton} onclick={() => close()}>Close</Button>
   </div>
 </Dialog>

@@ -6,14 +6,15 @@ import {
   uniqueFilenames,
 } from "@/lib/filename";
 import { notekeeper } from "./notekeeper.svelte";
-import { showModal } from "./state/modal.svelte";
+import { openDialog } from "./state/dialog.svelte";
 import { requestFocusTitle, toggleEditorFont } from "./state/editor.svelte";
 import {
   setSidebarOverlayOpen,
   toggleSidebarVisibility,
 } from "./state/sidebar.svelte";
-import { openSwitcher } from "./state/switcher.svelte";
-import { openAboutDialog } from "./state/about.svelte";
+import Modal from "@/components/dialogs/Modal.svelte";
+import QuickSwitcher from "@/components/dialogs/QuickSwitcher.svelte";
+import About from "@/components/dialogs/About.svelte";
 
 export const REPO_URL = "https://github.com/noodleCats/notecat";
 
@@ -69,7 +70,7 @@ function pickFile(accept: string): Promise<File | null> {
 }
 
 async function showError(title: string, message: string) {
-  await showModal({
+  await openDialog(Modal, {
     title: title,
     content: message,
     buttons: [{ id: "close", label: "Close" }],
@@ -133,7 +134,7 @@ export async function restoreNote(note: Note) {
 }
 
 export async function requestDeleteNote(note: Note) {
-  const choice = await showModal({
+  const choice = await openDialog(Modal, {
     title: "Delete note forever?",
     content: `${noteName(note)} will be permanently deleted. This action cannot be undone.`,
     buttons: [
@@ -157,7 +158,7 @@ export async function requestEmptyTrash() {
   const count = noteIds.length;
   if (count === 0) return;
 
-  const choice = await showModal({
+  const choice = await openDialog(Modal, {
     title: "Empty trash?",
     content: `${count === 1 ? "1 note" : `${count} notes`} will be permanently deleted. This action cannot be undone.`,
     buttons: [
@@ -220,7 +221,7 @@ export async function backUpAllNotes() {
 }
 
 async function confirmRestoreBackup(notes: Note[], fileName: string) {
-  const choice = await showModal({
+  const choice = await openDialog(Modal, {
     title: "Restore from backup?",
     content: `Restore ${countNotes(notes.length)} from '${fileName}'? This will replace all existing notes, including the trash.`,
     buttons: [
@@ -350,7 +351,7 @@ async function importZipFile(file: File) {
     return;
   }
 
-  const choice = await showModal({
+  const choice = await openDialog(Modal, {
     title: "Import notes?",
     content: `Import ${countNotes(textFiles.length)} from '${file.name}'? They will be added alongside your existing notes.`,
     buttons: [
@@ -400,7 +401,7 @@ export function toggleSidebar() {
 }
 
 export function openQuickSwitcher() {
-  openSwitcher();
+  void openDialog(QuickSwitcher, {});
 }
 
 export function toggleMonospace() {
@@ -408,5 +409,5 @@ export function toggleMonospace() {
 }
 
 export function openAbout() {
-  openAboutDialog();
+  void openDialog(About, {});
 }

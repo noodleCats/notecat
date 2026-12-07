@@ -1,12 +1,13 @@
+<script lang="ts" module>
+  /** Kept between openings, so a search can be picked up again */
+  let query = $state("");
+</script>
+
 <script lang="ts">
   import SearchIcon from "@lucide/svelte/icons/search";
   import { notekeeper } from "@/app/notekeeper.svelte";
   import { openNote } from "@/app/commands";
-  import {
-    closeSwitcher,
-    switcherState,
-    setSwitcherQuery,
-  } from "@/app/state/switcher.svelte";
+  import type { DialogProps } from "@/app/state/dialog.svelte";
   import { time } from "@/app/state/time.svelte";
   import {
     formatCount,
@@ -20,13 +21,14 @@
   import Dialog from "@/components/ui/Dialog.svelte";
   import Highlight from "@/components/ui/Highlight.svelte";
 
+  let { close }: DialogProps = $props();
+
   /** Rows shown at first, and added by each "Show more" */
   const RESULT_LIMIT = 50;
   const SHOW_MORE_ID = "switcher-show-more";
 
   let limit = $state(RESULT_LIMIT);
 
-  const query = $derived(switcherState.query);
   const found = $derived(searchNotes(notekeeper.notes, query, limit));
 
   // With no query, this doubles as a switcher for recent notes
@@ -59,7 +61,7 @@
   let input: HTMLInputElement;
 
   function selectResult(note: Note) {
-    closeSwitcher();
+    close();
     void openNote(note);
   }
 
@@ -81,7 +83,7 @@
       event.key === "Escape" ||
       (event.key === "k" && event.ctrlKey && !event.altKey && !event.shiftKey)
     ) {
-      closeSwitcher();
+      close();
     } else if (event.key !== "Tab") {
       // Tab is swallowed to keep focus here, the panel's only control
       return;
@@ -104,7 +106,7 @@
 
 <Dialog
   aria-label="Search notes"
-  ondismiss={closeSwitcher}
+  ondismiss={() => close()}
   {onopen}
   layout="px-4 pt-[12vh]"
   class="flex h-fit max-h-[min(36rem,76vh)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-bg-sidebar shadow-md"
@@ -126,7 +128,7 @@
       spellcheck="false"
       value={query}
       oninput={(event) => {
-        setSwitcherQuery(event.currentTarget.value);
+        query = event.currentTarget.value;
         selectedIndex = 0;
         limit = RESULT_LIMIT;
       }}
