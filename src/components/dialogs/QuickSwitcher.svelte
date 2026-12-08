@@ -6,7 +6,6 @@
 <script lang="ts">
   import SearchIcon from "@lucide/svelte/icons/search";
   import { notekeeper } from "@/app/notekeeper.svelte";
-  import { openNote } from "@/app/commands";
   import type { DialogProps } from "@/app/state/dialog.svelte";
   import { time } from "@/app/state/time.svelte";
   import {
@@ -21,7 +20,7 @@
   import Dialog from "@/components/ui/Dialog.svelte";
   import Highlight from "@/components/ui/Highlight.svelte";
 
-  let { close }: DialogProps = $props();
+  let { close }: DialogProps<Note> = $props();
 
   /** Rows shown at first, and added by each "Show more" */
   const RESULT_LIMIT = 50;
@@ -61,8 +60,7 @@
   let input: HTMLInputElement;
 
   function selectResult(note: Note) {
-    close();
-    void openNote(note);
+    close(note);
   }
 
   // The selection stays at the same index, landing on the first new note

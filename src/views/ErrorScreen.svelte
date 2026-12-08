@@ -5,7 +5,7 @@
   import errorIcon from "@/assets/error.svg?raw";
   import Button from "@/components/ui/Button.svelte";
   import Icon from "@/components/ui/Icon.svelte";
-  import { REPO_URL } from "@/app/commands";
+  import { REPO_URL } from "@/shared/constants";
 
   interface Props {
     title: string;

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { DialogProps } from "@/app/state/dialog.svelte";
-  import { REPO_URL } from "@/app/commands";
+  import { REPO_URL } from "@/shared/constants";
   import { formatDate } from "@/lib/formatting";
   import type { Timestamp } from "@/shared/timestamp";
   import notecatLogo from "@/assets/logo.svg?raw";

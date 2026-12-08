@@ -16,8 +16,6 @@ import Modal from "@/components/dialogs/Modal.svelte";
 import QuickSwitcher from "@/components/dialogs/QuickSwitcher.svelte";
 import About from "@/components/dialogs/About.svelte";
 
-export const REPO_URL = "https://github.com/noodleCats/notecat";
-
 function downloadFile(file: Blob, filename: string) {
   const url = URL.createObjectURL(file);
   const anchor = document.createElement("a");
@@ -400,8 +398,9 @@ export function toggleSidebar() {
   toggleSidebarVisibility();
 }
 
-export function openQuickSwitcher() {
-  void openDialog(QuickSwitcher, {});
+export async function openQuickSwitcher() {
+  const note = await openDialog(QuickSwitcher, {});
+  if (note !== null) await openNote(note);
 }
 
 export function toggleMonospace() {
