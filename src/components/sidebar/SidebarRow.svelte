@@ -47,7 +47,9 @@
   {...rest}
   class={[
     "row rounded-md px-3 py-2.5 transition-colors",
-    active ? "bg-bg-active" : "hover:bg-bg-hover focus-visible:bg-bg-hover",
+    active
+      ? "bg-bg-active"
+      : "hover:bg-bg-hover focus-visible:bg-bg-hover has-focus-visible:bg-bg-hover",
     className,
   ]}
 >
@@ -98,7 +100,9 @@
     margin-right: -0.25rem;
   }
 
-  .row:is(:hover, :focus-visible, :focus-within) {
+  /* Not :focus-within, as a clicked action keeps focus after the mouse leaves.
+     Global since the actions are rendered by the parent */
+  .row:is(:hover, :focus-visible, :has(:global(:focus-visible))) {
     & .age {
       opacity: 0;
     }
@@ -129,7 +133,7 @@
   @media (hover: none) {
     /* Also beats the reveal above, as a tap leaves the row hovered */
     .row .age,
-    .row:is(:hover, :focus-visible, :focus-within) .age {
+    .row:is(:hover, :focus-visible, :has(:global(:focus-visible))) .age {
       opacity: 1;
     }
 
