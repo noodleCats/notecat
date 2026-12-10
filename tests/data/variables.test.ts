@@ -70,7 +70,7 @@ describe("variables", () => {
       createFakeStorage({
         "notecat:font": "mono",
         "notecat:sidebar:width": "240",
-        "other:font": "serif",
+        "another:font": "serif",
         font: "sans",
       }),
     );
@@ -78,7 +78,7 @@ describe("variables", () => {
 
     expect(variables.local.get("font")).toBe("mono");
     expect(variables.local.get("sidebar:width")).toBe("240");
-    expect(variables.local.get("other:font")).toBeNull();
+    expect(variables.local.get("another:font")).toBeNull();
     expect(variables.local.get("missing")).toBeNull();
   });
 

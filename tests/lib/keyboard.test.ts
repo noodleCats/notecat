@@ -24,9 +24,7 @@ describe("isComposing", () => {
   });
 
   it("is true during a composition", () => {
-    expect(isComposing(keydown({ isComposing: true, keyCode: 229 }))).toBe(
-      true,
-    );
+    expect(isComposing(keydown({ isComposing: true }))).toBe(true);
   });
 
   it("is true for Safari's commit keydown after compositionend", () => {

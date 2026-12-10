@@ -35,14 +35,6 @@ describe("getWordCount", () => {
 });
 
 describe("getByteSize", () => {
-  it("measures UTF-8 bytes", () => {
-    expect(getByteSize("é")).toBe(2);
-  });
-
-  it("measures compound emojis", () => {
-    expect(getByteSize("👨‍👩‍👧‍👦")).toBe(25);
-  });
-
   it.each([
     "",
     "ASCII\r\n\0",

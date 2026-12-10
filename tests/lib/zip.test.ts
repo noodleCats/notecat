@@ -32,7 +32,7 @@ describe("readTextZip", () => {
       "notes/Ideas.TXT": strToU8("ideas"),
       "notes/image.png": new Uint8Array([1, 2, 3]),
       "notes/.hidden.txt": strToU8("hidden"),
-      "__MACOSX/notes/._Ideas.TXT": strToU8("metadata"),
+      "__MACOSX/notes/Ideas.TXT": strToU8("metadata"),
     });
 
     expect(readTextZip(archive)).toEqual([

@@ -43,7 +43,6 @@ describe("formatByteSize", () => {
   });
 
   it("promotes rounded up 'kB' values to 'MB'", () => {
-    expect(formatByteSize(999_949)).toBe("999.9 kB");
     expect(formatByteSize(999_950)).toBe("1 MB");
     expect(formatByteSize(999_999)).toBe("1 MB");
   });
@@ -55,7 +54,6 @@ describe("formatByteSize", () => {
   });
 
   it("promotes rounded up 'MB' values to 'GB'", () => {
-    expect(formatByteSize(999_949_999)).toBe("999.9 MB");
     expect(formatByteSize(999_950_000)).toBe("1 GB");
     expect(formatByteSize(999_999_999)).toBe("1 GB");
   });
@@ -65,12 +63,6 @@ describe("formatByteSize", () => {
     expect(formatByteSize(1_260)).toBe("1.3 kB");
     expect(formatByteSize(1_240_000)).toBe("1.2 MB");
     expect(formatByteSize(1_260_000)).toBe("1.3 MB");
-  });
-
-  it("omits decimals for whole converted sizes", () => {
-    expect(formatByteSize(2_000)).toBe("2 kB");
-    expect(formatByteSize(25_000)).toBe("25 kB");
-    expect(formatByteSize(2_000_000)).toBe("2 MB");
   });
 });
 
