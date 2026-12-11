@@ -2,6 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Fallback for search results and browsers without SVG favicons.
+         Chrome prefers the .ico over the .svg unless it has a size -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- The on-screen keyboard shrinks the app instead of
          covering the bottom of the note with resizes-content -->
@@ -11,6 +14,7 @@
     />
     <meta name="description" content="A minimal, local-first note-taking app" />
     <title>Notecat</title>
+    <link rel="canonical" href="https://notecat.page/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://notecat.page/" />
     <meta property="og:title" content="Notecat" />
