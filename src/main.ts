@@ -11,7 +11,8 @@ import ErrorScreen from "@/views/ErrorScreen.svelte";
 
 declare global {
   interface Window {
-    __loadingTimer: ReturnType<typeof setTimeout>;
+    /** Defined in `index.html`, next to the loading screen itself */
+    hideLoader: () => void;
   }
 }
 
@@ -38,27 +39,11 @@ function configureServiceWorker() {
   });
 }
 
-function hideLoader() {
-  const loadingScreen = document.querySelector<HTMLElement>("#loading");
-  if (!loadingScreen) return;
-
-  if (loadingScreen.style.opacity === "0") {
-    loadingScreen.remove();
-    return;
-  }
-
-  loadingScreen.style.transition = "opacity 0.15s ease-out";
-  loadingScreen.style.opacity = "0";
-  setTimeout(() => loadingScreen.remove(), 150);
-}
-
 function toError(value: unknown): Error {
   return value instanceof Error ? value : new Error(String(value));
 }
 
 function mountApp() {
-  // oxlint-disable-next-line no-underscore-dangle
-  clearTimeout(window.__loadingTimer);
   mount(App, { target: MOUNT_TARGET });
 }
 
@@ -101,7 +86,7 @@ function launch(): ResultAsync<void, Error> {
 
 await launch()
   .orElse(safeMountErrorScreen)
-  .match(hideLoader, (error) => {
-    hideLoader();
+  .match(window.hideLoader, (error) => {
+    window.hideLoader();
     console.error("Failed to show error screen:", error);
   });

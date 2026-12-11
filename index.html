@@ -90,14 +90,18 @@
         justify-content: center;
 
         opacity: 0;
-        transition: opacity 0.15s;
+        transition: opacity 0.15s ease-out;
         z-index: 1000;
+
+        &[data-state] {
+          opacity: 1;
+        }
 
         .loading-container {
           width: 200px;
-          height: 4px;
+          height: 6px;
           background-color: var(--boot-track);
-          border-radius: 2px;
+          border-radius: 3px;
           overflow: hidden;
         }
 
@@ -105,8 +109,57 @@
           height: 100%;
           width: 40%;
           background-color: var(--boot-fg);
-          border-radius: 2px;
+          border-radius: 3px;
           animation: loading 1.5s ease-in-out infinite alternate;
+        }
+
+        .loading-message {
+          color: var(--boot-fg);
+          font-family: system-ui, sans-serif;
+          line-height: 1.5;
+          text-align: center;
+          text-wrap: balance;
+          max-width: 320px;
+          padding: 0 24px;
+
+          p {
+            margin: 0 0 16px;
+          }
+
+          button {
+            font: inherit;
+            font-size: 14px;
+            color: inherit;
+            background: none;
+            border: 1px solid var(--boot-track);
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+
+            &:hover {
+              background-color: var(--boot-track);
+            }
+          }
+        }
+
+        /* Only for screen readers, the bar says it visually */
+        &[data-state="loading"] .loading-message {
+          position: absolute;
+          clip-path: inset(50%);
+        }
+
+        /* Below the bar, without pushing it off center */
+        &[data-state="slow"] .loading-message {
+          position: absolute;
+          top: calc(50% + 24px);
+        }
+
+        &[data-state="failed"] .loading-container {
+          display: none;
+        }
+
+        &:is([data-state="slow"], [data-state="failed"]) .loading-message {
+          animation: message-in 0.3s ease-out;
         }
       }
 
@@ -118,6 +171,37 @@
           transform: translateX(350%);
         }
       }
+
+      @media (prefers-reduced-motion: reduce) {
+        #loading {
+          transition: none;
+
+          /* Pulses in place instead of sliding */
+          .loading-bar {
+            width: 100%;
+            animation-name: loading-pulse;
+          }
+
+          &[data-state] .loading-message {
+            animation: none;
+          }
+        }
+      }
+
+      @keyframes message-in {
+        from {
+          opacity: 0;
+        }
+      }
+
+      @keyframes loading-pulse {
+        from {
+          opacity: 0.2;
+        }
+        to {
+          opacity: 0.7;
+        }
+      }
     </style>
   </head>
   <body>
@@ -125,13 +209,74 @@
       <div class="loading-container">
         <div class="loading-bar"></div>
       </div>
+      <div class="loading-message">
+        <p role="status"></p>
+        <button type="button" onclick="location.reload()" hidden>Reload</button>
+      </div>
     </div>
     <div id="app" class="full-view"></div>
     <script>
-      window.__loadingTimer = setTimeout(() => {
-        const loadingScreen = document.querySelector("#loading");
-        if (loadingScreen) loadingScreen.style.opacity = "1";
-      }, 500);
+      (() => {
+        const SHOW_DELAY_MS = 500;
+        // Once shown, stay long enough to not look like a flicker
+        const MIN_VISIBLE_MS = 400;
+        const SLOW_DELAY_MS = 10_000;
+        const FADE_MS = 150; // Matches the transition on #loading
+
+        const loader = document.querySelector("#loading");
+        let shownAt = null;
+
+        function show(state, message) {
+          shownAt ??= performance.now();
+          loader.dataset.state = state;
+          loader.querySelector("p").textContent = message;
+          loader.querySelector("button").hidden = state === "loading";
+        }
+
+        const timers = [
+          setTimeout(() => show("loading", "Loading…"), SHOW_DELAY_MS),
+          setTimeout(
+            () => show("slow", "Notecat is taking a while to load."),
+            SLOW_DELAY_MS,
+          ),
+        ];
+
+        function stop() {
+          timers.forEach(clearTimeout);
+          removeEventListener("error", onError, true);
+        }
+
+        // Failed downloads don't bubble, so this has to capture
+        function onError({ target }) {
+          if (target.tagName !== "SCRIPT" || target.type !== "module") return;
+          stop();
+          show(
+            "failed",
+            "Notecat couldn't load. Check your connection, then reload.",
+          );
+        }
+        addEventListener("error", onError, true);
+
+        // Called by main.ts once there's something to see underneath
+        window.hideLoader = () => {
+          stop();
+          if (shownAt === null) {
+            loader.remove();
+            return;
+          }
+
+          // Lets clicks through to the app from here on
+          loader.inert = true;
+          const visibleFor = performance.now() - shownAt;
+          setTimeout(
+            () => {
+              loader.style.opacity = "0";
+              setTimeout(() => loader.remove(), FADE_MS);
+            },
+            Math.max(0, MIN_VISIBLE_MS - visibleFor),
+          );
+        };
+      })();
     </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
