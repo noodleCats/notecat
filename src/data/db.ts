@@ -16,29 +16,48 @@ export interface NotesDatabase extends DBSchema {
 }
 
 export type NotesDB = IDBPDatabase<NotesDatabase>;
-export type DBError =
+
+type DBErrorDetails =
   | { type: "open-failed"; cause: unknown }
   | { type: "query-failed"; op: string; cause: unknown }
   | { type: "not-found"; id: UUIDv4 }
   | { type: "malformed"; id?: UUIDv4 };
 
 function causeOf(cause: unknown): string {
-  return cause instanceof Error ? `: ${cause.message}` : "";
+  // Some browsers leave the message of a `DOMException` empty
+  return cause instanceof Error ? `: ${cause.message || cause.name}` : "";
 }
 
-/** Human-readable description of a `DBError`, e.g. for logs or error screens */
-export function describeDBError(error: DBError): string {
-  switch (error.type) {
+function describeDetails(details: DBErrorDetails): string {
+  switch (details.type) {
     case "open-failed":
-      return `Could not open the notes database${causeOf(error.cause)}`;
+      return `Could not open the notes database${causeOf(details.cause)}`;
     case "query-failed":
-      return `Database operation '${error.op}' failed${causeOf(error.cause)}`;
+      return `Database operation '${details.op}' failed${causeOf(details.cause)}`;
     case "not-found":
-      return `Note ${error.id} was not found`;
+      return `Note ${details.id} was not found`;
     case "malformed":
-      return error.id
-        ? `Stored note ${error.id} is malformed`
+      return details.id
+        ? `Stored note ${details.id} is malformed`
         : "Note storage contains malformed notes";
+  }
+}
+
+export class DBError extends Error {
+  static {
+    // On the prototype rather than each instance, because V8 reads the name
+    // for the stack's first line before instance fields are set
+    this.prototype.name = "DBError";
+  }
+
+  readonly type: DBErrorDetails["type"];
+
+  constructor(details: DBErrorDetails) {
+    super(
+      describeDetails(details),
+      "cause" in details ? { cause: details.cause } : undefined,
+    );
+    this.type = details.type;
   }
 }
 
@@ -51,7 +70,7 @@ const safeOpen = ResultAsync.fromThrowable(
         if (oldVersion < 1) database.createObjectStore(NOTES_STORE_NAME);
       },
     }),
-  (cause): DBError => ({ type: "open-failed", cause }),
+  (cause) => new DBError({ type: "open-failed", cause }),
 );
 
 export function getDatabase(): ResultAsync<NotesDB, DBError> {

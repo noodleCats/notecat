@@ -245,7 +245,8 @@ export async function restoreFromBackup() {
   let contents: string;
   try {
     contents = await file.text();
-  } catch {
+  } catch (error) {
+    console.error("Failed to read file:", error);
     await showError("Restore failed", "The selected file could not be read.");
     return;
   }
@@ -253,7 +254,8 @@ export async function restoreFromBackup() {
   let parsed: unknown;
   try {
     parsed = JSON.parse(contents);
-  } catch {
+  } catch (error) {
+    console.error("Failed to parse backup:", error);
     await showError("Restore failed", "The selected file is not valid JSON.");
     return;
   }
@@ -323,7 +325,8 @@ async function importZipFile(file: File) {
   let data: Uint8Array;
   try {
     data = new Uint8Array(await file.arrayBuffer());
-  } catch {
+  } catch (error) {
+    console.error("Failed to read file:", error);
     await showError("Import failed", "The selected file could not be read.");
     return;
   }
@@ -374,7 +377,8 @@ async function importTextFile(file: File) {
   let content: string;
   try {
     content = await file.text();
-  } catch {
+  } catch (error) {
+    console.error("Failed to read file:", error);
     await showError("Import failed", "The selected file could not be read.");
     return;
   }

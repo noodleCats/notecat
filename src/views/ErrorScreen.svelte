@@ -5,6 +5,7 @@
   import errorIcon from "@/assets/error.svg?raw";
   import Button from "@/components/ui/Button.svelte";
   import Icon from "@/components/ui/Icon.svelte";
+  import { formatErrorChain } from "@/lib/error";
   import { REPO_URL } from "@/shared/constants";
 
   interface Props {
@@ -24,13 +25,13 @@
     const version = __APP_COMMIT__
       ? `${__APP_VERSION__} (${__APP_COMMIT__.slice(0, 7)})`
       : __APP_VERSION__;
-    const heading = `${err.name}: ${err.message}`;
-    // V8 starts the stack with the heading, other engines don't
-    const trace = err.stack?.startsWith(heading)
-      ? err.stack
-      : [heading, err.stack].filter(Boolean).join("\n");
 
-    return [`Notecat ${version}`, navigator.userAgent, "", trace].join("\n");
+    return [
+      `Notecat ${version}`,
+      navigator.userAgent,
+      "",
+      formatErrorChain(err),
+    ].join("\n");
   }
 
   const details = $derived(describe(error));

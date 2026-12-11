@@ -1,10 +1,5 @@
 import { err, ok, ResultAsync } from "neverthrow";
-import {
-  type DBError,
-  getDatabase,
-  NOTES_STORE_NAME,
-  type NotesDB,
-} from "./db";
+import { DBError, getDatabase, NOTES_STORE_NAME, type NotesDB } from "./db";
 import { notifyNotesChanged } from "./channel";
 import { isNote, isNoteArray, isTrashed, type Note } from "@/shared/note";
 import { type Timestamp } from "@/shared/timestamp";
@@ -21,11 +16,10 @@ function query<T>(
   run: (db: NotesDB) => Promise<T>,
 ): ResultAsync<T, DBError> {
   return getDatabase().andThen(
-    ResultAsync.fromThrowable(run, (cause): DBError => ({
-      type: "query-failed",
-      op,
-      cause,
-    })),
+    ResultAsync.fromThrowable(
+      run,
+      (cause) => new DBError({ type: "query-failed", op, cause }),
+    ),
   );
 }
 
@@ -70,7 +64,7 @@ export function getAllNotes(): ResultAsync<Note[], DBError> {
   return query("getAll", (db) => db.getAll(NOTES_STORE_NAME)).andThen((notes) =>
     isNoteArray(notes)
       ? ok(notes.toSorted((left, right) => right.updatedAt - left.updatedAt))
-      : err<never, DBError>({ type: "malformed" }),
+      : err(new DBError({ type: "malformed" })),
   );
 }
 
@@ -78,9 +72,9 @@ export function getNote(noteId: UUIDv4): ResultAsync<Note, DBError> {
   return query("get", (db) => db.get(NOTES_STORE_NAME, noteId)).andThen(
     (note) => {
       if (note === undefined)
-        return err<never, DBError>({ type: "not-found", id: noteId });
+        return err(new DBError({ type: "not-found", id: noteId }));
       if (!isNote(note))
-        return err<never, DBError>({ type: "malformed", id: noteId });
+        return err(new DBError({ type: "malformed", id: noteId }));
       return ok(note);
     },
   );
