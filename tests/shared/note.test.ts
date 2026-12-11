@@ -1,4 +1,4 @@
-import { isNote } from "@/shared/note";
+import { getInvalidNoteFields, isNote } from "@/shared/note";
 import { MAX_VALID_TIMESTAMP_MS } from "@/shared/timestamp";
 import { describe, expect, it } from "vitest";
 
@@ -84,5 +84,18 @@ describe("isNote", () => {
         expect(isNote({ ...validNote, [field]: value })).toBe(false);
       },
     );
+  });
+});
+
+describe("getInvalidNoteFields", () => {
+  it("returns nothing for a valid note", () => {
+    expect(getInvalidNoteFields(validNote)).toEqual([]);
+  });
+
+  it("names every missing or invalid field", () => {
+    const { title: _, ...untitled } = validNote;
+    expect(
+      getInvalidNoteFields({ ...untitled, updatedAt: "today", deletedAt: -1 }),
+    ).toEqual(["title", "updatedAt", "deletedAt"]);
   });
 });

@@ -1,7 +1,12 @@
 import { err, ok, ResultAsync } from "neverthrow";
 import { DBError, getDatabase, NOTES_STORE_NAME, type NotesDB } from "./db";
 import { notifyNotesChanged } from "./channel";
-import { isNote, isNoteArray, isTrashed, type Note } from "@/shared/note";
+import {
+  getInvalidNoteFields,
+  isNote,
+  isTrashed,
+  type Note,
+} from "@/shared/note";
 import { type Timestamp } from "@/shared/timestamp";
 import { type UUIDv4 } from "@/shared/uuid";
 
@@ -60,12 +65,42 @@ export function requestPersistentStorageOnce(): void {
   );
 }
 
-export function getAllNotes(): ResultAsync<Note[], DBError> {
-  return query("getAll", (db) => db.getAll(NOTES_STORE_NAME)).andThen((notes) =>
-    isNoteArray(notes)
-      ? ok(notes.toSorted((left, right) => right.updatedAt - left.updatedAt))
-      : err(new DBError({ type: "malformed" })),
+/** Notes are reloaded often, so each malformed one is only logged once */
+const loggedMalformedIds = new Set<UUIDv4>();
+
+function logMalformedNote(id: UUIDv4, invalidFields: (keyof Note)[]): void {
+  if (loggedMalformedIds.has(id)) return;
+  loggedMalformedIds.add(id);
+  console.error(
+    "Skipped malformed note:",
+    new DBError({ type: "malformed", id, invalidFields }),
   );
+}
+
+/**
+ * Reads every note, newest first. Malformed ones are logged and left out,
+ * but stay in the database, so one bad record can't block the rest
+ */
+export function getAllNotes(): ResultAsync<Note[], DBError> {
+  return query("getAll", async (db) => {
+    const { store } = db.transaction(NOTES_STORE_NAME);
+    // Both are ordered by key, so the indexes line up. A malformed note
+    // might not contain its own ID, which is why the keys are needed
+    const [noteIds, notes] = await Promise.all([
+      store.getAllKeys(),
+      store.getAll(),
+    ]);
+
+    return notes
+      .filter((note, index) => {
+        const invalidFields = getInvalidNoteFields(note);
+        if (invalidFields.length === 0) return true;
+
+        logMalformedNote(noteIds[index], invalidFields);
+        return false;
+      })
+      .toSorted((left, right) => right.updatedAt - left.updatedAt);
+  });
 }
 
 export function getNote(noteId: UUIDv4): ResultAsync<Note, DBError> {
@@ -73,8 +108,12 @@ export function getNote(noteId: UUIDv4): ResultAsync<Note, DBError> {
     (note) => {
       if (note === undefined)
         return err(new DBError({ type: "not-found", id: noteId }));
-      if (!isNote(note))
-        return err(new DBError({ type: "malformed", id: noteId }));
+
+      const invalidFields = getInvalidNoteFields(note);
+      if (invalidFields.length > 0)
+        return err(
+          new DBError({ type: "malformed", id: noteId, invalidFields }),
+        );
       return ok(note);
     },
   );

@@ -31,40 +31,27 @@ export function newNote(title = "Untitled", content = ""): Note {
   };
 }
 
-export function isNote(object: unknown): object is Note {
-  const isObject = typeof object === "object" && object !== null;
-  if (!isObject) return false;
+/** Names of the fields that are missing or invalid, empty for a valid note */
+export function getInvalidNoteFields(value: unknown): (keyof Note)[] {
+  const note: Partial<Record<keyof Note, unknown>> =
+    typeof value === "object" && value !== null ? value : {};
 
-  const hasNoteProperties =
-    "id" in object &&
-    "title" in object &&
-    "content" in object &&
-    "createdAt" in object &&
-    "updatedAt" in object;
-  if (!hasNoteProperties) return false;
+  const validity: Record<keyof Note, boolean> = {
+    id: isValidUUID(note.id),
+    title: typeof note.title === "string",
+    content: typeof note.content === "string",
+    createdAt: isValidTimestamp(note.createdAt),
+    updatedAt: isValidTimestamp(note.updatedAt),
+    deletedAt: note.deletedAt === undefined || isValidTimestamp(note.deletedAt),
+  };
 
-  const hasValidTypes =
-    typeof object.id === "string" &&
-    typeof object.title === "string" &&
-    typeof object.content === "string" &&
-    typeof object.createdAt === "number" &&
-    typeof object.updatedAt === "number";
-  if (!hasValidTypes) return false;
+  return (Object.keys(validity) as (keyof Note)[]).filter(
+    (field) => !validity[field],
+  );
+}
 
-  const hasValidTimestamps =
-    isValidTimestamp(object.createdAt) && isValidTimestamp(object.updatedAt);
-  if (!hasValidTimestamps) return false;
-
-  const hasValidDeletedAt =
-    !("deletedAt" in object) ||
-    object.deletedAt === undefined ||
-    isValidTimestamp(object.deletedAt);
-  if (!hasValidDeletedAt) return false;
-
-  const hasValidUUID = isValidUUID(object.id);
-  if (!hasValidUUID) return false;
-
-  return true;
+export function isNote(value: unknown): value is Note {
+  return getInvalidNoteFields(value).length === 0;
 }
 
 export function isNoteArray(value: unknown): value is Note[] {

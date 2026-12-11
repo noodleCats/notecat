@@ -21,7 +21,7 @@ type DBErrorDetails =
   | { type: "open-failed"; cause: unknown }
   | { type: "query-failed"; op: string; cause: unknown }
   | { type: "not-found"; id: UUIDv4 }
-  | { type: "malformed"; id?: UUIDv4 };
+  | { type: "malformed"; id: UUIDv4; invalidFields: (keyof Note)[] };
 
 function causeOf(cause: unknown): string {
   // Some browsers leave the message of a `DOMException` empty
@@ -37,9 +37,7 @@ function describeDetails(details: DBErrorDetails): string {
     case "not-found":
       return `Note ${details.id} was not found`;
     case "malformed":
-      return details.id
-        ? `Stored note ${details.id} is malformed`
-        : "Note storage contains malformed notes";
+      return `Stored note ${details.id} is malformed (missing or invalid: ${details.invalidFields.join(", ")})`;
   }
 }
 
