@@ -2,7 +2,9 @@
   import { untrack } from "svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
   import { openNote } from "@/app/commands";
+  import { dialogState } from "@/app/state/dialog.svelte";
   import { narrowLayout } from "@/app/state/layout.svelte";
+  import { menuState } from "@/app/state/menu.svelte";
   import {
     sidebarState,
     clampSidebarWidth,
@@ -47,20 +49,24 @@
     if (first) void openNote(first);
   }
 
-  function onkeydown(event: KeyboardEvent) {
-    if (
-      !narrow ||
-      event.defaultPrevented ||
-      event.key !== "Escape" ||
-      isComposing(event)
-    )
-      return;
+  // Listens on the whole page, as opening the sidebar doesn't move focus
+  // into it
+  function ondocumentkeydown(event: KeyboardEvent) {
+    if (!narrow || !shown) return;
+    if (event.key !== "Escape" || isComposing(event)) return;
+
+    // If something in front of the sidebar takes Escape first
+    // (a control inside it, a menu, or a dialog)
+    if (event.defaultPrevented) return;
+    if (menuState.open !== null || dialogState.open) return;
+
     event.preventDefault();
     setSidebarOverlayOpen(false);
   }
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape, delegated from its controls) -->
+<svelte:document onkeydown={ondocumentkeydown} />
+
 <aside
   class="flex flex-col overflow-hidden border-r border-border bg-bg-sidebar"
   class:collapsed={!shown}
@@ -68,7 +74,6 @@
   style:--sidebar-width="{width}px"
   inert={!shown}
   id="sidebar"
-  {onkeydown}
 >
   <SidebarSearch
     bind:this={search}

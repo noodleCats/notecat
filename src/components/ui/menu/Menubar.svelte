@@ -41,9 +41,12 @@
     }
   }
 
+  // Marked as handled, so one Escape closes only the menu and not whatever
+  // sits behind it too
   function ondocumentkeydown(event: KeyboardEvent) {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && open !== null) {
       close();
+      event.preventDefault();
     }
   }
 
