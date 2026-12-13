@@ -3,6 +3,7 @@
   import type { ClassValue, HTMLDialogAttributes } from "svelte/elements";
   import { fade, scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
+  import { dialogState, settleDialog } from "@/app/state/dialog.svelte";
 
   // `oncancel` and `onclose` are handled here, and `...rest` would override them
   interface Props extends Omit<
@@ -33,6 +34,10 @@
 
   let dialog: HTMLDialogElement;
   let previouslyFocused: Element | null = null;
+
+  // The app's dialog is this one while it mounts. Kept, as a new dialog can
+  // open while this one is still animating out
+  const shown = dialogState.current;
 
   // Only dismiss when the press both started and ended on the backdrop. A drag
   // between the panel and the backdrop fires `click` on their common
@@ -81,8 +86,10 @@
     onopen?.();
   });
 
+  // Runs after the closing animation, once the dialog has left the page
   onDestroy(() => {
     if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
+    settleDialog(shown);
   });
 </script>
 

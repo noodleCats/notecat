@@ -4,10 +4,12 @@
   import { notekeeper } from "@/app/notekeeper.svelte";
   import { requestEmptyTrash } from "@/app/commands";
   import { sidebarState, toggleTrashOpen } from "@/app/state/sidebar.svelte";
-  import TrashItem from "@/components/sidebar/TrashItem.svelte";
+  import TrashList from "@/components/sidebar/TrashList.svelte";
 
   const open = $derived(sidebarState.trashOpen);
   const trashedNotes = $derived(notekeeper.trash);
+
+  let toggleButton: HTMLButtonElement;
 
   const buttonStyle =
     "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-bg-sidebar-hover";
@@ -21,26 +23,14 @@
 <div class="border-t border-border" id="sidebar-footer">
   <div class="drawer" class:open inert={!open}>
     <div class="min-h-0 overflow-hidden">
-      <div
-        class="flex max-h-[40vh] flex-col gap-0.5 overflow-y-auto p-3 pb-1"
-        id="trash-drawer"
-      >
-        {#if trashedNotes.length === 0}
-          <p class="p-3 text-center text-sm text-text-secondary">
-            Trash is empty
-          </p>
-        {:else}
-          {#each trashedNotes as note (note.id)}
-            <TrashItem {note} />
-          {/each}
-        {/if}
-      </div>
+      <TrashList notes={trashedNotes} onemptied={() => toggleButton.focus()} />
     </div>
   </div>
 
   <!-- The toggle keeps its size, so opening never shifts the row -->
   <div class="flex items-center gap-1 px-2 py-1.5">
     <button
+      bind:this={toggleButton}
       type="button"
       class={[buttonStyle, "text-text-secondary hover:text-text"]}
       aria-expanded={open}

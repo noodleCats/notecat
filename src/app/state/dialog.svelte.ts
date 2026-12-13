@@ -18,6 +18,8 @@ type AnyDialog = Component<DialogProps<never>>;
 type OpenDialog = {
   component: AnyDialog;
   props: object;
+  /** What the dialog closed with, held until it has left the page */
+  result?: unknown;
   resolve: (result: unknown) => void;
 };
 
@@ -36,6 +38,10 @@ export const dialogState = {
  * Shows `component` as the app's dialog, and resolves with the result it
  * closes with. Resolves with `null` straight away when a dialog is already
  * open, since only one shows at a time
+ *
+ * Resolves only once the dialog has left the page and focus is back where it
+ * was, so callers can move focus themselves. Until then the closing animation
+ * is still playing, and the page under it can't take focus
  */
 export function openDialog<P extends DialogProps<never>>(
   component: Component<P>,
@@ -53,7 +59,12 @@ export function openDialog<P extends DialogProps<never>>(
 }
 
 export function closeDialog(result?: unknown): void {
-  const closing = current;
+  if (current === null) return;
+  current.result = result;
   current = null;
-  closing?.resolve(result);
+}
+
+/** Called by a dialog once it has left the page, to resolve `openDialog` */
+export function settleDialog(dialog: OpenDialog | null): void {
+  dialog?.resolve(dialog.result);
 }
