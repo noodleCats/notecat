@@ -8,7 +8,7 @@ import {
 import { dialogState } from "./state/dialog.svelte";
 import { menuState } from "./state/menu.svelte";
 import type { Shortcut } from "@/types/shortcut";
-import { isComposing } from "@/lib/keyboard";
+import { isComposing, matchesShortcut } from "@/lib/keyboard";
 
 let shortcuts: Shortcut[] = [];
 let listening = false;
@@ -22,20 +22,19 @@ function onKeydown(event: KeyboardEvent) {
   if (event.defaultPrevented || isComposing(event)) return;
 
   for (const shortcut of shortcuts) {
-    if (
-      event.key === shortcut.key &&
-      !!shortcut.ctrl === event.ctrlKey &&
-      !!shortcut.alt === event.altKey &&
-      !!shortcut.shift === event.shiftKey
-    ) {
-      if (shortcut.preventDefault !== false) event.preventDefault();
+    if (!matchesShortcut(event, shortcut)) continue;
 
-      // Each of these handles its own keys while open
-      if (dialogState.open || menuState.open !== null) return;
+    if (shortcut.preventDefault !== false) event.preventDefault();
 
-      shortcut.action(event);
-      return;
-    }
+    // Dialogs handle their own keys, and a shortcut mustn't act
+    // behind a confirmation
+    if (dialogState.open) return;
+
+    // Like a desktop menubar, a shortcut closes an open menu and still runs
+    menuState.open = null;
+
+    shortcut.action(event);
+    return;
   }
 }
 

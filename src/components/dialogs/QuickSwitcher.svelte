@@ -14,7 +14,7 @@
     formatPreview,
     formatShortRelativeDate,
   } from "@/lib/formatting";
-  import { isComposing } from "@/lib/keyboard";
+  import { isComposing, matchesShortcut } from "@/lib/keyboard";
   import { searchNotes, type SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
   import Dialog from "@/components/ui/Dialog.svelte";
@@ -68,24 +68,42 @@
     limit += RESULT_LIMIT;
   }
 
+  function activateRow() {
+    if (showMoreActive) showMore();
+    else if (activeNote) selectResult(activeNote);
+  }
+
   function onkeydown(event: KeyboardEvent) {
     if (isComposing(event)) return;
-    if (event.key === "ArrowDown") {
-      selectedIndex = Math.min(activeIndex + 1, rowCount - 1);
-    } else if (event.key === "ArrowUp") {
-      selectedIndex = Math.max(activeIndex - 1, 0);
-    } else if (event.key === "Enter") {
-      if (showMoreActive) showMore();
-      else if (activeNote) selectResult(activeNote);
-    } else if (
-      event.key === "Escape" ||
-      (event.key === "k" && event.ctrlKey && !event.altKey && !event.shiftKey)
-    ) {
+
+    // The shortcut that opens the switcher also closes it
+    if (matchesShortcut(event, { key: "k", ctrl: true })) {
+      event.preventDefault();
       close();
-    } else if (event.key !== "Tab") {
-      // Tab is swallowed to keep focus here, the panel's only control
       return;
     }
+
+    switch (event.key) {
+      case "ArrowDown":
+        selectedIndex = Math.min(activeIndex + 1, rowCount - 1);
+        break;
+      case "ArrowUp":
+        selectedIndex = Math.max(activeIndex - 1, 0);
+        break;
+      case "Enter":
+        activateRow();
+        break;
+      case "Escape":
+        close();
+        break;
+      case "Tab":
+        // Swallowed to keep focus here, the panel's only control
+        break;
+
+      default:
+        return;
+    }
+
     event.preventDefault();
   }
 
