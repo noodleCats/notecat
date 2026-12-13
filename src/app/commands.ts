@@ -7,7 +7,12 @@ import {
 } from "@/lib/filename";
 import { notekeeper } from "./notekeeper.svelte";
 import { openDialog } from "./state/dialog.svelte";
-import { requestFocusTitle, toggleEditorFont } from "./state/editor.svelte";
+import {
+  requestFocusContent,
+  requestFocusTitle,
+  toggleEditorFont,
+} from "./state/editor.svelte";
+import { narrowLayout } from "./state/layout.svelte";
 import {
   setSidebarOverlayOpen,
   toggleSidebarVisibility,
@@ -404,7 +409,23 @@ export function toggleSidebar() {
 
 export async function openQuickSwitcher() {
   const note = await openDialog(QuickSwitcher, {});
-  if (note !== null) await openNote(note);
+  if (note === null) return;
+
+  await openNote(note);
+  // Picking a note is for writing in it
+  if (notekeeper.activeNote?.id === note.id) requestFocusContent();
+}
+
+/**
+ * Where Escape ends up once nothing else wants it: closes the floating
+ * sidebar, and goes back to typing in the open note
+ */
+export function returnToNote() {
+  if (narrowLayout.current) setSidebarOverlayOpen(false);
+
+  if (notekeeper.activeNote !== null) requestFocusContent();
+  else if (document.activeElement instanceof HTMLElement)
+    document.activeElement.blur();
 }
 
 export function toggleMonospace() {

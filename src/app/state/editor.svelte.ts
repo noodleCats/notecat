@@ -13,8 +13,11 @@ function convertToValidFont(value: string | null): EditorFont {
   return value === "system-ui" || value === "monospace" ? value : DEFAULT_FONT;
 }
 
+/** Part of the editor to focus once it shows the note, or `null` for none */
+type FocusRequest = "title" | "content" | null;
+
 export const editorState = $state({
-  shouldFocusTitle: false,
+  focusRequest: null as FocusRequest,
   font: convertToValidFont(variables.local.get(EDITOR_FONT_STORAGE_KEY)),
   selection: {
     start: -1,
@@ -24,11 +27,15 @@ export const editorState = $state({
 });
 
 export function requestFocusTitle() {
-  setShouldFocusTitle(true);
+  editorState.focusRequest = "title";
 }
 
-export function setShouldFocusTitle(value: boolean) {
-  editorState.shouldFocusTitle = value;
+export function requestFocusContent() {
+  editorState.focusRequest = "content";
+}
+
+export function clearFocusRequest() {
+  editorState.focusRequest = null;
 }
 
 export function setEditorFont(font: EditorFont) {

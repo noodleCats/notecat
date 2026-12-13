@@ -27,16 +27,24 @@
 
   function onkeydown(event: KeyboardEvent) {
     if (isComposing(event)) return;
-    if (event.key === "Escape") {
-      if (query === "") input.blur();
-      else setSearchQuery("");
-    } else if (event.key === "Enter") {
-      onsubmit();
-    } else if (event.key === "ArrowDown") {
-      onarrowdown();
-    } else {
-      return;
+
+    switch (event.key) {
+      case "Escape":
+        // With nothing to clear, Escape is left to the app, which goes
+        // back to the note
+        if (query === "") return;
+        setSearchQuery("");
+        break;
+      case "Enter":
+        onsubmit();
+        break;
+      case "ArrowDown":
+        onarrowdown();
+        break;
+      default:
+        return;
     }
+
     event.preventDefault();
   }
 

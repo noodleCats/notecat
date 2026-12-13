@@ -2,6 +2,7 @@ import {
   closeActiveNote,
   createNoteAndFocus,
   openQuickSwitcher,
+  returnToNote,
   toggleMonospace,
   toggleSidebar,
 } from "./commands";
@@ -85,6 +86,14 @@ export function registerAppShortcuts(): () => void {
       key: "w",
       alt: true,
       action: closeActiveNote,
+    }),
+    // Anything that uses Escape itself (a dialog, a menu, clearing a search)
+    // gets it first, so this only runs when nothing else did
+    registerShortcut({
+      key: "Escape",
+      action: returnToNote,
+      // Escape's default is what closes a dialog
+      preventDefault: false,
     }),
   ];
 

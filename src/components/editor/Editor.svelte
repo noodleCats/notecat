@@ -4,7 +4,7 @@
   import {
     editorState,
     resetEditorSelection,
-    setShouldFocusTitle,
+    clearFocusRequest,
     updateEditorSelection,
     updateTextareaFocused,
   } from "@/app/state/editor.svelte";
@@ -83,11 +83,16 @@
   });
 
   $effect(() => {
-    if (!editorState.shouldFocusTitle) return;
+    const request = editorState.focusRequest;
+    if (request === null) return;
 
-    titleInput.focus();
-    titleInput.select();
-    setShouldFocusTitle(false);
+    if (request === "title") {
+      titleInput.focus();
+      titleInput.select();
+    } else {
+      textarea.focus();
+    }
+    clearFocusRequest();
   });
 </script>
 

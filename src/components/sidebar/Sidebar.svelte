@@ -2,9 +2,7 @@
   import { untrack } from "svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
   import { openNote } from "@/app/commands";
-  import { dialogState } from "@/app/state/dialog.svelte";
   import { narrowLayout } from "@/app/state/layout.svelte";
-  import { menuState } from "@/app/state/menu.svelte";
   import {
     sidebarState,
     clampSidebarWidth,
@@ -12,7 +10,6 @@
     setSidebarOverlayOpen,
   } from "@/app/state/sidebar.svelte";
   import { searchNotes } from "@/lib/search";
-  import { isComposing } from "@/lib/keyboard";
   import NoteList from "@/components/sidebar/NoteList.svelte";
   import SidebarFooter from "@/components/sidebar/SidebarFooter.svelte";
   import SidebarResizer from "@/components/sidebar/SidebarResizer.svelte";
@@ -49,23 +46,9 @@
     if (first) void openNote(first);
   }
 
-  // Listens on the whole page, as opening the sidebar doesn't move focus
-  // into it
-  function ondocumentkeydown(event: KeyboardEvent) {
-    if (!narrow || !shown) return;
-    if (event.key !== "Escape" || isComposing(event)) return;
-
-    // If something in front of the sidebar takes Escape first
-    // (a control inside it, a menu, or a dialog)
-    if (event.defaultPrevented) return;
-    if (menuState.open !== null || dialogState.open) return;
-
-    event.preventDefault();
-    setSidebarOverlayOpen(false);
-  }
+  // Escape closes the floating sidebar through the app's shortcuts
+  // (`returnToNote`), as opening it doesn't move focus into it
 </script>
-
-<svelte:document onkeydown={ondocumentkeydown} />
 
 <aside
   class="flex flex-col overflow-hidden border-r border-border bg-bg-sidebar"
