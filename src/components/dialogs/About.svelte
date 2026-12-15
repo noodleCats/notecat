@@ -7,6 +7,7 @@
   import Button from "@/components/ui/Button.svelte";
   import Dialog from "@/components/ui/Dialog.svelte";
   import Icon from "@/components/ui/Icon.svelte";
+  import TextLink from "@/components/ui/TextLink.svelte";
 
   const buildTimestamp = Date.parse(__BUILD_DATE__) as Timestamp;
   const buildDate = formatDate(buildTimestamp);
@@ -18,9 +19,6 @@
   const titleId = `${id}-title`;
 
   let doneButton = $state<Button>();
-
-  const linkStyle =
-    "rounded-sm underline decoration-text-tertiary underline-offset-2 transition-colors hover:text-text hover:decoration-text";
 </script>
 
 <Dialog
@@ -44,12 +42,9 @@
     {#if __APP_COMMIT__}
       <dt class="text-text-tertiary">Commit</dt>
       <dd class="text-right font-mono text-text">
-        <a
+        <TextLink
           href="{REPO_URL}/commit/{__APP_COMMIT__}"
-          target="_blank"
-          rel="noopener noreferrer"
-          title={__APP_COMMIT__}
-          class={linkStyle}>{commitShort}</a
+          title={__APP_COMMIT__}>{commitShort}</TextLink
         >
       </dd>
     {/if}
@@ -62,19 +57,9 @@
 
   <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
     <p class="text-sm text-text-tertiary">
-      <a
-        href={REPO_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        class={linkStyle}>Source code</a
-      >
+      <TextLink href={REPO_URL}>Source code</TextLink>
       ·
-      <a
-        href="{REPO_URL}/blob/main/LICENSE"
-        target="_blank"
-        rel="noopener noreferrer"
-        class={linkStyle}>License</a
-      >
+      <TextLink href="{REPO_URL}/blob/main/LICENSE">License</TextLink>
     </p>
     <Button bind:this={doneButton} onclick={() => close()}>Close</Button>
   </div>

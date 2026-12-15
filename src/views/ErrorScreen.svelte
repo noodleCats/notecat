@@ -6,6 +6,7 @@
   import errorIcon from "@/assets/error.svg?raw";
   import Button from "@/components/ui/Button.svelte";
   import Icon from "@/components/ui/Icon.svelte";
+  import TextLink from "@/components/ui/TextLink.svelte";
   import { formatErrorChain } from "@/lib/error";
   import { REPO_URL } from "@/shared/constants";
 
@@ -110,13 +111,9 @@
     </div>
 
     <div class="mt-6 flex w-full flex-wrap items-center justify-between gap-3">
-      <a
-        href={issueUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="rounded-sm text-sm text-text-tertiary underline decoration-text-tertiary underline-offset-2 transition-colors hover:text-text hover:decoration-text"
-        >View issues on GitHub</a
-      >
+      <TextLink href={issueUrl} class="text-sm text-text-tertiary">
+        View issues on GitHub
+      </TextLink>
       <Button onclick={() => window.location.reload()}>Reload</Button>
     </div>
   </div>
