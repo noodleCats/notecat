@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, type Snippet } from "svelte";
   import type { ClassValue, HTMLDialogAttributes } from "svelte/elements";
+  import { prefersReducedMotion } from "svelte/motion";
   import { fade, scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import { dialogState, settleDialog } from "@/app/state/dialog.svelte";
@@ -28,9 +29,7 @@
     ...rest
   }: Props = $props();
 
-  const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? 0
-    : 150;
+  const duration = () => (prefersReducedMotion.current ? 0 : 150);
 
   let dialog: HTMLDialogElement;
   let previouslyFocused: Element | null = null;
@@ -109,9 +108,12 @@
     {onpointerup}
     {onclick}
     role="presentation"
-    transition:fade={{ duration, easing: cubicOut }}
+    transition:fade={{ duration: duration(), easing: cubicOut }}
   >
-    <div class={panelClass} transition:scale={{ start: 0.975, duration }}>
+    <div
+      class={panelClass}
+      transition:scale={{ start: 0.975, duration: duration() }}
+    >
       {@render children()}
     </div>
   </div>

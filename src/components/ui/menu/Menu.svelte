@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick, type Snippet } from "svelte";
+  import { prefersReducedMotion } from "svelte/motion";
   import { scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import { getMenubarContext } from "./context";
@@ -19,9 +20,7 @@
 
   let menu = $state<HTMLDivElement>();
 
-  const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? 0
-    : 120;
+  const duration = () => (prefersReducedMotion.current ? 0 : 120);
 
   async function onclick(event: MouseEvent) {
     const opening = !open;
@@ -78,7 +77,12 @@
       aria-label={label}
       tabindex="-1"
       class="absolute z-10 origin-top-left rounded-xl border border-border bg-bg-sidebar p-1.5 shadow-md outline-none"
-      in:scale={{ start: 0.975, opacity: 1, duration, easing: cubicOut }}
+      in:scale={{
+        start: 0.975,
+        opacity: 1,
+        duration: duration(),
+        easing: cubicOut,
+      }}
     >
       {@render children()}
     </div>

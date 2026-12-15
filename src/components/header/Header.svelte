@@ -44,7 +44,7 @@
       <button
         transition:fade={{ duration: 150 }}
         type="button"
-        class="flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-bg-button px-2 py-1 text-sm whitespace-nowrap text-text transition hover:bg-bg-button-hover active:scale-96"
+        class="flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-bg-button px-2 py-1 text-sm whitespace-nowrap text-text transition hover:bg-bg-button-hover motion-safe:active:scale-96"
         title="Reload to get the latest version"
         onclick={saveAndUpdate}
       >

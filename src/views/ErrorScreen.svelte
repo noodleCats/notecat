@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { prefersReducedMotion } from "svelte/motion";
   import { fade, fly } from "svelte/transition";
   import Check from "@lucide/svelte/icons/check";
   import Copy from "@lucide/svelte/icons/copy";
@@ -62,7 +63,11 @@
     role="alert"
     aria-labelledby={titleId}
     aria-describedby={contentId}
-    in:fly={{ y: 8, duration: 250, delay: 50 }}
+    in:fly={{
+      y: prefersReducedMotion.current ? 0 : 8,
+      duration: 250,
+      delay: 50,
+    }}
   >
     <div class="text-text">
       <Icon icon={errorIcon} --size="5.5rem" />
