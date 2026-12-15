@@ -67,24 +67,6 @@ export function getAllShortcuts(): Shortcut[] {
 export function registerAppShortcuts(): () => void {
   const unregisterShortcuts = [
     registerShortcut({
-      key: "B",
-      description: "Toggle sidebar",
-      ctrl: true,
-      action: toggleSidebar,
-    }),
-    registerShortcut({
-      key: "K",
-      description: "Search notes",
-      ctrl: true,
-      action: openQuickSwitcher,
-    }),
-    registerShortcut({
-      key: "M",
-      description: "Toggle monospace font",
-      ctrl: true,
-      action: toggleMonospace,
-    }),
-    registerShortcut({
       key: "N",
       description: "New note",
       alt: true,
@@ -95,6 +77,24 @@ export function registerAppShortcuts(): () => void {
       description: "Close note",
       alt: true,
       action: closeActiveNote,
+    }),
+    registerShortcut({
+      key: "B",
+      description: "Toggle sidebar",
+      ctrl: true,
+      action: toggleSidebar,
+    }),
+    registerShortcut({
+      key: "M",
+      description: "Toggle monospace font",
+      ctrl: true,
+      action: toggleMonospace,
+    }),
+    registerShortcut({
+      key: "K",
+      description: "Search notes",
+      ctrl: true,
+      action: openQuickSwitcher,
     }),
     // Anything that uses Escape itself (a dialog, a menu, clearing a search)
     // gets it first, so this only runs when nothing else did
