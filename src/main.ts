@@ -5,6 +5,7 @@ import "@/app.css";
 import { Result, ResultAsync } from "neverthrow";
 import { mount } from "svelte";
 import { init } from "@/app/notekeeper.svelte";
+import { configureServiceWorker } from "@/data/updates";
 import App from "@/views/App.svelte";
 import ErrorScreen from "@/views/ErrorScreen.svelte";
 
@@ -17,26 +18,6 @@ declare global {
 
 // oxlint-disable-next-line typescript/no-non-null-assertion
 const MOUNT_TARGET = document.querySelector<HTMLElement>("#app")!;
-
-function configureServiceWorker() {
-  if (!("serviceWorker" in navigator)) return;
-
-  if (import.meta.env.DEV) {
-    navigator.serviceWorker
-      .getRegistrations()
-      .then((registrations) =>
-        Promise.all(
-          registrations.map((registration) => registration.unregister()),
-        ),
-      );
-    return;
-  }
-
-  window.addEventListener("load", () => {
-    const base = import.meta.env.BASE_URL;
-    navigator.serviceWorker.register(`${base}sw.js`);
-  });
-}
 
 function toError(value: unknown): Error {
   return value instanceof Error ? value : new Error(String(value));
@@ -61,7 +42,7 @@ function mountErrorScreen(error: Error) {
 }
 
 // Turns anything unexpected (sync throws, rejections) into an Err too
-const safeConfigureServiceWorker = Result.fromThrowable(
+const safeConfigureServiceWorker = ResultAsync.fromThrowable(
   configureServiceWorker,
   toError,
 );
@@ -70,8 +51,7 @@ const safeMountApp = Result.fromThrowable(mountApp, toError);
 const safeMountErrorScreen = Result.fromThrowable(mountErrorScreen, toError);
 
 function launch(): ResultAsync<void, Error> {
-  return safeConfigureServiceWorker()
-    .asyncAndThen(safeInit)
+  return safeInit()
     .andThen((result) =>
       result.mapErr(
         (error) =>
@@ -82,6 +62,10 @@ function launch(): ResultAsync<void, Error> {
     )
     .andThen(safeMountApp);
 }
+
+void safeConfigureServiceWorker().orTee((error) =>
+  console.error("Failed to configure service worker:", error),
+);
 
 await launch()
   .orTee((error) => console.error("Failed to start:", error))
