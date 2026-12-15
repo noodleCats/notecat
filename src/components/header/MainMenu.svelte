@@ -11,6 +11,7 @@
     openQuickSwitcher,
     trashActiveNote,
     toggleMonospace,
+    openKeyboardShortcuts,
     openAbout,
   } from "@/app/commands";
   import { editorState } from "@/app/state/editor.svelte";
@@ -84,6 +85,7 @@
   </Menu>
 
   <Menu label="help">
+    <MenuItem onclick={openKeyboardShortcuts}>Keyboard shortcuts…</MenuItem>
     <MenuItem onclick={openAbout}>About Notecat…</MenuItem>
   </Menu>
 </Menubar>

@@ -60,30 +60,39 @@ function registerShortcut(def: Shortcut): () => void {
   };
 }
 
+export function getAllShortcuts(): Shortcut[] {
+  return shortcuts;
+}
+
 export function registerAppShortcuts(): () => void {
   const unregisterShortcuts = [
     registerShortcut({
-      key: "b",
+      key: "B",
+      description: "Toggle sidebar",
       ctrl: true,
       action: toggleSidebar,
     }),
     registerShortcut({
-      key: "k",
+      key: "K",
+      description: "Search notes",
       ctrl: true,
       action: openQuickSwitcher,
     }),
     registerShortcut({
-      key: "m",
+      key: "M",
+      description: "Toggle monospace font",
       ctrl: true,
       action: toggleMonospace,
     }),
     registerShortcut({
-      key: "n",
+      key: "N",
+      description: "New note",
       alt: true,
       action: createNoteAndFocus,
     }),
     registerShortcut({
-      key: "w",
+      key: "W",
+      description: "Close note",
       alt: true,
       action: closeActiveNote,
     }),
@@ -91,6 +100,7 @@ export function registerAppShortcuts(): () => void {
     // gets it first, so this only runs when nothing else did
     registerShortcut({
       key: "Escape",
+      description: "Return to note",
       action: returnToNote,
       // Escape's default is what closes a dialog
       preventDefault: false,

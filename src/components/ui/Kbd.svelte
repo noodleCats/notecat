@@ -5,9 +5,15 @@
     disabled?: boolean;
     /** Lightens the keys, for when the control showing them is hovered or focused */
     highlighted?: boolean;
+    /**
+     * For keys that are content themselves, not a hint on a control. Shows them
+     * on touch-only devices and to screen readers, which otherwise skip them
+     */
+    standalone?: boolean;
   }
 
-  let { key, ctrl, alt, shift, disabled, highlighted }: Props = $props();
+  let { key, ctrl, alt, shift, disabled, highlighted, standalone }: Props =
+    $props();
 </script>
 
 {#snippet kbd(text: string)}
@@ -29,8 +35,11 @@
 {/snippet}
 
 <span
-  class="flex items-center gap-0.5 [transition:inherit] not-any-pointer-fine:hidden"
-  aria-hidden="true"
+  class={[
+    "flex items-center gap-0.5 [transition:inherit]",
+    !standalone && "not-any-pointer-fine:hidden",
+  ]}
+  aria-hidden={!standalone}
 >
   {#if ctrl}
     {@render kbd("Ctrl")}

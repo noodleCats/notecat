@@ -9,6 +9,7 @@ export type ShortcutKeys = {
 };
 
 export type Shortcut = ShortcutKeys & {
+  description: string;
   action: (event: KeyboardEvent) => void;
   preventDefault?: boolean;
 };

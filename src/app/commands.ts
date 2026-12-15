@@ -20,6 +20,7 @@ import {
 import Modal from "@/components/dialogs/Modal.svelte";
 import QuickSwitcher from "@/components/dialogs/QuickSwitcher.svelte";
 import About from "@/components/dialogs/About.svelte";
+import KeyboardShortcuts from "@/components/dialogs/KeyboardShortcuts.svelte";
 
 function downloadFile(file: Blob, filename: string) {
   const url = URL.createObjectURL(file);
@@ -403,6 +404,10 @@ export function returnToNote() {
 
 export function toggleMonospace() {
   toggleEditorFont();
+}
+
+export function openKeyboardShortcuts() {
+  void openDialog(KeyboardShortcuts, {});
 }
 
 export function openAbout() {
