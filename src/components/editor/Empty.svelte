@@ -11,9 +11,9 @@
 
 <div
   id="empty"
-  class="flex flex-1 flex-col items-center justify-center gap-6 p-8 text-center"
+  class="@container-size flex flex-1 flex-col items-center justify-center gap-6 p-8 text-center"
 >
-  <div class="text-text-tertiary opacity-20">
+  <div class="text-text-tertiary opacity-20 [@container(height<15rem)]:hidden">
     <Icon icon={notecatLogo} --size="10rem" />
   </div>
   <div class="flex flex-col items-center gap-3 text-text-secondary">
