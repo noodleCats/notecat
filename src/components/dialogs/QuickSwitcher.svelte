@@ -124,7 +124,7 @@
   ondismiss={() => close()}
   {onopen}
   layout="px-4 pt-[12vh]"
-  class="flex h-fit max-h-[min(36rem,76vh)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-bg-sidebar shadow-md"
+  class="flex h-fit max-h-[min(36rem,76vh)] w-full max-w-xl flex-col overflow-hidden bg-bg-sidebar"
 >
   <div class="flex items-center gap-3 px-4">
     <span class="shrink-0 text-icon"><SearchIcon size={20} /></span>

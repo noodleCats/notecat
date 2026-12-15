@@ -22,7 +22,7 @@
   aria-describedby={contentId}
   ondismiss={() => close()}
   onopen={() => lastButtonRef?.focus()}
-  class="max-w-100 rounded-2xl border border-border bg-bg p-6 shadow-md"
+  class="max-w-100 bg-bg p-6"
 >
   <h2 id={titleId} class="mb-2 text-xl font-semibold text-text">
     {title}

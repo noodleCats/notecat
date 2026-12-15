@@ -111,7 +111,7 @@
     transition:fade={{ duration: duration(), easing: cubicOut }}
   >
     <div
-      class={panelClass}
+      class={["rounded-2xl border border-border shadow-md", panelClass]}
       transition:scale={{ start: 0.975, duration: duration() }}
     >
       {@render children()}

@@ -27,7 +27,7 @@
   aria-labelledby={titleId}
   ondismiss={() => close()}
   onopen={() => doneButton?.focus()}
-  class="w-full max-w-sm rounded-2xl border border-border bg-bg p-6 shadow-md"
+  class="w-full max-w-sm bg-bg p-6"
 >
   <div class="flex flex-col items-center text-center">
     <Icon icon={notecatLogo} --size="4rem" />

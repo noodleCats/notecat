@@ -17,7 +17,7 @@
   aria-labelledby={titleId}
   ondismiss={() => close()}
   onopen={() => closeButton?.focus()}
-  class="w-full max-w-sm rounded-2xl border border-border bg-bg p-6 shadow-md"
+  class="w-full max-w-sm bg-bg p-6"
 >
   <h2 id={titleId} class="text-xl font-semibold text-text">
     Keyboard shortcuts
