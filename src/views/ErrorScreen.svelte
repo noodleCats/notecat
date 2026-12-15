@@ -87,9 +87,10 @@
         class="flex items-center justify-between border-b border-border py-1 pr-1 pl-3"
       >
         <h2 class="text-sm font-medium text-text-danger">Error</h2>
-        <button
-          type="button"
-          class="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm text-text-tertiary transition-colors hover:bg-bg-sidebar-hover hover:text-text"
+        <Button
+          variant="ghost"
+          size="sm"
+          class="text-text-tertiary hover:text-text"
           onclick={copyDetails}
         >
           {#if copyState === "copied"}
@@ -99,7 +100,7 @@
             <Copy size={14} aria-hidden="true" />
             {copyState === "failed" ? "Couldn't copy" : "Copy details"}
           {/if}
-        </button>
+        </Button>
       </div>
       <p
         class="max-h-40 overflow-y-auto px-3 py-2.5 font-mono text-sm wrap-break-word text-text"

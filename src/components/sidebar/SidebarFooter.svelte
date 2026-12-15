@@ -4,15 +4,13 @@
   import { notekeeper } from "@/app/notekeeper.svelte";
   import { requestEmptyTrash } from "@/app/commands";
   import { sidebarState, toggleTrashOpen } from "@/app/state/sidebar.svelte";
+  import Button from "@/components/ui/Button.svelte";
   import TrashList from "@/components/sidebar/TrashList.svelte";
 
   const open = $derived(sidebarState.trashOpen);
   const trashedNotes = $derived(notekeeper.trash);
 
-  let toggleButton: HTMLButtonElement;
-
-  const buttonStyle =
-    "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-bg-sidebar-hover";
+  let toggleButton: Button;
 </script>
 
 <!--
@@ -28,11 +26,12 @@
   </div>
 
   <!-- The toggle keeps its size, so opening never shifts the row -->
-  <div class="flex items-center gap-1 px-2 py-1.5">
-    <button
+  <div class="flex items-center gap-1 p-2">
+    <Button
       bind:this={toggleButton}
-      type="button"
-      class={[buttonStyle, "text-text-secondary hover:text-text"]}
+      variant="ghost"
+      size="sm"
+      class="text-text-secondary hover:text-text"
       aria-expanded={open}
       aria-controls="trash-drawer"
       onclick={toggleTrashOpen}
@@ -43,21 +42,19 @@
         <span class="text-text-tertiary">{trashedNotes.length}</span>
       {/if}
       <span class="chevron flex" class:open><ChevronUp size={16} /></span>
-    </button>
+    </Button>
     {#if trashedNotes.length > 0}
       <!-- Stays mounted and fades with the drawer rather than popping in -->
-      <button
-        type="button"
-        class={[
-          buttonStyle,
-          "empty-trash ml-auto text-danger hover:text-danger-hover",
-        ]}
-        class:open
-        inert={!open}
-        onclick={requestEmptyTrash}
-      >
-        Empty trash
-      </button>
+      <div class="empty-trash ml-auto" class:open inert={!open}>
+        <Button
+          variant="ghost"
+          size="sm"
+          class="text-text-danger"
+          onclick={requestEmptyTrash}
+        >
+          Empty trash
+        </Button>
+      </div>
     {/if}
   </div>
 </div>
@@ -83,10 +80,7 @@
 
   .empty-trash {
     opacity: 0;
-    transition:
-      opacity var(--default-transition-duration),
-      color var(--default-transition-duration),
-      background-color var(--default-transition-duration);
+    transition: opacity var(--default-transition-duration);
 
     &.open {
       opacity: 1;

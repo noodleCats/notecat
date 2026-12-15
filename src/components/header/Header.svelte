@@ -3,6 +3,7 @@
   import PanelLeft from "@lucide/svelte/icons/panel-left";
   import { toggleSidebar } from "@/app/commands";
   import { isSidebarShown } from "@/app/state/sidebar.svelte";
+  import Button from "@/components/ui/Button.svelte";
   import Icon from "@/components/ui/Icon.svelte";
   import MainMenu from "@/components/header/MainMenu.svelte";
   import NoteStatus from "@/components/header/NoteStatus.svelte";
@@ -41,16 +42,16 @@
     </span>
     <MainMenu />
     {#if updateState.apply}
-      <button
-        transition:fade={{ duration: 150 }}
-        type="button"
-        class="flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-bg-button px-2 py-1 text-sm whitespace-nowrap text-text transition hover:bg-bg-button-hover motion-safe:active:scale-96"
-        title="Reload to get the latest version"
-        onclick={saveAndUpdate}
-      >
-        <CircleArrowUp size={16} />
-        <span>Update<span class="max-sm:sr-only">{" available"}</span></span>
-      </button>
+      <div transition:fade={{ duration: 150 }}>
+        <Button
+          size="sm"
+          title="Reload to get the latest version"
+          onclick={saveAndUpdate}
+        >
+          <CircleArrowUp size={16} />
+          <span>Update<span class="max-sm:sr-only">{" available"}</span></span>
+        </Button>
+      </div>
     {/if}
   </div>
   <div class="ml-auto flex min-w-0 items-center gap-3">

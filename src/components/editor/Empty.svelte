@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Button from "@/components/ui/Button.svelte";
   import Icon from "@/components/ui/Icon.svelte";
   import Kbd from "@/components/ui/Kbd.svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
@@ -18,9 +19,9 @@
   </div>
   <div class="flex flex-col items-center gap-3 text-text-secondary">
     <p>{hasNotes ? "Pick a note from the sidebar, or" : "No notes yet."}</p>
-    <button
-      type="button"
-      class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-text transition-colors hover:bg-bg-hover"
+    <Button
+      variant="ghost"
+      class="text-text"
       aria-keyshortcuts="Alt+N"
       onclick={createNoteAndFocus}
       onpointerenter={() => (hovered = true)}
@@ -28,6 +29,6 @@
     >
       <span>{hasNotes ? "start a new one" : "Create your first note"}</span>
       <Kbd key="N" alt highlighted={hovered} />
-    </button>
+    </Button>
   </div>
 </div>
