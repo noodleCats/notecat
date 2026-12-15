@@ -1,11 +1,10 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
-  import { time } from "@/app/state/time.svelte";
-  import { formatDate, formatShortRelativeDate } from "@/lib/formatting";
   import type { Timestamp } from "@/shared/timestamp";
   import type { TextRange } from "@/lib/search";
   import Highlight from "@/components/ui/Highlight.svelte";
+  import RelativeTime from "@/components/ui/RelativeTime.svelte";
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
     title: string;
@@ -35,9 +34,6 @@
     class: className,
     ...rest
   }: Props = $props();
-
-  const age = $derived(formatShortRelativeDate(timestamp, time.now));
-  const fullDate = $derived(`${timestampLabel} ${formatDate(timestamp)}`);
 </script>
 
 <div
@@ -67,13 +63,14 @@
     </p>
     <!-- Timestamp and actions share one slot, so hovering never reflows -->
     <div class="relative flex shrink-0 items-center justify-end">
-      <time
-        class="age text-xs text-text-tertiary tabular-nums"
-        datetime={new Date(timestamp).toISOString()}
-        title={fullDate}
-      >
-        {age}
-      </time>
+      <div class="age flex">
+        <RelativeTime
+          {timestamp}
+          label={timestampLabel}
+          short
+          class="text-xs text-text-tertiary tabular-nums"
+        />
+      </div>
       <div class="actions absolute right-0 flex">
         {@render actions()}
       </div>

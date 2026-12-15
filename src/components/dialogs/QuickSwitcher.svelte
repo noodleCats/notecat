@@ -7,18 +7,13 @@
   import SearchIcon from "@lucide/svelte/icons/search";
   import { notekeeper } from "@/app/notekeeper.svelte";
   import type { DialogProps } from "@/app/state/dialog.svelte";
-  import { time } from "@/app/state/time.svelte";
-  import {
-    formatCount,
-    formatDate,
-    formatPreview,
-    formatShortRelativeDate,
-  } from "@/lib/formatting";
+  import { formatCount, formatPreview } from "@/lib/formatting";
   import { isComposing, matchesShortcut } from "@/lib/keyboard";
   import { searchNotes, type SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
   import Dialog from "@/components/ui/Dialog.svelte";
   import Highlight from "@/components/ui/Highlight.svelte";
+  import RelativeTime from "@/components/ui/RelativeTime.svelte";
 
   let { close }: DialogProps<Note> = $props();
 
@@ -191,13 +186,12 @@
                 Untitled
               {/if}
             </p>
-            <time
+            <RelativeTime
+              timestamp={note.updatedAt}
+              label="Edited"
+              short
               class="shrink-0 text-xs text-text-tertiary tabular-nums"
-              datetime={new Date(note.updatedAt).toISOString()}
-              title="Edited {formatDate(note.updatedAt)}"
-            >
-              {formatShortRelativeDate(note.updatedAt, time.now)}
-            </time>
+            />
           </div>
           {#if preview}
             <p class="mt-0.5 truncate text-sm text-text-secondary">

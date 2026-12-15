@@ -8,10 +8,9 @@
     updateEditorSelection,
     updateTextareaFocused,
   } from "@/app/state/editor.svelte";
-  import { time } from "@/app/state/time.svelte";
-  import { formatDate, formatRelativeDate } from "@/lib/formatting";
   import { isComposing } from "@/lib/keyboard";
   import type { Note } from "@/shared/note";
+  import RelativeTime from "@/components/ui/RelativeTime.svelte";
 
   interface Props {
     note: Note;
@@ -127,20 +126,16 @@
     <div
       class="mt-2 mb-4 flex shrink-0 flex-wrap gap-x-4 gap-y-1 font-sans text-sm"
     >
-      <time
-        datetime={new Date(note.createdAt).toISOString()}
-        title={formatDate(note.createdAt)}
+      <RelativeTime
+        timestamp={note.createdAt}
+        label="Created"
         class="text-text-secondary transition hover:text-text"
-      >
-        Created {formatRelativeDate(note.createdAt, time.now)}
-      </time>
-      <time
-        datetime={new Date(note.updatedAt).toISOString()}
-        title={formatDate(note.updatedAt)}
+      />
+      <RelativeTime
+        timestamp={note.updatedAt}
+        label="Updated"
         class="text-text-secondary transition hover:text-text"
-      >
-        Updated {formatRelativeDate(note.updatedAt, time.now)}
-      </time>
+      />
     </div>
 
     <div bind:this={contentField} class="flex-1 text-xl/8 max-sm:text-lg/7">
