@@ -1,4 +1,3 @@
-/** The error's name and message, plus its stack if there is one */
 function formatError(error: Error): string {
   const heading = `${error.name}: ${error.message}`;
   // V8 starts the stack with the heading, other engines don't
@@ -7,7 +6,6 @@ function formatError(error: Error): string {
     : [heading, error.stack].filter(Boolean).join("\n");
 }
 
-/** Formats an error along with everything in its chain of causes */
 export function formatErrorChain(error: Error): string {
   const parts = [formatError(error)];
   // Nothing stops a chain from looping back on itself

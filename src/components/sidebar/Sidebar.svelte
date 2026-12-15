@@ -15,7 +15,6 @@
   import SidebarResizer from "@/components/sidebar/SidebarResizer.svelte";
   import SidebarSearch from "@/components/sidebar/SidebarSearch.svelte";
 
-  // null when not searching
   const found = $derived(
     searchNotes(notekeeper.notes, sidebarState.searchQuery),
   );
@@ -23,10 +22,8 @@
     found?.results ?? notekeeper.notes.map((note) => ({ note })),
   );
   const shown = $derived(isSidebarShown());
-  // Below the md breakpoint the sidebar floats over the editor
   const narrow = $derived(narrowLayout.current);
 
-  // Set by the resizer while dragging
   let dragWidth = $state<number | null>(null);
   const width = $derived(clampSidebarWidth(dragWidth ?? sidebarState.width));
 

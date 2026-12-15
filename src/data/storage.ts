@@ -12,10 +12,6 @@ import { type UUIDv4 } from "@/shared/uuid";
 
 type PersistenceStatus = "granted" | "denied" | "unavailable";
 
-/**
- * Runs `run` against the opened database, turning both open failures and
- * anything `run` throws (sync or async) into a `DBError`
- */
 function query<T>(
   op: string,
   run: (db: NotesDB) => Promise<T>,
@@ -43,9 +39,8 @@ function requestPersistentStorage(): ResultAsync<PersistenceStatus, unknown> {
 let persistenceRequested = false;
 
 /**
- * Asks for persistent storage, at most once per page load unless the request
- * fails. Callers should only ask once there's user data worth keeping, since
- * Firefox shows a permission prompt for it
+ * Callers should only ask once there's user data worth keeping, since Firefox
+ * shows a permission prompt for it
  */
 export function requestPersistentStorageOnce(): void {
   if (persistenceRequested) return;
@@ -149,7 +144,6 @@ function updateStoredNote(
   });
 }
 
-/** Moves a note to the trash, unless it's gone or already trashed */
 export function trashStoredNote(
   noteId: UUIDv4,
   deletedAt: Timestamp,
@@ -159,10 +153,6 @@ export function trashStoredNote(
   );
 }
 
-/**
- * Takes a note out of the trash, unless it's gone (e.g. deleted forever by
- * another tab) or no longer trashed
- */
 export function restoreStoredNote(
   noteId: UUIDv4,
   updatedAt: Timestamp,
@@ -205,7 +195,7 @@ export function deleteTrashedNotes(
   });
 }
 
-/** Writes several notes in one transaction, so it's all or nothing */
+/** Uses a single transaction, so it's all or nothing */
 export function saveNotes(notes: Note[]): ResultAsync<void, DBError> {
   return query("putMany", async (db) => {
     const transaction = db.transaction(NOTES_STORE_NAME, "readwrite");

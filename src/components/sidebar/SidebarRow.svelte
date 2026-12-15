@@ -9,11 +9,8 @@
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
     title: string;
-    /** Parts of the title to mark, e.g. search matches */
     titleRanges?: TextRange[];
-    /** Second line, omitted for single-line rows */
     preview?: string;
-    /** Parts of the preview to mark */
     previewRanges?: TextRange[];
     timestamp: Timestamp;
     /** Describes the timestamp in its tooltip, e.g. "Edited" */
@@ -129,7 +126,6 @@
     color: var(--color-danger-hover);
   }
 
-  /* Always show the actions is there's no hover */
   @media (hover: none) {
     /* Also beats the reveal above, as a tap leaves the row hovered */
     .row .age,

@@ -2,7 +2,6 @@
   import type { ShortcutKeys } from "@/types/shortcut";
 
   interface Props extends ShortcutKeys {
-    /** Dims the keys, for a shortcut that can't be used right now */
     disabled?: boolean;
     /** Lightens the keys, for when the control showing them is hovered or focused */
     highlighted?: boolean;

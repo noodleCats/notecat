@@ -7,7 +7,6 @@
   } from "@/app/state/sidebar.svelte";
 
   interface Props {
-    /** The width the sidebar is showing at */
     width: number;
     /** The width mid-drag, null otherwise. Saved only on release */
     dragWidth: number | null;

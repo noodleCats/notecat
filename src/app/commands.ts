@@ -93,12 +93,10 @@ export async function createNoteAndFocus() {
   requestFocusTitle();
 }
 
-/**
- * Opens a note and closes the narrow sidebar overlay, even if
- * the note was already open
- */
 export async function openNote(note: Note) {
   await notekeeper.selectNote(note.id);
+  // The sidebar only closes itself when the active note changes, which it
+  // doesn't if this note was already open
   setSidebarOverlayOpen(false);
 }
 
@@ -195,7 +193,6 @@ export async function exportActiveNoteAsText() {
   );
 }
 
-/** Saves pending edits first, so exports include them */
 async function saveBeforeExport(errorTitle: string): Promise<boolean> {
   const saveResult = await notekeeper.saveActiveNote();
   if (saveResult.isErr()) {
@@ -212,7 +209,6 @@ function countNotes(count: number): string {
   return count === 1 ? "1 note" : `${count} notes`;
 }
 
-/** Everything, including the trash, in a form that restores losslessly */
 export async function backUpAllNotes() {
   if (!(await saveBeforeExport("Backup failed"))) return;
 
@@ -276,7 +272,7 @@ export async function restoreFromBackup() {
   await confirmRestoreBackup(parsed, file.name);
 }
 
-/** Live notes as plain text files, one per note. The trash is left out */
+/** Leaves out the trash, unlike `backUpAllNotes` */
 export async function exportAllNotesAsZip() {
   if (!(await saveBeforeExport("Export failed"))) return;
 
@@ -317,7 +313,6 @@ function isZipFile(file: File): boolean {
   return /\.zip$/iu.test(file.name) || /zip/u.test(file.type);
 }
 
-/** Imports a `.txt` file as a note, or a `.zip` of them as several notes */
 export async function importNotes() {
   const file = await pickFile("text/plain,.txt,application/zip,.zip");
   if (file === null) return;
@@ -325,7 +320,6 @@ export async function importNotes() {
   await (isZipFile(file) ? importZipFile(file) : importTextFile(file));
 }
 
-/** Adds each `.txt` file in a zip as a new note, keeping existing ones */
 async function importZipFile(file: File) {
   let data: Uint8Array;
   try {
@@ -416,10 +410,7 @@ export async function openQuickSwitcher() {
   if (notekeeper.activeNote?.id === note.id) requestFocusContent();
 }
 
-/**
- * Where Escape ends up once nothing else wants it: closes the floating
- * sidebar, and goes back to typing in the open note
- */
+/** Where Escape ends up once nothing else wants it */
 export function returnToNote() {
   if (narrowLayout.current) setSidebarOverlayOpen(false);
 

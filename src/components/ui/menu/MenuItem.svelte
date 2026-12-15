@@ -8,11 +8,9 @@
   import { blurOnPointerLeave, focusOnPointerMove } from "./hover";
 
   interface Props {
-    /** Runs after the menu closes */
     onclick: () => void | Promise<void>;
     shortcut?: ShortcutKeys;
     disabled?: boolean;
-    /** Marks the item as opening an external page */
     external?: boolean;
     children: Snippet;
   }

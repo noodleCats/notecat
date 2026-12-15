@@ -24,8 +24,6 @@ export function createDebouncer(
     maxTimer ??= setTimeout(run, maxWaitMs);
   }
 
-  // Runs the callback once after retryDelayMs, replacing any pending run.
-  // The next schedule() call resumes normal debouncing.
   function retry(retryDelayMs: number): void {
     cancel();
     timer = setTimeout(run, retryDelayMs);

@@ -8,7 +8,6 @@
   const activeNote = $derived(notekeeper.activeNote);
   const hasNotes = $derived(notekeeper.allNotes.length > 0);
 
-  // Counts the selection while there is one, otherwise the whole note
   const content = $derived.by(() => {
     if (activeNote === null) return "";
     const { start, end } = editorState.selection;

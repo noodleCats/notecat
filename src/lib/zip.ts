@@ -30,10 +30,10 @@ export function createTextZip(files: TextFile[]): Uint8Array {
   return zipSync(entries, { level: 6 });
 }
 
-/** Skips folders and the metadata files macOS adds to archives */
 function isTextEntry(path: string): boolean {
   if (path.endsWith("/")) return false;
 
+  // macOS adds metadata files to archives, in `__MACOSX` or starting with `.`
   const segments = path.split(/[/\\]/u);
   if (segments.includes("__MACOSX")) return false;
 

@@ -22,7 +22,6 @@
 
   let { close }: DialogProps<Note> = $props();
 
-  /** Rows shown at first, and added by each "Show more" */
   const RESULT_LIMIT = 50;
   const SHOW_MORE_ID = "switcher-show-more";
 

@@ -31,7 +31,6 @@ export function newNote(title = "Untitled", content = ""): Note {
   };
 }
 
-/** Names of the fields that are missing or invalid, empty for a valid note */
 export function getInvalidNoteFields(value: unknown): (keyof Note)[] {
   const note: Partial<Record<keyof Note, unknown>> =
     typeof value === "object" && value !== null ? value : {};

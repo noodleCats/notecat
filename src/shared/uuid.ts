@@ -9,7 +9,6 @@ export function isValidUUID(value: unknown): value is UUIDv4 {
   return typeof value === "string" && UUID_V4_REGEX.test(value);
 }
 
-/** Generates a random UUID using `crypto.getRandomValues` */
 function generateRandomUUID(): UUIDv4 {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   const view = new DataView(bytes.buffer);
@@ -26,10 +25,6 @@ function generateRandomUUID(): UUIDv4 {
   ].join("-") as UUIDv4;
 }
 
-/**
- * Generates a random UUID using either `crypto.randomUUID` in secure contexts
- * or a custom fallback using `crypto.getRandomValues`
- */
 export function getRandomUUID(): UUIDv4 {
   // `crypto.randomUUID` is only available in secure contexts (HTTPS or
   // localhost), e.g. not when the dev server is accessed over LAN via HTTP.
@@ -37,6 +32,5 @@ export function getRandomUUID(): UUIDv4 {
     return crypto.randomUUID() as UUIDv4;
   }
 
-  // Fallback for insecure contexts
   return generateRandomUUID();
 }

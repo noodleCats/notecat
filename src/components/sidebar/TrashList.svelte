@@ -16,7 +16,7 @@
   const hintId = `${id}-hint`;
 
   // Like the note list, the trash is a single Tab stop and arrow keys move
-  // between rows. The stop is the last row focused, else the first
+  // between rows
   let lastFocusedId = $state<string | null>(null);
   const tabbableId = $derived(
     notes.find((note) => note.id === lastFocusedId)?.id ?? notes[0]?.id,
@@ -41,8 +41,8 @@
   }
 
   /**
-   * Runs `action` on the row's note. Both actions remove the row when they
-   * succeed, so focus moves to the row that takes its place
+   * Both actions remove the row when they succeed, so focus moves to the row
+   * that takes its place
    */
   async function act(
     row: HTMLElement,

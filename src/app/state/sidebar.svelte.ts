@@ -47,7 +47,6 @@ export const sidebarState = $state({
    */
   overlayOpen: false,
   trashOpen: false,
-  /** Filters the note list; not persisted */
   searchQuery: "",
 });
 
@@ -72,7 +71,6 @@ export function setSidebarVisibility(value: SidebarVisibility) {
   );
 }
 
-/** Whether the sidebar is showing, in whichever layout is current */
 export function isSidebarShown(): boolean {
   return narrowLayout.current
     ? sidebarState.overlayOpen

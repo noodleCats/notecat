@@ -119,7 +119,6 @@ class Notekeeper {
       .andThen(() => this.refreshNotes());
   }
 
-  /** Permanently deletes a note, if it's still in the trash */
   deleteNote(noteId: UUIDv4): ResultAsync<void, DBError> {
     return deleteTrashedNotes([noteId])
       .orTee((error) => console.error("Failed to delete note:", error))
@@ -127,9 +126,8 @@ class Notekeeper {
   }
 
   /**
-   * Permanently deletes the given notes, skipping any that have left the
-   * trash since. Pass the IDs the user confirmed, not the current trash,
-   * so notes trashed elsewhere in the meantime aren't swept up too
+   * Pass the IDs the user confirmed, not the current trash, so notes trashed
+   * elsewhere in the meantime aren't swept up too
    */
   emptyTrash(noteIds: UUIDv4[]): ResultAsync<void, DBError> {
     return deleteTrashedNotes(noteIds)
@@ -137,12 +135,10 @@ class Notekeeper {
       .andThen(() => this.refreshNotes());
   }
 
-  /** Live and trashed notes together, e.g. for a full export */
   get allNotes(): Note[] {
     return [...this.notes, ...this.trash];
   }
 
-  /** Adds new notes alongside the existing ones, leaving the selection alone */
   addNotes(notes: Note[]): ResultAsync<void, DBError> {
     return this.flushEdits()
       .andThen(() =>
@@ -153,7 +149,6 @@ class Notekeeper {
       .andThen(() => this.refreshNotes());
   }
 
-  /** Replaces every note, live and trashed, e.g. when restoring a backup */
   replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
     return this.flushEdits()
       .andThen(() =>

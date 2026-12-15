@@ -5,7 +5,6 @@
   interface Props {
     /** Label of the open menu, or `null` when all are closed */
     open?: string | null;
-    /** `Menu`s, each a trigger with its dropdown */
     children: Snippet;
   }
 
@@ -71,7 +70,6 @@
     );
   }
 
-  /** Index `index` of `list`, wrapping around both ends */
   function wrap<T>(list: T[], index: number): T {
     return list[(index + list.length) % list.length];
   }

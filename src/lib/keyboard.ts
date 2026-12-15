@@ -1,6 +1,5 @@
 import type { ShortcutKeys } from "@/types/shortcut";
 
-/** Formats keys for `aria-keyshortcuts`, e.g. "Control+Shift+K" */
 export function toAriaKeyshortcuts({
   key,
   ctrl,

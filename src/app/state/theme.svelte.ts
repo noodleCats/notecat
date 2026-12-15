@@ -23,10 +23,9 @@ export function resolveTheme(): Theme {
 }
 
 /**
- * Switches the page to `theme` in one step.
- *
- * Without this, every control with a color transition would fade from
- * the old theme's colors while the rest switch colors instantly
+ * Turns transitions off during the switch. Otherwise every control with a
+ * color transition would fade from the old theme's colors while the rest
+ * switch instantly
  */
 export function applyTheme(theme: Theme) {
   const root = document.documentElement;

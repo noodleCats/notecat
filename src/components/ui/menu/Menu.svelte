@@ -7,7 +7,6 @@
   interface Props {
     /** Shown on the trigger button; also identifies the menu in the menubar */
     label: string;
-    /** `MenuItem`s, `MenuSeparator`s, or any other content */
     children: Snippet;
   }
 

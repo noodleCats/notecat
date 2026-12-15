@@ -1,6 +1,5 @@
 const MAX_FILENAME_PART_LENGTH = 64;
 
-/** Turns a note title into something safe to use as a file name */
 export function sanitizeFilenamePart(value: string): string {
   const sanitized = Array.from(value.trim())
     .filter((character) => character >= " " && !/[<>:"/\\|?*]/u.test(character))
@@ -12,17 +11,13 @@ export function sanitizeFilenamePart(value: string): string {
   return sanitized || "untitled";
 }
 
-/** Recovers a note title from a `.txt` file name or path */
 export function titleFromFilename(filename: string): string {
   const basename = filename.split(/[/\\]/u).at(-1) ?? "";
   const title = basename.replace(/\.txt$/iu, "").trim();
   return title || "Untitled";
 }
 
-/**
- * Builds a file name for each title, numbering repeats as `Name (2)`.
- * Comparison ignores case, since most file systems do too
- */
+/** Names are compared ignoring case, since most file systems do too */
 export function uniqueFilenames(titles: string[], extension: string): string[] {
   const taken = new Set<string>();
 
@@ -38,7 +33,6 @@ export function uniqueFilenames(titles: string[], extension: string): string[] {
   });
 }
 
-/** Local date as `YYYY-MM-DD`, for dated file names */
 export function formatFilenameDate(date: Date): string {
   const year = String(date.getFullYear()).padStart(4, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");

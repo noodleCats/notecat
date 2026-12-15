@@ -16,9 +16,8 @@
 
   const activeId = $derived(notekeeper.activeNote?.id);
 
-  // The list is a single Tab stop. Arrow keys move between rows.
-  // The stop is the last row focused, else the active note, else the first.
-  // Each must be in the (possibly filtered) list, or there'd be no stop
+  // The list is a single Tab stop, and arrow keys move between rows. The stop
+  // must be in the (possibly filtered) list, or there'd be none
   let lastFocusedId = $state<string | null>(null);
   const tabbableId = $derived(
     items.find(({ note }) => note.id === lastFocusedId)?.note.id ??
