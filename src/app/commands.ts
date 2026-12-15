@@ -178,8 +178,6 @@ export async function requestEmptyTrash() {
 }
 
 export async function exportActiveNoteAsText() {
-  if (!(await saveBeforeExport("Export failed"))) return;
-
   const note = notekeeper.activeNote;
   // The menu item for this command is disabled when there is no active note
   // so there's mostly no need for showError
@@ -193,25 +191,11 @@ export async function exportActiveNoteAsText() {
   );
 }
 
-async function saveBeforeExport(errorTitle: string): Promise<boolean> {
-  const saveResult = await notekeeper.saveActiveNote();
-  if (saveResult.isErr()) {
-    await showError(
-      errorTitle,
-      "Failed to save current note. Please try again.",
-    );
-    return false;
-  }
-  return true;
-}
-
 function countNotes(count: number): string {
   return count === 1 ? "1 note" : `${count} notes`;
 }
 
 export async function backUpAllNotes() {
-  if (!(await saveBeforeExport("Backup failed"))) return;
-
   const file = new Blob([JSON.stringify(notekeeper.allNotes, null, 2)], {
     type: "application/json;charset=utf-8",
   });
@@ -274,8 +258,6 @@ export async function restoreFromBackup() {
 
 /** Leaves out the trash, unlike `backUpAllNotes` */
 export async function exportAllNotesAsZip() {
-  if (!(await saveBeforeExport("Export failed"))) return;
-
   const notes = notekeeper.notes;
   if (notes.length === 0) return;
 
