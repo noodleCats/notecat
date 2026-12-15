@@ -7,6 +7,7 @@
   import type { SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
   import SidebarRow from "@/components/sidebar/SidebarRow.svelte";
+  import SidebarRowAction from "@/components/sidebar/SidebarRowAction.svelte";
 
   interface Props {
     note: Note;
@@ -58,25 +59,13 @@
 >
   {#snippet actions()}
     {#if isActive}
-      <button
-        type="button"
-        title="Close note"
-        aria-label="Close note"
-        tabindex={-1}
-        onclick={onCloseClick}
-      >
+      <SidebarRowAction label="Close note" onclick={onCloseClick}>
         <X size={16} />
-      </button>
+      </SidebarRowAction>
     {:else}
-      <button
-        type="button"
-        title="Move to trash"
-        aria-label="Move to trash"
-        tabindex={-1}
-        onclick={onTrashClick}
-      >
+      <SidebarRowAction label="Move to trash" onclick={onTrashClick}>
         <Trash size={16} />
-      </button>
+      </SidebarRowAction>
     {/if}
   {/snippet}
 </SidebarRow>

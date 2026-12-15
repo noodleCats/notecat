@@ -18,7 +18,7 @@
     active?: boolean;
     /** Secondary rows (e.g. trashed notes) recede behind live ones */
     dimmed?: boolean;
-    /** Revealed on hover/focus in place of the timestamp */
+    /** `SidebarRowAction`s, revealed on hover/focus in place of the timestamp */
     actions: Snippet;
   }
 
@@ -109,23 +109,6 @@
     }
   }
 
-  /* Action buttons, rendered by the parent through the snippet */
-  .actions :global(button) {
-    cursor: pointer;
-    border-radius: var(--radius-sm);
-    padding: 0.125rem 0.25rem;
-    color: var(--color-icon);
-    transition: color var(--default-transition-duration);
-  }
-
-  .actions :global(button:is(:hover, :focus-visible)) {
-    color: var(--color-icon-hover);
-  }
-
-  .actions :global(button.danger:is(:hover, :focus-visible)) {
-    color: var(--color-danger-hover);
-  }
-
   @media (hover: none) {
     /* Also beats the reveal above, as a tap leaves the row hovered */
     .row .age,
@@ -139,17 +122,11 @@
       margin-left: 0.25rem;
       margin-right: -0.5rem;
     }
-
-    .actions :global(button) {
-      padding: 0.375rem 0.5rem;
-      margin-block: -0.375rem;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .age,
-    .actions,
-    .actions :global(button) {
+    .actions {
       transition: none;
     }
   }

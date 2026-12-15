@@ -4,6 +4,7 @@
   import { requestDeleteNote, restoreNote } from "@/app/commands";
   import type { Note } from "@/shared/note";
   import SidebarRow from "@/components/sidebar/SidebarRow.svelte";
+  import SidebarRowAction from "@/components/sidebar/SidebarRowAction.svelte";
 
   interface Props {
     note: Note;
@@ -16,8 +17,7 @@
   let { note, tabbable, hintId }: Props = $props();
 </script>
 
-<!-- Keyboard users restore and delete from the row itself (see `TrashList`),
-     so the buttons are left out of the Tab order -->
+<!-- Keyboard users restore and delete from the row itself (see `TrashList`) -->
 <SidebarRow
   title={note.title}
   timestamp={note.deletedAt ?? note.updatedAt}
@@ -29,24 +29,15 @@
   data-note-id={note.id}
 >
   {#snippet actions()}
-    <button
-      type="button"
-      title="Restore note"
-      aria-label="Restore note"
-      tabindex={-1}
-      onclick={() => restoreNote(note)}
-    >
+    <SidebarRowAction label="Restore note" onclick={() => restoreNote(note)}>
       <Undo2 size={16} />
-    </button>
-    <button
-      type="button"
-      class="danger"
-      title="Delete forever"
-      aria-label="Delete forever"
-      tabindex={-1}
+    </SidebarRowAction>
+    <SidebarRowAction
+      label="Delete forever"
+      danger
       onclick={() => requestDeleteNote(note)}
     >
       <Trash size={16} />
-    </button>
+    </SidebarRowAction>
   {/snippet}
 </SidebarRow>
