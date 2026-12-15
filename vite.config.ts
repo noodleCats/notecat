@@ -40,7 +40,6 @@ export default defineConfig({
       injectRegister: false,
       workbox: {
         clientsClaim: true,
-        skipWaiting: true,
         globPatterns: ["**/*.{js,css,html,svg,json}"],
       },
     }),

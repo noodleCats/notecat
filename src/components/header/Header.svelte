@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CircleArrowUp from "@lucide/svelte/icons/circle-arrow-up";
   import PanelLeft from "@lucide/svelte/icons/panel-left";
   import { toggleSidebar } from "@/app/commands";
   import { isSidebarShown } from "@/app/state/sidebar.svelte";
@@ -6,8 +7,16 @@
   import MainMenu from "@/components/header/MainMenu.svelte";
   import NoteStatus from "@/components/header/NoteStatus.svelte";
   import notecatLogo from "@/assets/logo.svg?raw";
+  import { notekeeper } from "@/app/notekeeper.svelte";
+  import { updateState } from "@/app/state/update.svelte";
+  import { fade } from "svelte/transition";
 
   const sidebarVisible = $derived(isSidebarShown());
+
+  function saveAndUpdate() {
+    // Saved first, so reloading doesn't warn about unsaved edits
+    notekeeper.saveActiveNote().andTee(() => updateState.apply?.());
+  }
 </script>
 
 <header
@@ -31,6 +40,18 @@
       <Icon icon={notecatLogo} label="Notecat" --size="32px" />
     </span>
     <MainMenu />
+    {#if updateState.apply}
+      <button
+        transition:fade={{ duration: 150 }}
+        type="button"
+        class="flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-bg-button px-2 py-1 text-sm whitespace-nowrap text-text transition hover:bg-bg-button-hover active:scale-96"
+        title="Reload to get the latest version"
+        onclick={saveAndUpdate}
+      >
+        <CircleArrowUp size={16} />
+        <span>Update<span class="max-sm:sr-only">{" available"}</span></span>
+      </button>
+    {/if}
   </div>
   <div class="ml-auto flex min-w-0 items-center gap-3">
     <NoteStatus />

@@ -5,6 +5,7 @@ import "@/app.css";
 import { Result, ResultAsync } from "neverthrow";
 import { mount } from "svelte";
 import { init } from "@/app/notekeeper.svelte";
+import { updateState } from "./app/state/update.svelte";
 import { configureServiceWorker } from "@/data/updates";
 import App from "@/views/App.svelte";
 import ErrorScreen from "@/views/ErrorScreen.svelte";
@@ -63,7 +64,9 @@ function launch(): ResultAsync<void, Error> {
     .andThen(safeMountApp);
 }
 
-void safeConfigureServiceWorker().orTee((error) =>
+void safeConfigureServiceWorker((apply) => {
+  updateState.apply = apply;
+}).orTee((error) =>
   console.error("Failed to configure service worker:", error),
 );
 
