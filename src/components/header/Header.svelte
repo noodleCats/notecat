@@ -2,7 +2,9 @@
   import CircleArrowUp from "@lucide/svelte/icons/circle-arrow-up";
   import PanelLeft from "@lucide/svelte/icons/panel-left";
   import { toggleSidebar } from "@/app/commands";
+  import { shortcuts } from "@/app/shortcuts";
   import { isSidebarShown } from "@/app/state/sidebar.svelte";
+  import { formatShortcut, toAriaKeyshortcuts } from "@/lib/keyboard";
   import Button from "@/components/ui/Button.svelte";
   import Icon from "@/components/ui/Icon.svelte";
   import MainMenu from "@/components/header/MainMenu.svelte";
@@ -28,11 +30,13 @@
     <button
       type="button"
       class="cursor-pointer rounded-sm p-1.5 text-icon transition-colors hover:bg-bg-hover hover:text-icon-hover"
-      title="{sidebarVisible ? 'Hide sidebar' : 'Show sidebar'} (Ctrl+B)"
+      title="{sidebarVisible
+        ? 'Hide sidebar'
+        : 'Show sidebar'} ({formatShortcut(shortcuts.sidebar)})"
       aria-label="Sidebar"
       aria-expanded={sidebarVisible}
       aria-controls="sidebar"
-      aria-keyshortcuts="Control+B"
+      aria-keyshortcuts={toAriaKeyshortcuts(shortcuts.sidebar)}
       onclick={toggleSidebar}
     >
       <PanelLeft size={20} />

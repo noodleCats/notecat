@@ -14,6 +14,7 @@
     openKeyboardShortcuts,
     openAbout,
   } from "@/app/commands";
+  import { shortcuts } from "@/app/shortcuts";
   import { editorState } from "@/app/state/editor.svelte";
   import { menuState } from "@/app/state/menu.svelte";
   import Menubar from "@/components/ui/menu/Menubar.svelte";
@@ -27,11 +28,11 @@
 
 <Menubar bind:open={menuState.open}>
   <Menu label="file">
-    <MenuItem shortcut={{ key: "N", alt: true }} onclick={createNoteAndFocus}>
+    <MenuItem shortcut={shortcuts.new} onclick={createNoteAndFocus}>
       New note
     </MenuItem>
     <MenuItem
-      shortcut={{ key: "W", alt: true }}
+      shortcut={shortcuts.close}
       disabled={noActiveNote}
       onclick={closeActiveNote}
     >
@@ -69,11 +70,11 @@
   </Menu>
 
   <Menu label="view">
-    <MenuItem shortcut={{ key: "K", ctrl: true }} onclick={openQuickSwitcher}>
+    <MenuItem shortcut={shortcuts.search} onclick={openQuickSwitcher}>
       Search notes…
     </MenuItem>
 
-    <MenuItem shortcut={{ key: "M", ctrl: true }} onclick={toggleMonospace}>
+    <MenuItem shortcut={shortcuts.monospace} onclick={toggleMonospace}>
       {editorState.font === "monospace"
         ? "Disable monospace font"
         : "Enable monospace font"}

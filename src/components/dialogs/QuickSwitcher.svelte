@@ -6,6 +6,7 @@
 <script lang="ts">
   import SearchIcon from "@lucide/svelte/icons/search";
   import { notekeeper } from "@/app/notekeeper.svelte";
+  import { shortcuts } from "@/app/shortcuts";
   import type { DialogProps } from "@/app/state/dialog.svelte";
   import { formatCount, formatPreview } from "@/lib/formatting";
   import { isComposing, matchesShortcut } from "@/lib/keyboard";
@@ -71,7 +72,7 @@
     if (isComposing(event)) return;
 
     // The shortcut that opens the switcher also closes it
-    if (matchesShortcut(event, { key: "k", ctrl: true })) {
+    if (matchesShortcut(event, shortcuts.search)) {
       event.preventDefault();
       close();
       return;

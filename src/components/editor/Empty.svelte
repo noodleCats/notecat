@@ -4,6 +4,8 @@
   import Kbd from "@/components/ui/Kbd.svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
   import { createNoteAndFocus } from "@/app/commands";
+  import { shortcuts } from "@/app/shortcuts";
+  import { toAriaKeyshortcuts } from "@/lib/keyboard";
   import notecatLogo from "@/assets/logo.svg?raw";
 
   const hasNotes = $derived(notekeeper.allNotes.length > 0);
@@ -22,13 +24,13 @@
     <Button
       variant="ghost"
       class="text-text"
-      aria-keyshortcuts="Alt+N"
+      aria-keyshortcuts={toAriaKeyshortcuts(shortcuts.new)}
       onclick={createNoteAndFocus}
       onpointerenter={() => (hovered = true)}
       onpointerleave={() => (hovered = false)}
     >
       <span>{hasNotes ? "start a new one" : "Create your first note"}</span>
-      <Kbd key="N" alt highlighted={hovered} />
+      <Kbd {...shortcuts.new} highlighted={hovered} />
     </Button>
   </div>
 </div>

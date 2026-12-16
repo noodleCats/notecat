@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatShortcut,
   isComposing,
   matchesShortcut,
   shortcutKey,
   toAriaKeyshortcuts,
 } from "@/lib/keyboard";
+
+describe("formatShortcut", () => {
+  it("formats a lone key", () => {
+    expect(formatShortcut({ key: "N" })).toBe("N");
+  });
+
+  it("puts modifiers first, in the order `Kbd` shows them", () => {
+    expect(
+      formatShortcut({ key: "K", shift: true, alt: true, ctrl: true }),
+    ).toBe("Ctrl+Alt+Shift+K");
+  });
+});
 
 describe("toAriaKeyshortcuts", () => {
   it("formats a lone key", () => {

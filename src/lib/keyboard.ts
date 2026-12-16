@@ -1,5 +1,18 @@
 import type { ShortcutKeys } from "@/types/shortcut";
 
+/** The shortcut as shown to the user, e.g. "Ctrl+B" */
+export function formatShortcut({
+  key,
+  ctrl,
+  alt,
+  shift,
+}: ShortcutKeys): string {
+  return [ctrl && "Ctrl", alt && "Alt", shift && "Shift", key]
+    .filter(Boolean)
+    .join("+");
+}
+
+/** The shortcut in `aria-keyshortcuts` syntax, e.g. "Control+B" */
 export function toAriaKeyshortcuts({
   key,
   ctrl,
