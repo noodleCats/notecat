@@ -11,7 +11,48 @@ import { menuState } from "./state/menu.svelte";
 import type { Shortcut } from "@/types/shortcut";
 import { isComposing, matchesShortcut } from "@/lib/keyboard";
 
-let shortcuts: Shortcut[] = [];
+export const shortcuts = {
+  new: {
+    key: "N",
+    description: "New note",
+    alt: true,
+    action: createNoteAndFocus,
+  },
+  close: {
+    key: "W",
+    description: "Close note",
+    alt: true,
+    action: closeActiveNote,
+  },
+  sidebar: {
+    key: "B",
+    description: "Toggle sidebar",
+    ctrl: true,
+    action: toggleSidebar,
+  },
+  monospace: {
+    key: "M",
+    description: "Toggle monospace font",
+    ctrl: true,
+    action: toggleMonospace,
+  },
+  search: {
+    key: "K",
+    description: "Search notes",
+    ctrl: true,
+    action: openQuickSwitcher,
+  },
+  // Anything that uses Escape itself (a dialog, a menu, clearing a search)
+  // gets it first, so this only runs when nothing else did
+  return: {
+    key: "Escape",
+    description: "Return to note",
+    action: returnToNote,
+    // Escape's default is what closes a dialog
+    preventDefault: false,
+  },
+} as const satisfies Record<string, Shortcut>;
+
 let listening = false;
 
 function onKeydown(event: KeyboardEvent) {
@@ -22,7 +63,7 @@ function onKeydown(event: KeyboardEvent) {
   // calls `preventDefault()` gets this for free
   if (event.defaultPrevented || isComposing(event)) return;
 
-  for (const shortcut of shortcuts) {
+  for (const shortcut of Object.values<Shortcut>(shortcuts)) {
     if (!matchesShortcut(event, shortcut)) continue;
 
     if (shortcut.preventDefault !== false) event.preventDefault();
@@ -50,62 +91,7 @@ function stopListening() {
   listening = false;
 }
 
-function registerShortcut(def: Shortcut): () => void {
-  shortcuts.push(def);
-  startListening();
-
-  return () => {
-    shortcuts = shortcuts.filter((shortcut) => shortcut !== def);
-    if (shortcuts.length === 0) stopListening();
-  };
-}
-
-export function getAllShortcuts(): Shortcut[] {
-  return shortcuts;
-}
-
 export function registerAppShortcuts(): () => void {
-  const unregisterShortcuts = [
-    registerShortcut({
-      key: "N",
-      description: "New note",
-      alt: true,
-      action: createNoteAndFocus,
-    }),
-    registerShortcut({
-      key: "W",
-      description: "Close note",
-      alt: true,
-      action: closeActiveNote,
-    }),
-    registerShortcut({
-      key: "B",
-      description: "Toggle sidebar",
-      ctrl: true,
-      action: toggleSidebar,
-    }),
-    registerShortcut({
-      key: "M",
-      description: "Toggle monospace font",
-      ctrl: true,
-      action: toggleMonospace,
-    }),
-    registerShortcut({
-      key: "K",
-      description: "Search notes",
-      ctrl: true,
-      action: openQuickSwitcher,
-    }),
-    // Anything that uses Escape itself (a dialog, a menu, clearing a search)
-    // gets it first, so this only runs when nothing else did
-    registerShortcut({
-      key: "Escape",
-      description: "Return to note",
-      action: returnToNote,
-      // Escape's default is what closes a dialog
-      preventDefault: false,
-    }),
-  ];
-
-  return () => unregisterShortcuts.forEach((unregister) => unregister());
+  startListening();
+  return stopListening;
 }
