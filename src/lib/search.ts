@@ -32,6 +32,7 @@ interface FoldedNote {
   content: string;
   foldedTitle: string;
   foldedContent: string;
+  lastResult?: { queryKey: string; result: SearchResult };
 }
 
 const COMBINING_MARK_REGEX = /\p{M}/gu;
@@ -60,11 +61,14 @@ export function foldText(text: string): string {
 }
 
 /**
- * Folded copy of `note`'s title and content. Reuses `previous`'s folded
- * title or content when that text hasn't changed
+ * Folded copy of `note`'s title and content. Returns `previous` if neither
+ * has changed, or reuses the folded form of whichever one hasn't
  */
 function foldNote(note: Note, previous: FoldedNote | undefined): FoldedNote {
   const { title, content } = note;
+  if (previous?.title === title && previous.content === content)
+    return previous;
+
   return {
     title,
     content,
@@ -303,6 +307,36 @@ function findSnippet(
 }
 
 /**
+ * Where `note` matched. Returns the same object as last time if the note's
+ * text and the query haven't changed, so rows showing it don't need to update
+ */
+function buildResult(
+  note: Note,
+  folded: FoldedNote,
+  terms: string[],
+  queryKey: string,
+): SearchResult {
+  const last =
+    folded.lastResult?.queryKey === queryKey
+      ? folded.lastResult.result
+      : undefined;
+  if (last?.note === note) return last;
+
+  const titleTerms = terms.filter((term) => folded.foldedTitle.includes(term));
+  const result: SearchResult = {
+    note,
+    // Reloading the notes replaces their objects, but not where they match
+    match: last?.match ?? {
+      titleRanges:
+        titleTerms.length > 0 ? findRanges(folded.title, titleTerms) : [],
+      snippet: findSnippet(folded.content, folded.foldedContent, terms),
+    },
+  };
+  folded.lastResult = { queryKey, result };
+  return result;
+}
+
+/**
  * Notes where every term appears in the title or content. Notes with a term
  * in the title come first. Otherwise, the given order is kept.
  *
@@ -318,6 +352,7 @@ export function searchNotes(
 ): SearchResults | null {
   const terms = parseQuery(query);
   if (terms.length === 0) return null;
+  const queryKey = terms.join(" ");
 
   const nextFoldedNotes = new Map<string, FoldedNote>();
   type Match = { note: Note; folded: FoldedNote };
@@ -341,19 +376,9 @@ export function searchNotes(
   foldedNotes = nextFoldedNotes;
 
   const matches = [...titleMatches, ...contentMatches];
-  const results = matches.slice(0, limit).map(({ note, folded }) => {
-    const titleTerms = terms.filter((term) =>
-      folded.foldedTitle.includes(term),
-    );
-    return {
-      note,
-      match: {
-        titleRanges:
-          titleTerms.length > 0 ? findRanges(folded.title, titleTerms) : [],
-        snippet: findSnippet(folded.content, folded.foldedContent, terms),
-      },
-    };
-  });
+  const results = matches
+    .slice(0, limit)
+    .map(({ note, folded }) => buildResult(note, folded, terms, queryKey));
 
   return { results, total: matches.length };
 }

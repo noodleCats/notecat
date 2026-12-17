@@ -148,6 +148,37 @@ describe("searchNotes", () => {
     expect(searchNotes([edited], "new")?.total).toBe(1);
   });
 
+  it("reuses results until the note's text or the query changes", () => {
+    const edited = makeNote("Cats", "cat one");
+    const untouched = makeNote("More cats", "cat two");
+    const search = (query: string) =>
+      searchNotes([edited, untouched], query)?.results ?? [];
+
+    const first = search("cat");
+    const repeated = search("cat");
+    expect(repeated[0]).toBe(first[0]);
+    expect(repeated[1]).toBe(first[1]);
+
+    edited.content = "a cat again";
+    const afterEdit = search("cat");
+    expect(afterEdit[0]?.match.snippet?.text).toBe("a cat again");
+    expect(afterEdit[1]).toBe(first[1]);
+
+    const otherQuery = search("two");
+    expect(otherQuery[0]?.match.snippet?.ranges).toEqual([
+      { start: 4, end: 7 },
+    ]);
+  });
+
+  it("returns the current note object after notes are reloaded", () => {
+    const note = makeNote("Cats", "cat one");
+    const reloaded = { ...note };
+    const before = searchNotes([note], "cat")?.results[0];
+    const after = searchNotes([reloaded], "cat")?.results[0];
+    expect(after?.note).toBe(reloaded);
+    expect(after?.match).toBe(before?.match);
+  });
+
   it("counts every match but only returns up to the limit", () => {
     const notes = ["a1", "a2", "a3"].map((title) => makeNote(title));
     const found = searchNotes(notes, "a", 2);

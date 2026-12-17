@@ -1,18 +1,23 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
   import type { SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
   import NoteItem from "@/components/sidebar/NoteItem.svelte";
+  import Button from "@/components/ui/Button.svelte";
 
   interface Props {
     items: { note: Note; match?: SearchMatch }[];
     /** Whether the list is filtered, so an empty one reads as no matches */
     searching: boolean;
+    /** How many notes "Show more" would add */
+    moreCount: number;
+    onshowmore: () => void;
     /** ArrowUp on the first row */
     onexittop: () => void;
   }
 
-  let { items, searching, onexittop }: Props = $props();
+  let { items, searching, moreCount, onshowmore, onexittop }: Props = $props();
 
   const activeId = $derived(notekeeper.activeNote?.id);
 
@@ -33,6 +38,13 @@
 
   export function focusFirst() {
     rows()[0]?.focus();
+  }
+
+  async function showMore() {
+    const firstNewIndex = items.length;
+    onshowmore();
+    await tick();
+    rows()[firstNewIndex]?.focus();
   }
 
   function rowOf(target: EventTarget | null): HTMLElement | null {
@@ -95,4 +107,14 @@
       </p>
     {/if}
   {/each}
+  {#if moreCount > 0}
+    <Button
+      variant="ghost"
+      size="sm"
+      class="shrink-0 text-text-secondary hover:text-text"
+      onclick={showMore}
+    >
+      Show {moreCount} more
+    </Button>
+  {/if}
 </nav>

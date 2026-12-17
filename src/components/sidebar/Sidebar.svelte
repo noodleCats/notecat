@@ -15,11 +15,21 @@
   import SidebarResizer from "@/components/sidebar/SidebarResizer.svelte";
   import SidebarSearch from "@/components/sidebar/SidebarSearch.svelte";
 
+  const RESULT_LIMIT = 50;
+
+  let limit = $derived.by(() => {
+    void sidebarState.searchQuery;
+    return RESULT_LIMIT;
+  });
+
   const found = $derived(
-    searchNotes(notekeeper.notes, sidebarState.searchQuery),
+    searchNotes(notekeeper.notes, sidebarState.searchQuery, limit),
   );
   const listItems = $derived(
     found?.results ?? notekeeper.notes.map((note) => ({ note })),
+  );
+  const remaining = $derived(
+    found === null ? 0 : found.total - found.results.length,
   );
   const shown = $derived(isSidebarShown());
   const narrow = $derived(narrowLayout.current);
@@ -65,6 +75,8 @@
     bind:this={noteList}
     items={listItems}
     searching={found !== null}
+    moreCount={Math.min(remaining, RESULT_LIMIT)}
+    onshowmore={() => (limit += RESULT_LIMIT)}
     onexittop={() => search.focus()}
   />
   <SidebarFooter />
