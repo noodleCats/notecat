@@ -6,7 +6,7 @@
   import { createNoteAndFocus } from "@/app/commands";
   import { shortcuts } from "@/app/shortcuts";
   import { toAriaKeyshortcuts } from "@/lib/keyboard";
-  import notecatLogo from "@/assets/logo.svg?raw";
+  import pawPrints from "@/assets/paw-prints.svg?raw";
 
   const hasNotes = $derived(notekeeper.allNotes.length > 0);
   let hovered = $state(false);
@@ -17,7 +17,7 @@
   class="@container-size flex flex-1 flex-col items-center justify-center gap-6 p-8 text-center"
 >
   <div class="text-text-tertiary opacity-20 [@container(height<15rem)]:hidden">
-    <Icon icon={notecatLogo} --size="10rem" />
+    <Icon icon={pawPrints} --size="10rem" />
   </div>
   <div class="flex flex-col items-center gap-3 text-text-secondary">
     <p>{hasNotes ? "Pick a note from the sidebar, or" : "No notes yet."}</p>
