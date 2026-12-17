@@ -32,6 +32,50 @@ describe("getWordCount", () => {
   it("counts each emoji, including ZWJ sequences, once", () => {
     expect(getWordCount("👨‍👩‍👧‍👦 👋👋 ok")).toBe(4);
   });
+
+  it("counts lines around one that needs the segmenter", () => {
+    const line = "word ".repeat(100);
+    expect(getWordCount(`${line}\n世界 ok\n${line}`)).toBe(202);
+    expect(getWordCount(`one two\n👋\n${line}\nthree`)).toBe(104);
+  });
+
+  it("matches Intl.Segmenter on arbitrary text", () => {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "word" });
+    const countSegments = (text: string) =>
+      [...segmenter.segment(text)].filter(
+        ({ segment, isWordLike }) =>
+          isWordLike || /\p{Extended_Pictographic}/u.test(segment),
+      ).length;
+
+    // Seeded, so a failure can be reproduced
+    let seed = 1;
+    const random = (limit: number) => {
+      seed = (seed * 16_807) % 2_147_483_647;
+      return seed % limit;
+    };
+    const common = Array.from("abé019__..,,;::''’- \n");
+    const varied = [
+      ...Array.from(
+        "aZéßøĐǅ09_.,:;'’‘\"“”–—…•«»×÷©ªµ½-/@#$()*\n\r\t 日本ไдΩ😀",
+      ),
+      "\u00A0",
+      "\u00AD",
+      "\u0301",
+      "\u200D",
+      "\uD800",
+    ];
+
+    const mismatches: string[] = [];
+    for (let round = 0; round < 20_000; round += 1) {
+      const characters = round % 2 === 0 ? common : varied;
+      const text = Array.from(
+        { length: 1 + random(16) },
+        () => characters[random(characters.length)],
+      ).join("");
+      if (getWordCount(text) !== countSegments(text)) mismatches.push(text);
+    }
+    expect(mismatches).toEqual([]);
+  });
 });
 
 describe("getByteSize", () => {
