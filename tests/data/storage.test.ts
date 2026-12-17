@@ -1,6 +1,7 @@
 import { okAsync } from "neverthrow";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as DBModule from "@/data/db";
+import type { UUIDv4 } from "@/shared/uuid";
 
 const records = new Map<string, unknown>();
 
@@ -13,6 +14,7 @@ vi.mock("@/data/db", async (importOriginal) => ({
         store: {
           getAllKeys: async () => [...records.keys()],
           getAll: async () => [...records.values()],
+          get: async (key: string) => records.get(key),
         },
       }),
     }),
@@ -62,5 +64,25 @@ describe("getAllNotes", () => {
         message: `Stored note ${BROKEN_ID} is malformed (missing or invalid: id, content, createdAt, updatedAt)`,
       }),
     );
+  });
+});
+
+describe("getNotes", () => {
+  it("reads only the given notes, skipping missing and malformed ones", async () => {
+    const wanted = storedNote(OLDER_ID, 1);
+    records.set(OLDER_ID, wanted);
+    records.set(NEWER_ID, storedNote(NEWER_ID, 2));
+    records.set(BROKEN_ID, { title: "Secret title", content: 123 });
+    const { getNotes } = await import("@/data/storage");
+
+    const missingId = "d4b2a7de-3f0c-4f7e-b1a6-6b9f0e8c1d33";
+    const result = await getNotes([
+      BROKEN_ID as UUIDv4,
+      missingId as UUIDv4,
+      OLDER_ID as UUIDv4,
+    ]);
+
+    expect(result.unwrapOr([])).toEqual([wanted]);
+    expect(console.error).toHaveBeenCalledTimes(1);
   });
 });

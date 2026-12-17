@@ -1,10 +1,16 @@
 import { type Result, ResultAsync, err, ok, okAsync } from "neverthrow";
-import { type Note, isTrashed, newNote } from "@/shared/note";
-import { getCurrentTime } from "@/shared/timestamp";
+import {
+  type Note,
+  compareNewestFirst,
+  isTrashed,
+  newNote,
+} from "@/shared/note";
+import { type Timestamp, getCurrentTime } from "@/shared/timestamp";
 import { type UUIDv4, isValidUUID } from "@/shared/uuid";
 import {
   deleteTrashedNotes,
   getAllNotes,
+  getNotes,
   replaceAllNotes,
   requestPersistentStorageOnce,
   restoreStoredNote,
@@ -12,6 +18,7 @@ import {
   saveNotes,
   trashStoredNote,
 } from "@/data/storage";
+import type { ChangedNotes } from "@/data/channel";
 import type { DBError } from "@/data/db";
 import { variables } from "@/data/variables";
 import { setupLifecycle } from "@/data/lifecycle";
@@ -31,6 +38,15 @@ function getStoredByteSize(note: Note): number {
   return getByteSize(JSON.stringify(note));
 }
 
+function mergeChanges(
+  left: ChangedNotes | null,
+  right: ChangedNotes,
+): ChangedNotes {
+  if (left === null) return right;
+  if (left === "all" || right === "all") return "all";
+  return [...new Set([...left, ...right])];
+}
+
 class Notekeeper {
   private selectedNoteId = $state<UUIDv4 | null>(null);
   private editRevision = 0;
@@ -42,9 +58,12 @@ class Notekeeper {
     MAX_SAVE_DEBOUNCE_DELAY_MS,
   );
   private refreshInProgress: ResultAsync<void, DBError> | undefined;
-  private refreshRequested = false;
-  /** Stored size of each note, so a save only re-measures the note it wrote */
-  private noteByteSizes = new Map<UUIDv4, number>();
+  private pendingRefresh: ChangedNotes | null = null;
+  private refreshFailed = false;
+  private noteByteSizes = new WeakMap<
+    Note,
+    { updatedAt: Timestamp; size: number }
+  >();
 
   public notes = $state<Note[]>([]);
   public trash = $state<Note[]>([]);
@@ -53,11 +72,11 @@ class Notekeeper {
   );
   public unsavedEditsPresent = $state(false);
   public failingToSave = $derived(this.consecutiveSaveFailures > 0);
-  public byteSize = $state(0);
+  public byteSize = $derived.by(() => this.measureAllNotes());
 
   start(): ResultAsync<void, DBError> {
     const cleanup = setupLifecycle({
-      onNotesChanged: () => void this.refreshNotes(),
+      onNotesChanged: (changed) => void this.refreshNotes(changed),
       hasUnsavedEdits: () => this.unsavedEditsPresent,
       flushUnsavedEdits: () => void this.flushEdits(),
     });
@@ -67,7 +86,7 @@ class Notekeeper {
     };
     import.meta.hot?.dispose(dispose);
 
-    return this.refreshNotes()
+    return this.refreshNotes("all")
       .map(() => this.restoreSelection())
       .orTee(dispose);
   }
@@ -83,7 +102,7 @@ class Notekeeper {
             requestPersistentStorageOnce();
         })
         .orTee((error) => console.error("Failed to create note:", error))
-        .andThen(() => this.refreshNotes())
+        .andThen(() => this.refreshNotes([note.id]))
         .map(() => {
           this.selectLoadedNote(note.id);
           return note.id;
@@ -107,7 +126,7 @@ class Notekeeper {
             console.error("Failed to move note to trash:", error),
           ),
         )
-        .andThen(() => this.refreshNotes())
+        .andThen(() => this.refreshNotes([noteId]))
     );
   }
 
@@ -116,13 +135,13 @@ class Notekeeper {
     // Bump updatedAt so the restored note shows up at the top of the list
     return restoreStoredNote(noteId, getCurrentTime())
       .orTee((error) => console.error("Failed to restore note:", error))
-      .andThen(() => this.refreshNotes());
+      .andThen(() => this.refreshNotes([noteId]));
   }
 
   deleteNote(noteId: UUIDv4): ResultAsync<void, DBError> {
     return deleteTrashedNotes([noteId])
       .orTee((error) => console.error("Failed to delete note:", error))
-      .andThen(() => this.refreshNotes());
+      .andThen(() => this.refreshNotes([noteId]));
   }
 
   /**
@@ -132,7 +151,7 @@ class Notekeeper {
   emptyTrash(noteIds: UUIDv4[]): ResultAsync<void, DBError> {
     return deleteTrashedNotes(noteIds)
       .orTee((error) => console.error("Failed to empty trash:", error))
-      .andThen(() => this.refreshNotes());
+      .andThen(() => this.refreshNotes(noteIds));
   }
 
   get allNotes(): Note[] {
@@ -146,7 +165,7 @@ class Notekeeper {
           .andTee(requestPersistentStorageOnce)
           .orTee((error) => console.error("Failed to add notes:", error)),
       )
-      .andThen(() => this.refreshNotes());
+      .andThen(() => this.refreshNotes(notes.map(({ id }) => id)));
   }
 
   replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
@@ -156,7 +175,7 @@ class Notekeeper {
           .andTee(requestPersistentStorageOnce)
           .orTee((error) => console.error("Failed to replace notes:", error)),
       )
-      .andThen(() => this.refreshNotes())
+      .andThen(() => this.refreshNotes("all"))
       .map(() => this.clearSelection());
   }
 
@@ -222,7 +241,6 @@ class Notekeeper {
       }
       this.consecutiveSaveFailures = 0;
       requestPersistentStorageOnce();
-      this.noteByteSizes.set(noteId, getStoredByteSize(snapshot));
 
       if (
         this.activeNote?.id === noteId &&
@@ -233,13 +251,12 @@ class Notekeeper {
     }
 
     // The in-memory list already reflects this save, and other contexts
-    // are notified through the channel, so a full reload isn't needed
-    this.sumByteSizes();
+    // are notified through the channel, so nothing needs to be reloaded
     return ok();
   }
 
-  private refreshNotes(): ResultAsync<void, DBError> {
-    this.refreshRequested = true;
+  private refreshNotes(changed: ChangedNotes): ResultAsync<void, DBError> {
+    this.pendingRefresh = mergeChanges(this.pendingRefresh, changed);
     this.refreshInProgress ??= new ResultAsync(
       this.refreshPendingNotes().finally(() => {
         this.refreshInProgress = undefined;
@@ -250,28 +267,48 @@ class Notekeeper {
 
   private async refreshPendingNotes(): Promise<Result<void, DBError>> {
     let result: Result<void, DBError> = ok();
-    while (this.refreshRequested) {
-      this.refreshRequested = false;
+    while (this.pendingRefresh !== null) {
+      // After a failure it's unknown what was missed, so start over
+      const changed = this.refreshFailed ? "all" : this.pendingRefresh;
+      this.pendingRefresh = null;
       // keeps older reads from replacing newer state
       // oxlint-disable-next-line no-await-in-loop
-      result = await this.loadNotes();
+      result = await this.loadNotes(changed);
     }
     return result;
   }
 
-  private async loadNotes(): Promise<Result<void, DBError>> {
-    const result = await getAllNotes();
+  private async loadNotes(
+    changed: ChangedNotes,
+  ): Promise<Result<void, DBError>> {
+    const result = await (changed === "all"
+      ? getAllNotes()
+      : getNotes(changed));
+
     if (result.isErr()) {
+      this.refreshFailed = true;
       console.error("Failed to load notes:", result.error);
       return err(result.error);
     }
-    if (this.refreshRequested) return ok();
+
+    this.refreshFailed = false;
+    if (this.pendingRefresh !== null) {
+      // More changed while reading, so leave these notes to the next read too
+      this.pendingRefresh = mergeChanges(this.pendingRefresh, changed);
+      return ok();
+    }
+
+    const notes =
+      changed === "all"
+        ? result.value
+        : this.replaceLoadedNotes(changed, result.value);
 
     const live: Note[] = [];
     const trashed: Note[] = [];
-    for (const note of result.value) {
+    for (const note of notes) {
       (isTrashed(note) ? trashed : live).push(note);
     }
+
     this.trash = trashed.toSorted(
       (left, right) => (right.deletedAt ?? 0) - (left.deletedAt ?? 0),
     );
@@ -288,8 +325,19 @@ class Notekeeper {
       if (this.selectedNoteId && !this.activeNote) this.clearSelection();
     }
 
-    this.measureAllNotes();
     return ok();
+  }
+
+  /**
+   * Every note, with the ones in `changed` swapped for their `stored` copies,
+   * newest first. Those without a stored copy were deleted, and are left out
+   */
+  private replaceLoadedNotes(changed: UUIDv4[], stored: Note[]): Note[] {
+    const changedIds = new Set(changed);
+    return [
+      ...this.allNotes.filter(({ id }) => !changedIds.has(id)),
+      ...stored,
+    ].toSorted(compareNewestFirst);
   }
 
   // Backs off exponentially so a persistent error (e.g. a full quota)
@@ -304,18 +352,19 @@ class Notekeeper {
   }
 
   // Trashed notes still take up storage, so they count too
-  private measureAllNotes(): void {
-    this.noteByteSizes.clear();
-    for (const note of this.allNotes) {
-      this.noteByteSizes.set(note.id, getStoredByteSize(note));
-    }
-    this.sumByteSizes();
-  }
-
-  private sumByteSizes(): void {
+  private measureAllNotes(): number {
     let total = 0;
-    for (const size of this.noteByteSizes.values()) total += size;
-    this.byteSize = total;
+    for (const note of this.allNotes) {
+      const { updatedAt } = note;
+
+      let measured = this.noteByteSizes.get(note);
+      if (measured?.updatedAt !== updatedAt) {
+        measured = { updatedAt, size: getStoredByteSize(note) };
+        this.noteByteSizes.set(note, measured);
+      }
+      total += measured.size;
+    }
+    return total;
   }
 
   private restoreSelection(): void {

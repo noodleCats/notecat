@@ -20,6 +20,10 @@ export function isTrashed(note: Note): boolean {
   return note.deletedAt !== undefined;
 }
 
+export function compareNewestFirst(left: Note, right: Note): number {
+  return right.updatedAt - left.updatedAt || (left.id < right.id ? -1 : 1);
+}
+
 export function newNote(title = "Untitled", content = ""): Note {
   const now = getCurrentTime();
   return {

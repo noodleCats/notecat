@@ -2,6 +2,7 @@ import { err, ok, ResultAsync } from "neverthrow";
 import { DBError, getDatabase, NOTES_STORE_NAME, type NotesDB } from "./db";
 import { notifyNotesChanged } from "./channel";
 import {
+  compareNewestFirst,
   getInvalidNoteFields,
   isNote,
   isTrashed,
@@ -72,6 +73,16 @@ function logMalformedNote(id: UUIDv4, invalidFields: (keyof Note)[]): void {
   );
 }
 
+function withoutMalformed(noteIds: UUIDv4[], notes: Note[]): Note[] {
+  return notes.filter((note, index) => {
+    const invalidFields = getInvalidNoteFields(note);
+    if (invalidFields.length === 0) return true;
+
+    logMalformedNote(noteIds[index], invalidFields);
+    return false;
+  });
+}
+
 /**
  * Reads every note, newest first. Malformed ones are logged and left out,
  * but stay in the database, so one bad record can't block the rest
@@ -86,15 +97,27 @@ export function getAllNotes(): ResultAsync<Note[], DBError> {
       store.getAll(),
     ]);
 
-    return notes
-      .filter((note, index) => {
-        const invalidFields = getInvalidNoteFields(note);
-        if (invalidFields.length === 0) return true;
+    return withoutMalformed(noteIds, notes).toSorted(compareNewestFirst);
+  });
+}
 
-        logMalformedNote(noteIds[index], invalidFields);
-        return false;
-      })
-      .toSorted((left, right) => right.updatedAt - left.updatedAt);
+/**
+ * Reads the given notes, in no particular order. Ones that don't exist are
+ * left out, and so are malformed ones (like in `getAllNotes`)
+ */
+export function getNotes(noteIds: UUIDv4[]): ResultAsync<Note[], DBError> {
+  return query("getMany", async (db) => {
+    const { store } = db.transaction(NOTES_STORE_NAME);
+    const stored = await Promise.all(
+      noteIds.map(async (noteId) => ({
+        noteId,
+        note: await store.get(noteId),
+      })),
+    );
+
+    return stored.flatMap(({ noteId, note }) =>
+      note === undefined ? [] : withoutMalformed([noteId], [note]),
+    );
   });
 }
 
@@ -117,7 +140,7 @@ export function getNote(noteId: UUIDv4): ResultAsync<Note, DBError> {
 export function saveNote(note: Note): ResultAsync<void, DBError> {
   return query("put", async (db) => {
     await db.put(NOTES_STORE_NAME, note, note.id);
-  }).andTee(notifyNotesChanged);
+  }).andTee(() => notifyNotesChanged([note.id]));
 }
 
 /**
@@ -140,7 +163,7 @@ function updateStoredNote(
     await transaction.done;
     return updated !== null;
   }).andTee((written) => {
-    if (written) notifyNotesChanged();
+    if (written) notifyNotesChanged([noteId]);
   });
 }
 
@@ -189,10 +212,12 @@ export function deleteTrashedNotes(
     );
 
     await transaction.done;
-    return trashedIds.length;
-  }).andTee((deleted) => {
-    if (deleted > 0) notifyNotesChanged();
-  });
+    return trashedIds;
+  })
+    .andTee((deletedIds) => {
+      if (deletedIds.length > 0) notifyNotesChanged(deletedIds);
+    })
+    .map((deletedIds) => deletedIds.length);
 }
 
 /** Uses a single transaction, so it's all or nothing */
@@ -205,7 +230,7 @@ export function saveNotes(notes: Note[]): ResultAsync<void, DBError> {
     );
 
     await transaction.done;
-  }).andTee(notifyNotesChanged);
+  }).andTee(() => notifyNotesChanged(notes.map(({ id }) => id)));
 }
 
 export function replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
@@ -218,5 +243,5 @@ export function replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
     ]);
 
     await transaction.done;
-  }).andTee(notifyNotesChanged);
+  }).andTee(() => notifyNotesChanged("all"));
 }

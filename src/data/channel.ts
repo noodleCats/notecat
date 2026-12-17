@@ -1,4 +1,13 @@
+import type { UUIDv4 } from "@/shared/uuid";
 import { NOTES_DB_NAME } from "./db";
+
+/** IDs of the notes that were added, changed or removed */
+export type ChangedNotes = UUIDv4[] | "all";
+
+interface NotesChangedMessage {
+  type: "notes-changed";
+  changed: ChangedNotes;
+}
 
 const notesChannel =
   typeof BroadcastChannel === "undefined"
@@ -7,19 +16,32 @@ const notesChannel =
 
 import.meta.hot?.dispose(() => notesChannel?.close());
 
-export function subscribeToNotesChanges(onChange: () => void): () => void {
-  const onMessage = (event: MessageEvent<unknown>) => {
-    if (event.data === "notes-changed") onChange();
+function isNotesChangedMessage(data: unknown): data is NotesChangedMessage {
+  return (
+    typeof data === "object" &&
+    data !== null &&
+    "type" in data &&
+    data.type === "notes-changed" &&
+    "changed" in data
+  );
+}
+
+export function subscribeToNotesChanges(
+  onChange: (changed: ChangedNotes) => void,
+): () => void {
+  const onMessage = ({ data }: MessageEvent<unknown>) => {
+    if (isNotesChangedMessage(data)) onChange(data.changed);
   };
   notesChannel?.addEventListener("message", onMessage);
   return () => notesChannel?.removeEventListener("message", onMessage);
 }
 
-export function notifyNotesChanged(): void {
+export function notifyNotesChanged(changed: ChangedNotes): void {
+  const message: NotesChangedMessage = { type: "notes-changed", changed };
   try {
     // BroadcastChannel is already scoped to the origin
     // oxlint-disable-next-line unicorn/require-post-message-target-origin
-    notesChannel?.postMessage("notes-changed");
+    notesChannel?.postMessage(message);
   } catch (error) {
     console.warn("Could not notify other contexts of note changes:", error);
   }

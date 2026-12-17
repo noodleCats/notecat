@@ -10,6 +10,7 @@
     setSidebarOverlayOpen,
   } from "@/app/state/sidebar.svelte";
   import { searchNotes } from "@/lib/search";
+  import type { Note } from "@/shared/note";
   import NoteList from "@/components/sidebar/NoteList.svelte";
   import SidebarFooter from "@/components/sidebar/SidebarFooter.svelte";
   import SidebarResizer from "@/components/sidebar/SidebarResizer.svelte";
@@ -25,8 +26,20 @@
   const found = $derived(
     searchNotes(notekeeper.notes, sidebarState.searchQuery, limit),
   );
+  // Reused between updates, as a row updates whenever it's given a new object
+  const unfilteredItems = new WeakMap<Note, { note: Note }>();
+
+  function toListItem(note: Note): { note: Note } {
+    let item = unfilteredItems.get(note);
+    if (item === undefined) {
+      item = { note };
+      unfilteredItems.set(note, item);
+    }
+    return item;
+  }
+
   const listItems = $derived(
-    found?.results ?? notekeeper.notes.map((note) => ({ note })),
+    found?.results ?? notekeeper.notes.map((note) => toListItem(note)),
   );
   const remaining = $derived(
     found === null ? 0 : found.total - found.results.length,

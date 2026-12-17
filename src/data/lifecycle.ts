@@ -1,11 +1,11 @@
-import { subscribeToNotesChanges } from "./channel";
+import { type ChangedNotes, subscribeToNotesChanges } from "./channel";
 
 export function setupLifecycle({
   onNotesChanged,
   hasUnsavedEdits,
   flushUnsavedEdits,
 }: {
-  onNotesChanged: () => void;
+  onNotesChanged: (changed: ChangedNotes) => void;
   hasUnsavedEdits: () => boolean;
   flushUnsavedEdits: () => void;
 }): () => void {
