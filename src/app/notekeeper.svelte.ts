@@ -18,7 +18,7 @@ import {
   saveNotes,
   trashStoredNote,
 } from "@/data/storage";
-import type { ChangedNotes } from "@/data/channel";
+import { mergeChanges, type ChangedNotes } from "@/data/channel";
 import type { DBError } from "@/data/db";
 import { variables } from "@/data/variables";
 import { setupLifecycle } from "@/data/lifecycle";
@@ -31,21 +31,6 @@ const MAX_SAVE_DEBOUNCE_DELAY_MS = 5_000;
 const MAX_SAVE_RETRY_DELAY_MS = 60_000;
 
 type EditableField = "title" | "content";
-
-// Notes are stored as separate records, so each is measured on its own
-// rather than stringifying the array (which would count `[]` and commas)
-function getStoredByteSize(note: Note): number {
-  return getByteSize(JSON.stringify(note));
-}
-
-function mergeChanges(
-  left: ChangedNotes | null,
-  right: ChangedNotes,
-): ChangedNotes {
-  if (left === null) return right;
-  if (left === "all" || right === "all") return "all";
-  return [...new Set([...left, ...right])];
-}
 
 class Notekeeper {
   private selectedNoteId = $state<UUIDv4 | null>(null);
@@ -359,7 +344,7 @@ class Notekeeper {
 
       let measured = this.noteByteSizes.get(note);
       if (measured?.updatedAt !== updatedAt) {
-        measured = { updatedAt, size: getStoredByteSize(note) };
+        measured = { updatedAt, size: getByteSize(JSON.stringify(note)) };
         this.noteByteSizes.set(note, measured);
       }
       total += measured.size;

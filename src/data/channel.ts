@@ -46,3 +46,12 @@ export function notifyNotesChanged(changed: ChangedNotes): void {
     console.warn("Could not notify other contexts of note changes:", error);
   }
 }
+
+export function mergeChanges(
+  left: ChangedNotes | null,
+  right: ChangedNotes,
+): ChangedNotes {
+  if (left === null) return right;
+  if (left === "all" || right === "all") return "all";
+  return [...new Set([...left, ...right])];
+}
