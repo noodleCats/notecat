@@ -11,6 +11,7 @@
     openQuickSwitcher,
     trashActiveNote,
     toggleMonospace,
+    toggleSpellcheck,
     openKeyboardShortcuts,
     openAbout,
   } from "@/app/commands";
@@ -78,6 +79,10 @@
       {editorState.font === "monospace"
         ? "Disable monospace font"
         : "Enable monospace font"}
+    </MenuItem>
+
+    <MenuItem shortcut={shortcuts.spellcheck} onclick={toggleSpellcheck}>
+      {editorState.spellcheck ? "Disable spellcheck" : "Enable spellcheck"}
     </MenuItem>
 
     <MenuSeparator />

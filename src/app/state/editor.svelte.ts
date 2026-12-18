@@ -2,6 +2,7 @@ import { variables } from "@/data/variables";
 
 const EDITOR_FONT_STORAGE_KEY = "editor-font";
 const DEFAULT_FONT = "system-ui";
+const EDITOR_SPELLCHECK_STORAGE_KEY = "editor-spellcheck";
 
 type EditorFont = "system-ui" | "monospace";
 type SelectionRange = {
@@ -19,6 +20,7 @@ type FocusRequest = "title" | "content" | null;
 export const editorState = $state({
   focusRequest: null as FocusRequest,
   font: convertToValidFont(variables.local.get(EDITOR_FONT_STORAGE_KEY)),
+  spellcheck: variables.local.get(EDITOR_SPELLCHECK_STORAGE_KEY) === "true",
   selection: {
     start: -1,
     end: -1,
@@ -45,6 +47,15 @@ export function setEditorFont(font: EditorFont) {
 
 export function toggleEditorFont() {
   setEditorFont(editorState.font === "system-ui" ? "monospace" : "system-ui");
+}
+
+export function setEditorSpellcheck(enabled: boolean) {
+  editorState.spellcheck = enabled;
+  variables.local.set(EDITOR_SPELLCHECK_STORAGE_KEY, enabled ? "true" : null);
+}
+
+export function toggleEditorSpellcheck() {
+  setEditorSpellcheck(!editorState.spellcheck);
 }
 
 export function updateEditorSelection(selection: SelectionRange) {

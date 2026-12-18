@@ -11,6 +11,7 @@ import {
   requestFocusContent,
   requestFocusTitle,
   toggleEditorFont,
+  toggleEditorSpellcheck,
 } from "./state/editor.svelte";
 import { narrowLayout } from "./state/layout.svelte";
 import {
@@ -404,6 +405,10 @@ export function returnToNote() {
 
 export function toggleMonospace() {
   toggleEditorFont();
+}
+
+export function toggleSpellcheck() {
+  toggleEditorSpellcheck();
 }
 
 export function openKeyboardShortcuts() {

@@ -120,6 +120,7 @@
           textarea.focus();
         }
       }}
+      spellcheck={editorState.spellcheck}
       placeholder="Title"
     />
 
@@ -150,7 +151,7 @@
           notekeeper.updateActiveNote("content", event.currentTarget.value);
           resizeTextarea();
         }}
-        spellcheck="false"
+        spellcheck={editorState.spellcheck}
         placeholder="Write your notes here..."></textarea>
     </div>
   </div>

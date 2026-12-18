@@ -5,6 +5,7 @@ import {
   returnToNote,
   toggleMonospace,
   toggleSidebar,
+  toggleSpellcheck,
 } from "./commands";
 import { dialogState } from "./state/dialog.svelte";
 import { menuState } from "./state/menu.svelte";
@@ -35,6 +36,12 @@ export const shortcuts = {
     description: "Toggle monospace font",
     ctrl: true,
     action: toggleMonospace,
+  },
+  spellcheck: {
+    key: "S",
+    description: "Toggle spellcheck",
+    alt: true,
+    action: toggleSpellcheck,
   },
   search: {
     key: "K",
