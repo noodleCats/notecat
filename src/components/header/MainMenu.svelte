@@ -75,6 +75,8 @@
       Search notes…
     </MenuItem>
 
+    <MenuSeparator />
+
     <MenuItem shortcut={shortcuts.monospace} onclick={toggleMonospace}>
       {editorState.font === "monospace"
         ? "Disable monospace font"
@@ -92,6 +94,9 @@
 
   <Menu label="help">
     <MenuItem onclick={openKeyboardShortcuts}>Keyboard shortcuts…</MenuItem>
+
+    <MenuSeparator />
+
     <MenuItem onclick={openAbout}>About Notecat…</MenuItem>
   </Menu>
 </Menubar>
