@@ -25,16 +25,10 @@ export const shortcuts = {
     alt: true,
     action: closeActiveNote,
   },
-  sidebar: {
-    key: "B",
-    description: "Toggle sidebar",
-    ctrl: true,
-    action: toggleSidebar,
-  },
   monospace: {
     key: "M",
     description: "Toggle monospace font",
-    ctrl: true,
+    alt: true,
     action: toggleMonospace,
   },
   spellcheck: {
@@ -42,6 +36,12 @@ export const shortcuts = {
     description: "Toggle spellcheck",
     alt: true,
     action: toggleSpellcheck,
+  },
+  sidebar: {
+    key: "B",
+    description: "Toggle sidebar",
+    ctrl: true,
+    action: toggleSidebar,
   },
   search: {
     key: "K",
