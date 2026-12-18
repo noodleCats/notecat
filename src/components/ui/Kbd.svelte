@@ -19,7 +19,7 @@
 {#snippet kbd(text: string)}
   <kbd
     class={[
-      "rounded-md px-1 py-0.5 font-sans text-sm shadow-md [transition:inherit]",
+      "min-w-[1.5em] rounded-md px-1 py-0.5 text-center font-sans text-sm shadow-md [transition:inherit]",
       disabled
         ? "bg-inherit text-text-disabled"
         : [
