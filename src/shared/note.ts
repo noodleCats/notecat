@@ -20,6 +20,11 @@ export function isTrashed(note: Note): boolean {
   return note.deletedAt !== undefined;
 }
 
+/** Trashing a note doesn't bump `updatedAt`, so this also counts `deletedAt` */
+export function getLastChangeTime(note: Note): number {
+  return Math.max(note.updatedAt, note.deletedAt ?? 0);
+}
+
 export function compareNewestFirst(left: Note, right: Note): number {
   return right.updatedAt - left.updatedAt || (left.id < right.id ? -1 : 1);
 }

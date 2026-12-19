@@ -208,16 +208,16 @@ export async function backUpAllNotes() {
 async function confirmRestoreBackup(notes: Note[], fileName: string) {
   const choice = await openDialog(Modal, {
     title: "Restore from backup?",
-    content: `Restore ${countNotes(notes.length)} from '${fileName}'? This will replace all existing notes, including the trash.`,
+    content: `Restore ${countNotes(notes.length)} from '${fileName}'? They will be merged with your existing notes. If a note is in both, the most recently changed version is kept.`,
     buttons: [
       { id: "cancel", label: "Cancel" },
-      { id: "replace", label: "Replace all", variant: "danger" },
+      { id: "restore", label: "Restore" },
     ],
   });
 
-  if (choice !== "replace") return;
+  if (choice !== "restore") return;
 
-  const result = await notekeeper.replaceAllNotes(notes);
+  const result = await notekeeper.mergeNotes(notes);
   if (result.isErr())
     await showError(
       "Restore failed",

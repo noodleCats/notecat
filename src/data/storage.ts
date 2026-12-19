@@ -4,6 +4,7 @@ import { notifyNotesChanged } from "./channel";
 import {
   compareNewestFirst,
   getInvalidNoteFields,
+  getLastChangeTime,
   isNote,
   isTrashed,
   type Note,
@@ -233,15 +234,35 @@ export function saveNotes(notes: Note[]): ResultAsync<void, DBError> {
   }).andTee(() => notifyNotesChanged(notes.map(({ id }) => id)));
 }
 
-export function replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
-  return query("replaceAll", async (db) => {
+/**
+ * Adds the given notes to the stored ones. When a note is already stored, the
+ * copy that changed last is kept, or the stored one if they're equally old.
+ */
+export function mergeNotes(notes: Note[]): ResultAsync<void, DBError> {
+  return query("merge", async (db) => {
     const transaction = db.transaction(NOTES_STORE_NAME, "readwrite");
+    const stored = await Promise.all(
+      notes.map(({ id }) => transaction.store.get(id)),
+    );
 
-    await Promise.all([
-      transaction.store.clear(),
-      ...notes.map((note) => transaction.store.put(note, note.id)),
-    ]);
+    const newer = notes.filter((note, index) => {
+      const existing = stored[index];
+      return (
+        existing === undefined ||
+        !isNote(existing) ||
+        getLastChangeTime(note) > getLastChangeTime(existing)
+      );
+    });
+
+    await Promise.all(
+      newer.map((note) => transaction.store.put(note, note.id)),
+    );
 
     await transaction.done;
-  }).andTee(() => notifyNotesChanged("all"));
+    return newer.map(({ id }) => id);
+  })
+    .andTee((writtenIds) => {
+      if (writtenIds.length > 0) notifyNotesChanged(writtenIds);
+    })
+    .map(() => undefined);
 }

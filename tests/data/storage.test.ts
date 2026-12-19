@@ -1,6 +1,7 @@
 import { okAsync } from "neverthrow";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as DBModule from "@/data/db";
+import type { Note } from "@/shared/note";
 import type { UUIDv4 } from "@/shared/uuid";
 
 const records = new Map<string, unknown>();
@@ -15,7 +16,11 @@ vi.mock("@/data/db", async (importOriginal) => ({
           getAllKeys: async () => [...records.keys()],
           getAll: async () => [...records.values()],
           get: async (key: string) => records.get(key),
+          put: async (value: unknown, key: string) => {
+            records.set(key, value);
+          },
         },
+        done: Promise.resolve(),
       }),
     }),
 }));
@@ -84,5 +89,71 @@ describe("getNotes", () => {
 
     expect(result.unwrapOr([])).toEqual([wanted]);
     expect(console.error).toHaveBeenCalledTimes(1);
+  });
+});
+
+async function merge(...notes: object[]) {
+  const { mergeNotes } = await import("@/data/storage");
+  const result = await mergeNotes(notes as Note[]);
+  expect(result.isOk()).toBe(true);
+}
+
+describe("mergeNotes", () => {
+  it("adds missing notes and keeps the ones that aren't in the backup", async () => {
+    const existing = storedNote(OLDER_ID, 1);
+    const added = storedNote(NEWER_ID, 2);
+    records.set(OLDER_ID, existing);
+
+    await merge(added);
+
+    expect([...records.values()]).toEqual([existing, added]);
+  });
+
+  it("overwrites a stored note with a newer copy", async () => {
+    records.set(OLDER_ID, storedNote(OLDER_ID, 1));
+    const newer = { ...storedNote(OLDER_ID, 2), content: "Newer" };
+
+    await merge(newer);
+
+    expect(records.get(OLDER_ID)).toEqual(newer);
+  });
+
+  it.each([1, 2])(
+    "keeps the stored note over a copy from %j when it changed at 2",
+    async (updatedAt) => {
+      const existing = storedNote(OLDER_ID, 2);
+      records.set(OLDER_ID, existing);
+
+      await merge({ ...storedNote(OLDER_ID, updatedAt), content: "Backup" });
+
+      expect(records.get(OLDER_ID)).toEqual(existing);
+    },
+  );
+
+  it("keeps a note in the trash if it was trashed after the backup", async () => {
+    const trashed = { ...storedNote(OLDER_ID, 1), deletedAt: 3 };
+    records.set(OLDER_ID, trashed);
+
+    await merge(storedNote(OLDER_ID, 1));
+
+    expect(records.get(OLDER_ID)).toEqual(trashed);
+  });
+
+  it("doesn't trash a note that was restored after the backup", async () => {
+    const restored = storedNote(OLDER_ID, 4);
+    records.set(OLDER_ID, restored);
+
+    await merge({ ...storedNote(OLDER_ID, 1), deletedAt: 3 });
+
+    expect(records.get(OLDER_ID)).toEqual(restored);
+  });
+
+  it("repairs a malformed stored note", async () => {
+    records.set(OLDER_ID, { title: "Secret title", content: 123 });
+    const backup = storedNote(OLDER_ID, 1);
+
+    await merge(backup);
+
+    expect(records.get(OLDER_ID)).toEqual(backup);
   });
 });
