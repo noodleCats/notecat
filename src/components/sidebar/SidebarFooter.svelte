@@ -18,7 +18,7 @@
   top-anchored, so opening it only shrinks the list's visible area and
   never moves a note.
 -->
-<div class="border-t border-border" id="sidebar-footer">
+<div id="sidebar-footer">
   <div class="drawer" class:open inert={!open}>
     <div class="min-h-0 overflow-hidden">
       <TrashList notes={trashedNotes} onemptied={() => toggleButton.focus()} />
@@ -26,7 +26,7 @@
   </div>
 
   <!-- The toggle keeps its size, so opening never shifts the row -->
-  <div class="flex items-center gap-1 p-2">
+  <div class="flex items-center px-3 py-2">
     <Button
       bind:this={toggleButton}
       variant="ghost"
@@ -63,10 +63,14 @@
   .drawer {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows var(--default-transition-duration);
+    border-top: 1px solid transparent;
+    transition:
+      grid-template-rows var(--default-transition-duration),
+      border-color var(--default-transition-duration);
 
     &.open {
       grid-template-rows: 1fr;
+      border-color: var(--color-border);
     }
   }
 

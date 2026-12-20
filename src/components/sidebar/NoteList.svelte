@@ -31,6 +31,7 @@
   );
 
   let list: HTMLElement;
+  let scrolled = $state(false);
 
   function rows(): HTMLElement[] {
     return [...list.querySelectorAll<HTMLElement>(":scope > [data-note-id]")];
@@ -86,10 +87,12 @@
 <!-- Firefox otherwise makes the scroller its own Tab stop -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <nav
-  class="flex flex-1 flex-col gap-1 overflow-y-auto p-3"
+  class="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5"
+  class:scrolled
   id="note-list"
   tabindex="-1"
   bind:this={list}
+  onscroll={() => (scrolled = list.scrollTop > 0)}
   {onfocusin}
   {onkeydown}
 >
@@ -118,3 +121,45 @@
     </Button>
   {/if}
 </nav>
+
+<style>
+  #note-list {
+    --fade-height: 1.5rem;
+    isolation: isolate;
+    scroll-padding-block: calc(var(--fade-height) + 0.25rem);
+  }
+
+  #note-list::before,
+  #note-list::after {
+    content: "";
+    position: sticky;
+    z-index: 1;
+    flex-shrink: 0;
+    height: var(--fade-height);
+    pointer-events: none;
+  }
+
+  #note-list::before {
+    top: -1px;
+    margin: 0 -0.625rem calc(0.125rem - var(--fade-height));
+    background: linear-gradient(var(--color-bg-sidebar) 20%, transparent);
+    opacity: 0;
+    transition: opacity var(--default-transition-duration);
+  }
+
+  #note-list.scrolled::before {
+    opacity: 1;
+  }
+
+  #note-list::after {
+    bottom: -1px;
+    margin: 0 -0.625rem;
+    background: linear-gradient(transparent, var(--color-bg-sidebar) 80%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #note-list::before {
+      transition: none;
+    }
+  }
+</style>

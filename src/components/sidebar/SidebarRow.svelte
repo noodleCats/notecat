@@ -39,7 +39,7 @@
 <div
   {...rest}
   class={[
-    "row rounded-md px-3 py-2.5 transition-colors",
+    "row rounded-md p-2.5 transition-colors",
     active
       ? "bg-bg-active"
       : "hover:bg-bg-hover focus-visible:bg-bg-hover has-focus-visible:bg-bg-hover",

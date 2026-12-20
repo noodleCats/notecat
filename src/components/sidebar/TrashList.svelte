@@ -106,7 +106,7 @@
 
 <!-- Firefox otherwise makes the scroller its own Tab stop -->
 <div
-  class="max-h-[40vh] overflow-y-auto p-3 pb-1"
+  class="max-h-[40vh] overflow-y-auto px-2.5 pt-2.5"
   id="trash-drawer"
   tabindex="-1"
   bind:this={drawer}
@@ -131,3 +131,23 @@
     Press Enter to restore, or Delete to delete forever
   </p>
 </div>
+
+<style>
+  #trash-drawer {
+    --fade-height: 0.75rem;
+    isolation: isolate;
+    scroll-padding-block: 0.625rem calc(var(--fade-height) + 0.25rem);
+  }
+
+  #trash-drawer::after {
+    content: "";
+    display: block;
+    position: sticky;
+    bottom: -1px;
+    z-index: 1;
+    height: var(--fade-height);
+    margin-inline: -0.625rem;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--color-bg-sidebar) 80%);
+  }
+</style>

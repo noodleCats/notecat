@@ -24,7 +24,7 @@
 
 <header
   id="header"
-  class="flex items-center gap-3 border-b border-border px-4 py-2 max-sm:px-2"
+  class="flex items-center gap-3 border-b border-border py-2 pr-4 pl-3 max-sm:px-2"
 >
   <div class="flex shrink-0 items-center gap-3 max-sm:gap-1">
     <button
