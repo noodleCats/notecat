@@ -40,7 +40,7 @@
   tabindex="-1"
   class="
     flex w-full items-center justify-between gap-4 rounded-lg border-none
-    bg-none px-2 py-1.5 whitespace-nowrap text-text outline-none
+    bg-none px-2 py-1.5 whitespace-nowrap text-text
     not-aria-disabled:hover:cursor-pointer focus:bg-bg-sidebar-hover
     aria-disabled:cursor-not-allowed aria-disabled:text-text-disabled
   "

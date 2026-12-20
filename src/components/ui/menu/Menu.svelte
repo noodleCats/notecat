@@ -56,8 +56,7 @@
     role="menuitem"
     tabindex={menubar.tabStop === label ? 0 : -1}
     class={[
-      "rounded-md border-none bg-none px-2 py-1 text-text-secondary outline-none",
-      "transition-colors",
+      "rounded-md border-none bg-none px-2 py-1 text-text-secondary",
       "hover:cursor-pointer hover:bg-bg-hover focus-visible:bg-bg-hover",
       open && "cursor-pointer bg-bg-hover",
     ]}
