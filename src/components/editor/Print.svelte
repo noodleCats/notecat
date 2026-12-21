@@ -48,18 +48,6 @@
       background: #fff;
     }
 
-    :global(main) {
-      display: block;
-    }
-
-    :global(#header),
-    :global(#sidebar),
-    :global(#resizer),
-    :global(#editor),
-    :global(#empty) {
-      display: none !important;
-    }
-
     .print {
       display: block;
       max-width: 44rem;

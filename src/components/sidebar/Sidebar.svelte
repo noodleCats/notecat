@@ -71,7 +71,7 @@
 </script>
 
 <aside
-  class="flex flex-col overflow-hidden border-r border-border bg-bg-sidebar"
+  class="sidebar flex flex-col overflow-hidden border-r border-border bg-bg-sidebar"
   class:collapsed={!shown}
   class:narrow
   style:--sidebar-width="{width}px"
@@ -111,14 +111,14 @@
 <SidebarResizer {width} bind:dragWidth hidden={!shown || narrow} />
 
 <style>
-  #sidebar:not(.narrow) {
+  .sidebar:not(.narrow) {
     flex-shrink: 0;
     width: var(--sidebar-width);
     /* Front-loaded both ways, so a toggle responds at once */
     transition: margin-left var(--default-transition-duration) ease;
   }
 
-  #sidebar:not(.narrow).collapsed {
+  .sidebar:not(.narrow).collapsed {
     margin-left: calc(-1 * var(--sidebar-width));
     visibility: hidden;
     transition:
@@ -126,7 +126,7 @@
       visibility 0s var(--default-transition-duration);
   }
 
-  #sidebar.narrow {
+  .sidebar.narrow {
     position: absolute;
     inset-block: 0;
     left: 0;
@@ -138,7 +138,7 @@
     transition: translate var(--default-transition-duration) ease-out;
   }
 
-  #sidebar.narrow.collapsed {
+  .sidebar.narrow.collapsed {
     translate: -100%;
     visibility: hidden;
     transition:

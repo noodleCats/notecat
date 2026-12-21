@@ -102,7 +102,7 @@
 
 <style>
   /* The clear button above replaces the native one */
-  #sidebar-search input::-webkit-search-cancel-button {
+  input::-webkit-search-cancel-button {
     appearance: none;
   }
 </style>

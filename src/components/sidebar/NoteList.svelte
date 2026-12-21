@@ -87,7 +87,7 @@
 <!-- Firefox otherwise makes the scroller its own Tab stop -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <nav
-  class="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5"
+  class="note-list flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5"
   class:scrolled
   id="note-list"
   tabindex="-1"
@@ -123,14 +123,14 @@
 </nav>
 
 <style>
-  #note-list {
+  .note-list {
     --fade-height: 1.5rem;
     isolation: isolate;
     scroll-padding-block: calc(var(--fade-height) + 0.25rem);
   }
 
-  #note-list::before,
-  #note-list::after {
+  .note-list::before,
+  .note-list::after {
     content: "";
     position: sticky;
     z-index: 1;
@@ -139,7 +139,7 @@
     pointer-events: none;
   }
 
-  #note-list::before {
+  .note-list::before {
     top: -1px;
     margin: 0 -0.625rem calc(0.125rem - var(--fade-height));
     background: linear-gradient(var(--color-bg-sidebar) 20%, transparent);
@@ -147,11 +147,11 @@
     transition: opacity var(--default-transition-duration);
   }
 
-  #note-list.scrolled::before {
+  .note-list.scrolled::before {
     opacity: 1;
   }
 
-  #note-list::after {
+  .note-list::after {
     bottom: -1px;
     margin: 0 -0.625rem;
     background: linear-gradient(transparent, var(--color-bg-sidebar) 80%);

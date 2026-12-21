@@ -31,20 +31,23 @@
   <title>{activeNote ? `${activeNote.title} | Notecat` : `Notecat`}</title>
 </svelte:head>
 
-<Header />
-<main class="relative isolate flex min-h-0 flex-1">
-  <Sidebar />
-  {#if activeNote !== null}
-    <Editor note={activeNote} />
-  {:else}
-    <Empty />
-  {/if}
+<!-- A note prints on its own (see Print), without the rest of the app -->
+<div class={["contents", activeNote !== null && "print:hidden"]}>
+  <Header />
+  <main class="relative isolate flex min-h-0 flex-1">
+    <Sidebar />
+    {#if activeNote !== null}
+      <Editor note={activeNote} />
+    {:else}
+      <Empty />
+    {/if}
 
-  {#if dialogState.current}
-    {@const ActiveDialog = dialogState.current.component}
-    <ActiveDialog {...dialogState.current.props} close={closeDialog} />
-  {/if}
-</main>
+    {#if dialogState.current}
+      {@const ActiveDialog = dialogState.current.component}
+      <ActiveDialog {...dialogState.current.props} close={closeDialog} />
+    {/if}
+  </main>
+</div>
 
 {#if activeNote !== null}
   <Print note={activeNote} />
