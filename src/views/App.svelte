@@ -43,7 +43,7 @@
     {/if}
 
     {#if dialogState.current}
-      {@const ActiveDialog = dialogState.current.component}
+      {const ActiveDialog = $derived(dialogState.current.component)}
       <ActiveDialog {...dialogState.current.props} close={closeDialog} />
     {/if}
   </main>

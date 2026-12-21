@@ -59,8 +59,10 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
-  class="relative -mx-1.5 w-3 shrink-0 cursor-col-resize touch-none select-none"
-  class:hidden
+  class={[
+    "relative -mx-1.5 w-3 shrink-0 cursor-col-resize touch-none select-none",
+    hidden && "hidden",
+  ]}
   id="resizer"
   role="separator"
   aria-label="Resize sidebar"

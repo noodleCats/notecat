@@ -87,8 +87,10 @@
 <!-- Firefox otherwise makes the scroller its own Tab stop -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <nav
-  class="note-list flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5"
-  class:scrolled
+  class={[
+    "note-list flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5",
+    scrolled && "scrolled",
+  ]}
   id="note-list"
   tabindex="-1"
   bind:this={list}

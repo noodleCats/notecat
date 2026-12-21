@@ -71,9 +71,11 @@
 </script>
 
 <aside
-  class="sidebar flex flex-col overflow-hidden border-r border-border bg-bg-sidebar"
-  class:collapsed={!shown}
-  class:narrow
+  class={[
+    "sidebar flex flex-col overflow-hidden border-r border-border bg-bg-sidebar",
+    !shown && "collapsed",
+    narrow && "narrow",
+  ]}
   style:--sidebar-width="{width}px"
   inert={!shown}
   id="sidebar"
