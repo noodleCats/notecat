@@ -101,7 +101,7 @@
   <div
     id="sidebar-backdrop"
     class={[
-      "absolute inset-0 z-10 bg-black/40 transition-opacity motion-reduce:transition-none",
+      "absolute inset-0 z-10 bg-black/40 transition-opacity",
       shown ? "opacity-100" : "pointer-events-none opacity-0",
     ]}
     aria-hidden="true"
@@ -144,14 +144,5 @@
     transition:
       translate var(--default-transition-duration) ease-in,
       visibility 0s var(--default-transition-duration);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    #sidebar:not(.narrow),
-    #sidebar:not(.narrow).collapsed,
-    #sidebar.narrow,
-    #sidebar.narrow.collapsed {
-      transition: none;
-    }
   }
 </style>

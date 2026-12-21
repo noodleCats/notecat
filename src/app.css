@@ -78,6 +78,15 @@
   transition: none !important;
 }
 
+/* Turns off every transition that uses the default duration, in Tailwind
+   classes and <style> blocks alike. Transitions with their own duration
+   (e.g. duration-150) need motion-reduce:transition-none */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --default-transition-duration: 0s;
+  }
+}
+
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
 

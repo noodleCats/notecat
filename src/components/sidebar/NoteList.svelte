@@ -156,10 +156,4 @@
     margin: 0 -0.625rem;
     background: linear-gradient(transparent, var(--color-bg-sidebar) 80%);
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    #note-list::before {
-      transition: none;
-    }
-  }
 </style>

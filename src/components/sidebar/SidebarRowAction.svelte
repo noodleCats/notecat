@@ -16,7 +16,7 @@
 <button
   type="button"
   class={[
-    "cursor-pointer rounded-sm px-1 py-0.5 text-icon transition-colors motion-reduce:transition-none",
+    "cursor-pointer rounded-sm px-1 py-0.5 text-icon transition-colors",
     "hover-none:-my-1.5 hover-none:px-2 hover-none:py-1.5",
     danger
       ? "hover:text-danger-hover focus-visible:text-danger-hover"

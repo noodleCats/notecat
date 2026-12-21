@@ -120,11 +120,4 @@
       margin-right: -0.5rem;
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .age,
-    .actions {
-      transition: none;
-    }
-  }
 </style>

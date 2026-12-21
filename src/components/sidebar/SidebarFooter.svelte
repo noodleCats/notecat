@@ -21,7 +21,7 @@
 <div id="sidebar-footer">
   <div
     class={[
-      "grid border-t transition-[grid-template-rows,border-color] motion-reduce:transition-none",
+      "grid border-t transition-[grid-template-rows,border-color]",
       open
         ? "grid-rows-[1fr] border-border"
         : "grid-rows-[0fr] border-transparent",
@@ -49,18 +49,15 @@
       {#if trashedNotes.length > 0}
         <span class="text-text-tertiary">{trashedNotes.length}</span>
       {/if}
-      <span
-        class={[
-          "flex transition-[rotate] motion-reduce:transition-none",
-          open && "rotate-180",
-        ]}><ChevronUp size={16} /></span
+      <span class={["flex transition-[rotate]", open && "rotate-180"]}
+        ><ChevronUp size={16} /></span
       >
     </Button>
     {#if trashedNotes.length > 0}
       <!-- Stays mounted and fades with the drawer rather than popping in -->
       <div
         class={[
-          "ml-auto transition-opacity motion-reduce:transition-none",
+          "ml-auto transition-opacity",
           open ? "opacity-100" : "opacity-0",
         ]}
         inert={!open}
