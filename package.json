@@ -14,7 +14,7 @@
     "test": "vitest"
   },
   "devDependencies": {
-    "@lucide/svelte": "^1.92.0",
+    "@lucide/svelte": "^1.94.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/svelte": "^5.0.9",
@@ -24,12 +24,12 @@
     "neverthrow": "^8.2.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.98.0",
-    "svelte": "^5.61.1",
+    "svelte": "^5.63.0",
     "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "unicode-segmenter": "^0.17.3",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
   }
