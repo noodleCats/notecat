@@ -110,7 +110,10 @@
       bind:this={titleInput}
       type="text"
       id="title-input"
-      class="w-full shrink-0 border-b border-border pt-8 pb-2 text-2xl font-semibold max-sm:pt-5"
+      class={[
+        "w-full shrink-0 border-b border-border pt-8 pb-2 text-2xl font-semibold outline-none",
+        "selection:bg-text selection:text-bg placeholder:text-text-secondary max-sm:pt-5",
+      ]}
       value={note.title}
       oninput={(event) =>
         notekeeper.updateActiveNote("title", event.currentTarget.value)}
@@ -142,6 +145,10 @@
     <div bind:this={contentField} class="flex-1 text-xl/8 max-sm:text-lg/7">
       <textarea
         bind:this={textarea}
+        class={[
+          "block w-full resize-none overflow-hidden pb-[50vh] wrap-break-word whitespace-pre-wrap outline-none",
+          "selection:bg-text selection:text-bg placeholder:text-text-secondary",
+        ]}
         {onselectionchange}
         onfocus={() => updateTextareaFocused(true)}
         onblur={() => updateTextareaFocused(false)}
@@ -156,29 +163,3 @@
     </div>
   </div>
 </div>
-
-<style>
-  #title-input,
-  #textarea {
-    outline: none;
-
-    &::placeholder {
-      color: var(--color-text-secondary);
-    }
-
-    &::selection {
-      color: var(--color-bg);
-      background-color: var(--color-text);
-    }
-  }
-
-  #textarea {
-    display: block;
-    width: 100%;
-    resize: none;
-    overflow: hidden;
-    padding: 0 0 50vh;
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
-  }
-</style>

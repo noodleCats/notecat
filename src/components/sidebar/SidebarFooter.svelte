@@ -19,7 +19,15 @@
   never moves a note.
 -->
 <div id="sidebar-footer">
-  <div class="drawer" class:open inert={!open}>
+  <div
+    class={[
+      "grid border-t transition-[grid-template-rows,border-color] motion-reduce:transition-none",
+      open
+        ? "grid-rows-[1fr] border-border"
+        : "grid-rows-[0fr] border-transparent",
+    ]}
+    inert={!open}
+  >
     <div class="min-h-0 overflow-hidden">
       <TrashList notes={trashedNotes} onemptied={() => toggleButton.focus()} />
     </div>
@@ -41,11 +49,22 @@
       {#if trashedNotes.length > 0}
         <span class="text-text-tertiary">{trashedNotes.length}</span>
       {/if}
-      <span class="chevron flex" class:open><ChevronUp size={16} /></span>
+      <span
+        class={[
+          "flex transition-[rotate] motion-reduce:transition-none",
+          open && "rotate-180",
+        ]}><ChevronUp size={16} /></span
+      >
     </Button>
     {#if trashedNotes.length > 0}
       <!-- Stays mounted and fades with the drawer rather than popping in -->
-      <div class="empty-trash ml-auto" class:open inert={!open}>
+      <div
+        class={[
+          "ml-auto transition-opacity motion-reduce:transition-none",
+          open ? "opacity-100" : "opacity-0",
+        ]}
+        inert={!open}
+      >
         <Button
           variant="ghost"
           size="sm"
@@ -58,44 +77,3 @@
     {/if}
   </div>
 </div>
-
-<style>
-  .drawer {
-    display: grid;
-    grid-template-rows: 0fr;
-    border-top: 1px solid transparent;
-    transition:
-      grid-template-rows var(--default-transition-duration),
-      border-color var(--default-transition-duration);
-
-    &.open {
-      grid-template-rows: 1fr;
-      border-color: var(--color-border);
-    }
-  }
-
-  .chevron {
-    transition: rotate var(--default-transition-duration);
-
-    &.open {
-      rotate: 180deg;
-    }
-  }
-
-  .empty-trash {
-    opacity: 0;
-    transition: opacity var(--default-transition-duration);
-
-    &.open {
-      opacity: 1;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .drawer,
-    .chevron,
-    .empty-trash {
-      transition: none;
-    }
-  }
-</style>

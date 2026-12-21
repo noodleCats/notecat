@@ -15,7 +15,13 @@
 <!-- Left out of the Tab order, as keyboard users act on the row itself -->
 <button
   type="button"
-  class:danger
+  class={[
+    "cursor-pointer rounded-sm px-1 py-0.5 text-icon transition-colors motion-reduce:transition-none",
+    "hover-none:-my-1.5 hover-none:px-2 hover-none:py-1.5",
+    danger
+      ? "hover:text-danger-hover focus-visible:text-danger-hover"
+      : "hover:text-icon-hover focus-visible:text-icon-hover",
+  ]}
   title={label}
   aria-label={label}
   tabindex="-1"
@@ -23,35 +29,3 @@
 >
   {@render children()}
 </button>
-
-<style>
-  button {
-    cursor: pointer;
-    border-radius: var(--radius-sm);
-    padding: 0.125rem 0.25rem;
-    color: var(--color-icon);
-    transition: color var(--default-transition-duration);
-
-    &:is(:hover, :focus-visible) {
-      color: var(--color-icon-hover);
-    }
-
-    &.danger:is(:hover, :focus-visible) {
-      color: var(--color-danger-hover);
-    }
-  }
-
-  /* A larger tap target that doesn't make the row taller */
-  @media (hover: none) {
-    button {
-      padding: 0.375rem 0.5rem;
-      margin-block: -0.375rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    button {
-      transition: none;
-    }
-  }
-</style>

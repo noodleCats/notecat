@@ -100,8 +100,10 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
     id="sidebar-backdrop"
-    class="absolute inset-0 z-10 bg-black/40"
-    class:open={shown}
+    class={[
+      "absolute inset-0 z-10 bg-black/40 transition-opacity motion-reduce:transition-none",
+      shown ? "opacity-100" : "pointer-events-none opacity-0",
+    ]}
     aria-hidden="true"
     onclick={() => setSidebarOverlayOpen(false)}
   ></div>
@@ -144,23 +146,11 @@
       visibility 0s var(--default-transition-duration);
   }
 
-  #sidebar-backdrop {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--default-transition-duration);
-
-    &.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     #sidebar:not(.narrow),
     #sidebar:not(.narrow).collapsed,
     #sidebar.narrow,
-    #sidebar.narrow.collapsed,
-    #sidebar-backdrop {
+    #sidebar.narrow.collapsed {
       transition: none;
     }
   }

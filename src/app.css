@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant hover-none (@media (hover: none));
+
 @theme {
   --color-neutral-925: oklch(17.5% 0 0);
   --color-neutral-750: oklch(31% 0 0);

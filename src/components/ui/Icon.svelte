@@ -10,17 +10,10 @@
 </script>
 
 <div
-  class="size flex items-center justify-center"
+  class="flex size-(--size,20px) items-center justify-center"
   role={label ? "img" : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : "true"}
 >
   {@html icon}
 </div>
-
-<style>
-  .size {
-    width: var(--size, 20px);
-    height: var(--size, 20px);
-  }
-</style>
