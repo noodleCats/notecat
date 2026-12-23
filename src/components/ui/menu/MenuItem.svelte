@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import ExternalLink from "@lucide/svelte/icons/external-link";
   import { toAriaKeyshortcuts } from "@/lib/keyboard";
   import type { ShortcutKeys } from "@/types/shortcut";
   import Kbd from "@/components/ui/Kbd.svelte";
@@ -11,11 +10,10 @@
     onclick: () => void | Promise<void>;
     shortcut?: ShortcutKeys;
     disabled?: boolean;
-    external?: boolean;
     children: Snippet;
   }
 
-  let { onclick, shortcut, disabled, external, children }: Props = $props();
+  let { onclick, shortcut, disabled, children }: Props = $props();
 
   const menubar = getMenubarContext();
 
@@ -54,10 +52,5 @@
   <span>{@render children()}</span>
   {#if shortcut}
     <Kbd {...shortcut} {disabled} highlighted={focused} />
-  {/if}
-  {#if external}
-    <span class="text-icon">
-      <ExternalLink size={16} />
-    </span>
   {/if}
 </button>
