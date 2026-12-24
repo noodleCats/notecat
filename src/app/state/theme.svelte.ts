@@ -1,20 +1,13 @@
 import { MediaQuery } from "svelte/reactivity";
 import { variables } from "@/data/variables";
 
-// index.html reads this key too, to apply the theme before first paint
-const THEME_STORAGE_KEY = "theme";
-
 export type ThemePreference = "system" | "light" | "dark";
 export type Theme = "light" | "dark";
-
-function convertToPreference(value: string | null): ThemePreference {
-  return value === "light" || value === "dark" ? value : "system";
-}
 
 const prefersLight = new MediaQuery("(prefers-color-scheme: light)");
 
 export const themeState = $state({
-  preference: convertToPreference(variables.local.get(THEME_STORAGE_KEY)),
+  preference: variables.theme.get(),
 });
 
 export function resolveTheme(): Theme {
@@ -41,5 +34,5 @@ export function applyTheme(theme: Theme) {
 
 export function setThemePreference(value: ThemePreference) {
   themeState.preference = value;
-  variables.local.set(THEME_STORAGE_KEY, value === "system" ? null : value);
+  variables.theme.set(value);
 }

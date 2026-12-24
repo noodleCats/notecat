@@ -6,7 +6,7 @@ import {
   newNote,
 } from "@/shared/note";
 import { type Timestamp, getCurrentTime } from "@/shared/timestamp";
-import { type UUIDv4, isValidUUID } from "@/shared/uuid";
+import type { UUIDv4 } from "@/shared/uuid";
 import {
   deleteTrashedNotes,
   getAllNotes,
@@ -25,7 +25,6 @@ import { setupLifecycle } from "@/data/lifecycle";
 import { createDebouncer } from "@/lib/debounce";
 import { getByteSize } from "@/lib/stats";
 
-const ACTIVE_NOTE_ID_STORAGE_KEY = "active-note-id";
 const SAVE_DEBOUNCE_DELAY_MS = 1_000;
 const MAX_SAVE_DEBOUNCE_DELAY_MS = 5_000;
 const MAX_SAVE_RETRY_DELAY_MS = 60_000;
@@ -352,15 +351,15 @@ class Notekeeper {
   }
 
   private restoreSelection(): void {
-    const noteId = variables.local.get(ACTIVE_NOTE_ID_STORAGE_KEY);
-    if (isValidUUID(noteId) && this.notes.some((note) => note.id === noteId)) {
+    const noteId = variables.activeNoteId.get();
+    if (noteId !== null && this.notes.some((note) => note.id === noteId)) {
       this.selectLoadedNote(noteId);
     }
   }
 
   private selectLoadedNote(noteId: UUIDv4): void {
     this.selectedNoteId = noteId;
-    variables.local.set(ACTIVE_NOTE_ID_STORAGE_KEY, noteId);
+    variables.activeNoteId.set(noteId);
     this.unsavedEditsPresent = false;
     this.editRevision = 0;
   }
@@ -368,7 +367,7 @@ class Notekeeper {
   private clearSelection(): void {
     this.saveScheduler.cancel();
     this.selectedNoteId = null;
-    variables.local.set(ACTIVE_NOTE_ID_STORAGE_KEY, null);
+    variables.activeNoteId.set(null);
     this.unsavedEditsPresent = false;
     this.editRevision = 0;
   }
