@@ -10,6 +10,7 @@
     restoreFromBackup,
     openQuickSwitcher,
     trashActiveNote,
+    toggleByteSize,
     toggleMonospace,
     toggleSpellcheck,
     openKeyboardShortcuts,
@@ -90,6 +91,9 @@
       onclick={toggleSpellcheck}
     >
       Spellcheck
+    </MenuItem>
+    <MenuItem checked={editorState.byteSizeShown} onclick={toggleByteSize}>
+      Show byte size
     </MenuItem>
 
     <MenuSeparator />

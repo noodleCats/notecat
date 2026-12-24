@@ -29,7 +29,11 @@
   {#if activeNote !== null}
     <SaveStatus />
     <span class="truncate">
-      {words}<span class="max-sm:hidden">{` · ${characters} · ${bytes}`}</span>
+      {words}<span class="max-sm:hidden"
+        >{` · ${characters}`}{editorState.byteSizeShown
+          ? ` · ${bytes}`
+          : ""}</span
+      >
     </span>
   {:else if hasNotes}
     <p class="truncate text-sm text-text-tertiary tabular-nums">
@@ -37,9 +41,11 @@
       {#if notekeeper.trash.length > 0}
         ({notekeeper.trash.length} trashed)
       {/if}
-      <span class="max-sm:hidden">
-        · {formatByteSize(notekeeper.byteSize)} total
-      </span>
+      {#if editorState.byteSizeShown}
+        <span class="max-sm:hidden">
+          · {formatByteSize(notekeeper.byteSize)} total
+        </span>
+      {/if}
     </p>
   {/if}
 </div>

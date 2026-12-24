@@ -8,8 +8,10 @@ import {
 import { notekeeper } from "./notekeeper.svelte";
 import { openDialog } from "./state/dialog.svelte";
 import {
+  editorState,
   requestFocusContent,
   requestFocusTitle,
+  setByteSizeShown,
   toggleEditorFont,
   toggleEditorSpellcheck,
 } from "./state/editor.svelte";
@@ -409,6 +411,10 @@ export function toggleMonospace() {
 
 export function toggleSpellcheck() {
   toggleEditorSpellcheck();
+}
+
+export function toggleByteSize() {
+  setByteSizeShown(!editorState.byteSizeShown);
 }
 
 export function openKeyboardShortcuts() {

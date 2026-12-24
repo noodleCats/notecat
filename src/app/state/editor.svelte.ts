@@ -5,6 +5,7 @@ const EDITOR_FONT_STORAGE_KEY = "editor-font";
 const DEFAULT_FONT = "system-ui";
 const EDITOR_SPELLCHECK_STORAGE_KEY = "editor-spellcheck";
 const SCROLL_POSITION_STORAGE_KEY = "scroll-position";
+const BYTE_SIZE_STORAGE_KEY = "show-byte-size";
 
 type EditorFont = "system-ui" | "monospace";
 type SelectionRange = {
@@ -23,6 +24,7 @@ export const editorState = $state({
   focusRequest: null as FocusRequest,
   font: convertToValidFont(variables.local.get(EDITOR_FONT_STORAGE_KEY)),
   spellcheck: variables.local.get(EDITOR_SPELLCHECK_STORAGE_KEY) === "true",
+  byteSizeShown: variables.local.get(BYTE_SIZE_STORAGE_KEY) === "true",
   selection: {
     start: -1,
     end: -1,
@@ -68,6 +70,11 @@ export function getScrollPosition(noteId: UUIDv4): number {
 export function saveScrollPosition(noteId: UUIDv4, position: number) {
   const key = `${SCROLL_POSITION_STORAGE_KEY}:${noteId}`;
   variables.session.set(key, position > 0 ? position.toString() : null);
+}
+
+export function setByteSizeShown(shown: boolean) {
+  editorState.byteSizeShown = shown;
+  variables.local.set(BYTE_SIZE_STORAGE_KEY, shown ? "true" : "false");
 }
 
 export function updateEditorSelection(selection: SelectionRange) {
