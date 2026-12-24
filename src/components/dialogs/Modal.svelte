@@ -29,10 +29,12 @@
   </h2>
   <p id={contentId} class="mb-6 text-text-secondary">{content}</p>
   {#if buttons.length > 0}
-    <div class="flex flex-wrap justify-end gap-3">
+    <div class="flex flex-wrap gap-3">
       {#each buttons.slice(0, -1) as button}
-        <Button onclick={() => close(button.id)} variant={button.variant}
-          >{button.label}</Button
+        <Button
+          onclick={() => close(button.id)}
+          variant={button.variant}
+          class="flex-1">{button.label}</Button
         >
       {/each}
 
@@ -40,7 +42,8 @@
       <Button
         bind:this={lastButtonRef}
         onclick={() => close(lastButton.id)}
-        variant={lastButton.variant}>{lastButton.label}</Button
+        variant={lastButton.variant}
+        class="flex-1">{lastButton.label}</Button
       >
     </div>
   {/if}
