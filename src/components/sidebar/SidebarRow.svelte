@@ -77,7 +77,12 @@
     </div>
   </div>
   {#if preview}
-    <p class="mt-0.5 truncate text-sm text-text-secondary">
+    <p
+      class={[
+        "mt-0.5 truncate",
+        dimmed ? "text-xs text-text-tertiary" : "text-sm text-text-secondary",
+      ]}
+    >
       <Highlight text={preview} ranges={previewRanges} />
     </p>
   {/if}
