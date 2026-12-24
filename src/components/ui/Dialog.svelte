@@ -87,7 +87,8 @@
 
   // Runs after the closing animation, once the dialog has left the page
   onDestroy(() => {
-    if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
+    if (previouslyFocused instanceof HTMLElement)
+      previouslyFocused.focus({ preventScroll: true });
     settleDialog(shown);
   });
 </script>
