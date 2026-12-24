@@ -1,8 +1,7 @@
 <script lang="ts">
   import X from "@lucide/svelte/icons/x";
   import Trash from "@lucide/svelte/icons/trash";
-  import { notekeeper } from "@/app/notekeeper.svelte";
-  import { openNote, trashNote } from "@/app/commands";
+  import { closeActiveNote, openNote, trashNote } from "@/app/commands";
   import { formatPreview } from "@/lib/formatting";
   import type { SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
@@ -28,7 +27,7 @@
 
   async function onCloseClick(event: MouseEvent) {
     event.stopPropagation();
-    await notekeeper.closeActiveNote();
+    await closeActiveNote();
   }
 
   async function onTrashClick(event: MouseEvent) {

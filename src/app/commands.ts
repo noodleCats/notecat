@@ -20,6 +20,7 @@ import {
   setSidebarOverlayOpen,
   toggleSidebarVisibility,
 } from "./state/sidebar.svelte";
+import { updateState } from "./state/update.svelte";
 import Modal from "@/components/dialogs/Modal.svelte";
 import QuickSwitcher from "@/components/dialogs/QuickSwitcher.svelte";
 import About from "@/components/dialogs/About.svelte";
@@ -84,7 +85,40 @@ async function showError(title: string, message: string) {
   });
 }
 
+/**
+ * Saves pending edits before the active note is left. If they can't be saved,
+ * asks what to do with them, rather than silently staying on the note.
+ * Resolves to whether the note can be left
+ */
+async function settleEdits(): Promise<boolean> {
+  const result = await notekeeper.saveActiveNote();
+  const note = notekeeper.activeNote;
+  if (result.isOk() || note === null) return true;
+
+  const choice = await openDialog(Modal, {
+    title: "Couldn't save your edits",
+    content: `Your latest edits to ${noteName(note)} aren't stored yet, possibly because storage is full. Leaving the note now would lose them.`,
+    buttons: [
+      { id: "discard", label: "Discard", variant: "danger" },
+      { id: "export", label: "Export copy" },
+      { id: "keep", label: "Keep editing" },
+    ],
+  });
+
+  if (choice === "discard") {
+    await notekeeper.discardEdits();
+    return true;
+  }
+  if (choice === "export") {
+    await exportActiveNoteAsText();
+    return settleEdits();
+  }
+  return false;
+}
+
 export async function createNoteAndFocus() {
+  if (!(await settleEdits())) return;
+
   const result = await notekeeper.createNote();
   if (result.isErr()) {
     await showError(
@@ -98,13 +132,17 @@ export async function createNoteAndFocus() {
 }
 
 export async function openNote(note: Note) {
-  await notekeeper.selectNote(note.id);
+  const alreadyOpen = notekeeper.activeNote?.id === note.id;
+  if (!alreadyOpen && (await settleEdits()))
+    await notekeeper.selectNote(note.id);
+
   // The sidebar only closes itself when the active note changes, which it
   // doesn't if this note was already open
   setSidebarOverlayOpen(false);
 }
 
 export async function closeActiveNote() {
+  if (!(await settleEdits())) return;
   await notekeeper.closeActiveNote();
 }
 
@@ -121,6 +159,9 @@ export async function trashActiveNote() {
 
 // Trashing is reversible, so it doesn't ask for confirmation
 export async function trashNote(note: Note) {
+  const isActive = notekeeper.activeNote?.id === note.id;
+  if (isActive && !(await settleEdits())) return;
+
   const result = await notekeeper.trashNote(note.id);
   if (result.isErr())
     await showError(
@@ -368,6 +409,8 @@ async function importTextFile(file: File) {
     return;
   }
 
+  if (!(await settleEdits())) return;
+
   const result = await notekeeper.createNote(
     titleFromFilename(file.name),
     content,
@@ -381,6 +424,10 @@ async function importTextFile(file: File) {
   }
 
   requestFocusTitle();
+}
+
+export async function saveAndUpdate() {
+  if (await settleEdits()) updateState.apply?.();
 }
 
 export function toggleSidebar() {

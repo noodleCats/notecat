@@ -83,6 +83,8 @@
   }
 
   function onselectionchange() {
+    if (!textarea) return;
+
     updateEditorSelection({
       start: textarea.selectionStart,
       end: textarea.selectionEnd,

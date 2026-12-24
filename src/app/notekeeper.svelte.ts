@@ -34,6 +34,8 @@ type EditableField = "title" | "content";
 class Notekeeper {
   private selectedNoteId = $state<UUIDv4 | null>(null);
   private editRevision = 0;
+  /** The active note as it was last saved */
+  private savedCopy: Note | null = null;
   private consecutiveSaveFailures = $state(0);
   private saveInProgress: ResultAsync<void, DBError> | undefined;
   private saveScheduler = createDebouncer(
@@ -166,6 +168,7 @@ class Notekeeper {
     const note = this.activeNote;
     if (!note || note[field] === value) return;
 
+    if (!this.unsavedEditsPresent) this.savedCopy = { ...note };
     note[field] = value;
     note.updatedAt = getCurrentTime();
     this.moveNoteToFront(note);
@@ -177,6 +180,26 @@ class Notekeeper {
 
   saveActiveNote(): ResultAsync<void, DBError> {
     return this.flushEdits();
+  }
+
+  /**
+   * Puts the active note back to how it was last saved. Works even when the
+   * database doesn't, so a failing save can always be given up on
+   */
+  async discardEdits(): Promise<void> {
+    await this.saveInProgress;
+    this.saveScheduler.cancel();
+
+    const note = this.activeNote;
+    if (!this.unsavedEditsPresent || !note || !this.savedCopy) return;
+
+    Object.assign(note, this.savedCopy);
+    this.notes = this.notes.toSorted(compareNewestFirst);
+    this.savedCopy = null;
+    this.unsavedEditsPresent = false;
+    this.consecutiveSaveFailures = 0;
+
+    void this.refreshNotes([note.id]);
   }
 
   closeActiveNote(): ResultAsync<void, DBError> {
@@ -223,6 +246,7 @@ class Notekeeper {
         return result;
       }
       this.consecutiveSaveFailures = 0;
+      this.savedCopy = snapshot;
       requestPersistentStorageOnce();
 
       if (

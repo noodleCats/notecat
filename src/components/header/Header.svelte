@@ -1,7 +1,7 @@
 <script lang="ts">
   import CircleArrowUp from "@lucide/svelte/icons/circle-arrow-up";
   import PanelLeft from "@lucide/svelte/icons/panel-left";
-  import { toggleSidebar } from "@/app/commands";
+  import { saveAndUpdate, toggleSidebar } from "@/app/commands";
   import { shortcuts } from "@/app/shortcuts";
   import { isSidebarShown } from "@/app/state/sidebar.svelte";
   import { formatShortcut, toAriaKeyshortcuts } from "@/lib/keyboard";
@@ -10,16 +10,10 @@
   import MainMenu from "@/components/header/MainMenu.svelte";
   import NoteStatus from "@/components/header/NoteStatus.svelte";
   import notecatLogo from "@/assets/logo.svg?raw";
-  import { notekeeper } from "@/app/notekeeper.svelte";
   import { updateState } from "@/app/state/update.svelte";
   import { fade } from "svelte/transition";
 
   const sidebarVisible = $derived(isSidebarShown());
-
-  function saveAndUpdate() {
-    // Saved first, so reloading doesn't warn about unsaved edits
-    notekeeper.saveActiveNote().andTee(() => updateState.apply?.());
-  }
 </script>
 
 <header
