@@ -78,7 +78,7 @@
   onfocus={() => (focused = true)}
   onblur={() => (focused = false)}
 >
-  <span>{label}</span>
+  <span class="group-has-[[role=menuitemcheckbox]]/menu:pl-6">{label}</span>
   <!-- A plain menuitem doesn't say it can be changed, so spell it out -->
   <span id={hintId} class="sr-only"
     >Use Left and Right arrow keys to change</span

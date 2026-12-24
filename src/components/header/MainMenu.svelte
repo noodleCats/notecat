@@ -77,14 +77,19 @@
 
     <MenuSeparator />
 
-    <MenuItem shortcut={shortcuts.monospace} onclick={toggleMonospace}>
-      {editorState.font === "monospace"
-        ? "Disable monospace font"
-        : "Enable monospace font"}
+    <MenuItem
+      shortcut={shortcuts.monospace}
+      checked={editorState.font === "monospace"}
+      onclick={toggleMonospace}
+    >
+      Monospace font
     </MenuItem>
-
-    <MenuItem shortcut={shortcuts.spellcheck} onclick={toggleSpellcheck}>
-      {editorState.spellcheck ? "Disable spellcheck" : "Enable spellcheck"}
+    <MenuItem
+      shortcut={shortcuts.spellcheck}
+      checked={editorState.spellcheck}
+      onclick={toggleSpellcheck}
+    >
+      Spellcheck
     </MenuItem>
 
     <MenuSeparator />

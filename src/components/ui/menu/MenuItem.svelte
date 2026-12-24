@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import Check from "@lucide/svelte/icons/check";
   import { toAriaKeyshortcuts } from "@/lib/keyboard";
   import type { ShortcutKeys } from "@/types/shortcut";
   import Kbd from "@/components/ui/Kbd.svelte";
@@ -10,10 +11,11 @@
     onclick: () => void | Promise<void>;
     shortcut?: ShortcutKeys;
     disabled?: boolean;
+    checked?: boolean;
     children: Snippet;
   }
 
-  let { onclick, shortcut, disabled, children }: Props = $props();
+  let { onclick, shortcut, disabled, checked, children }: Props = $props();
 
   const menubar = getMenubarContext();
 
@@ -22,7 +24,7 @@
 
   async function onItemClick() {
     if (disabled) return;
-    menubar.close();
+    if (checked === undefined) menubar.close();
     await onclick();
   }
 </script>
@@ -33,7 +35,8 @@
 -->
 <button
   type="button"
-  role="menuitem"
+  role={checked === undefined ? "menuitem" : "menuitemcheckbox"}
+  aria-checked={checked}
   aria-keyshortcuts={shortcut ? toAriaKeyshortcuts(shortcut) : undefined}
   tabindex="-1"
   class="
@@ -49,7 +52,14 @@
   onfocus={() => (focused = true)}
   onblur={() => (focused = false)}
 >
-  <span>{@render children()}</span>
+  <span class="relative group-has-[[role=menuitemcheckbox]]/menu:pl-6">
+    {#if checked}
+      <span class="absolute inset-y-0 left-0 flex items-center text-icon">
+        <Check size={16} />
+      </span>
+    {/if}
+    {@render children()}
+  </span>
   {#if shortcut}
     <Kbd {...shortcut} {disabled} highlighted={focused} />
   {/if}

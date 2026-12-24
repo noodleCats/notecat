@@ -32,7 +32,7 @@
     // land on the first item; mouse users start with nothing highlighted
     if (opening && event.detail === 0) {
       await tick();
-      menu?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+      menu?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus();
     }
   }
 
@@ -75,7 +75,7 @@
       role="menu"
       aria-label={label}
       tabindex="-1"
-      class="absolute z-10 origin-top-left rounded-xl border border-border bg-bg-sidebar p-1.5 shadow-md outline-none"
+      class="group/menu absolute z-10 origin-top-left rounded-xl border border-border bg-bg-sidebar p-1.5 shadow-md outline-none"
       in:scale={{
         start: 0.975,
         opacity: 1,

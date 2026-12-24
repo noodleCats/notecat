@@ -66,7 +66,7 @@
 
   function getItems(menu: HTMLElement) {
     return Array.from(
-      menu.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitem"]'),
+      menu.querySelectorAll<HTMLElement>('[role="menu"] [role^="menuitem"]'),
     );
   }
 
