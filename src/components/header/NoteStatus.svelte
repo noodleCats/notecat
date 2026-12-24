@@ -3,6 +3,7 @@
   import { editorState } from "@/app/state/editor.svelte";
   import { getCharacterCount, getWordCount, getByteSize } from "@/lib/stats";
   import { formatCount, formatByteSize } from "@/lib/formatting";
+  import NoteInfo from "./NoteInfo.svelte";
   import SaveStatus from "./SaveStatus.svelte";
 
   const activeNote = $derived(notekeeper.activeNote);
@@ -16,11 +17,13 @@
       : activeNote.content;
   });
 
-  const words = $derived(formatCount(getWordCount(content), "word"));
-  const characters = $derived(
+  const counts = $derived([
+    formatCount(getWordCount(content), "word"),
     formatCount(getCharacterCount(content), "character"),
-  );
-  const bytes = $derived(formatByteSize(getByteSize(content)));
+    ...(editorState.byteSizeShown
+      ? [formatByteSize(getByteSize(content))]
+      : []),
+  ]);
 </script>
 
 <div
@@ -28,13 +31,9 @@
 >
   {#if activeNote !== null}
     <SaveStatus />
-    <span class="truncate">
-      {words}<span class="max-sm:hidden"
-        >{` · ${characters}`}{editorState.byteSizeShown
-          ? ` · ${bytes}`
-          : ""}</span
-      >
-    </span>
+    <!-- Phones only have room for them in the note info -->
+    <p class="truncate max-sm:hidden">{counts.join(" · ")}</p>
+    <NoteInfo note={activeNote} {counts} />
   {:else if hasNotes}
     <p class="truncate text-sm text-text-tertiary tabular-nums">
       {formatCount(notekeeper.notes.length, "note")}

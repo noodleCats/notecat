@@ -3,6 +3,7 @@
   import Refresh from "@lucide/svelte/icons/refresh-ccw";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
   import { notekeeper } from "@/app/notekeeper.svelte";
+  import { updateState } from "@/app/state/update.svelte";
 
   type Status = "saved" | "unsaved" | "failing";
 
@@ -42,17 +43,22 @@
   <!-- Unlike "Saved", this stays until a save succeeds, so it can be
        hovered for the explanation -->
   <div
-    class="flex shrink-0 items-center gap-1.5 text-text-danger select-none"
+    class="flex shrink-0 items-center gap-1.5 text-text-danger select-none max-[23rem]:text-xs"
     title="Your latest edits aren't stored yet. Notecat keeps retrying; storage may be full."
     aria-hidden="true"
   >
     <span class="whitespace-nowrap">Couldn't save</span>
-    <TriangleAlert size={16} />
+    <!-- The smallest phones only have room for the words -->
+    <TriangleAlert size={16} class="max-[23rem]:hidden" />
   </div>
 {:else}
-  <!-- Purely a visual cue, as the label is too fleeting to interact with -->
+  <!-- Purely a visual cue, as the label is too fleeting to interact with. The
+       smallest phones don't have room for it next to the update button -->
   <div
-    class="pointer-events-none flex shrink-0 items-center gap-1.5 select-none"
+    class={[
+      "pointer-events-none flex shrink-0 items-center gap-1.5 select-none",
+      updateState.apply && "max-[23rem]:hidden",
+    ]}
     aria-hidden="true"
   >
     <span

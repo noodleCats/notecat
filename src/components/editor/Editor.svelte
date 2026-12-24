@@ -11,7 +11,6 @@
     updateTextareaFocused,
   } from "@/app/state/editor.svelte";
   import type { Note } from "@/shared/note";
-  import RelativeTime from "@/components/ui/RelativeTime.svelte";
 
   interface Props {
     note: Note;
@@ -171,21 +170,9 @@
       placeholder="Title"></textarea>
 
     <div
-      class="mt-2 mb-4 flex shrink-0 flex-wrap gap-x-4 gap-y-1 font-sans text-sm"
+      bind:this={contentField}
+      class="mt-4 flex-1 text-xl/8 max-sm:text-lg/7"
     >
-      <RelativeTime
-        timestamp={note.createdAt}
-        label="Created"
-        class="text-text-secondary transition hover:text-text"
-      />
-      <RelativeTime
-        timestamp={note.updatedAt}
-        label="Updated"
-        class="text-text-secondary transition hover:text-text"
-      />
-    </div>
-
-    <div bind:this={contentField} class="flex-1 text-xl/8 max-sm:text-lg/7">
       <textarea
         bind:this={textarea}
         class={[

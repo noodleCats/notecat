@@ -46,7 +46,7 @@
           title="Reload to get the latest version"
           onclick={saveAndUpdate}
         >
-          <CircleArrowUp size={16} />
+          <CircleArrowUp size={16} class="max-[23rem]:hidden" />
           <span>Update<span class="max-sm:sr-only">{" available"}</span></span>
         </Button>
       </div>
