@@ -31,7 +31,7 @@
     await notekeeper.closeActiveNote();
   }
 
-  async function onTrashClick(event: MouseEvent | KeyboardEvent) {
+  async function onTrashClick(event: MouseEvent) {
     event.stopPropagation();
     await trashNote(note);
   }
@@ -50,7 +50,6 @@
   onkeydown={(e) => {
     if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement))
       onclick();
-    if (e.key === "Delete") onTrashClick(e);
   }}
   role="button"
   tabindex={tabbable ? 0 : -1}

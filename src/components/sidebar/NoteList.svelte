@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
+  import { trashNote } from "@/app/commands";
   import type { SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
   import NoteItem from "@/components/sidebar/NoteItem.svelte";
@@ -59,6 +60,20 @@
     if (id) lastFocusedId = id;
   }
 
+  async function trashRow(row: HTMLElement, index: number) {
+    const item = items.find(({ note }) => note.id === row.dataset.noteId);
+    if (item === undefined) return;
+
+    await trashNote(item.note);
+    await tick();
+
+    if (document.activeElement !== document.body) return;
+
+    const remaining = rows();
+    if (remaining.length === 0) onexittop();
+    else remaining[Math.min(index, remaining.length - 1)].focus();
+  }
+
   function onkeydown(event: KeyboardEvent) {
     const row = rowOf(event.target);
     if (!row) return;
@@ -68,6 +83,12 @@
     if (index === 0 && event.key === "ArrowUp") {
       event.preventDefault();
       onexittop();
+      return;
+    }
+
+    if (event.key === "Delete") {
+      event.preventDefault();
+      if (!event.repeat) void trashRow(row, index);
       return;
     }
 
