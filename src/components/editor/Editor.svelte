@@ -5,6 +5,8 @@
     editorState,
     resetEditorSelection,
     clearFocusRequest,
+    getScrollPosition,
+    saveScrollPosition,
     updateEditorSelection,
     updateTextareaFocused,
   } from "@/app/state/editor.svelte";
@@ -17,6 +19,8 @@
   }
 
   let { note }: Props = $props();
+
+  const noteId = $derived(note.id);
 
   let editor: HTMLDivElement;
   let titleInput: HTMLInputElement;
@@ -63,8 +67,11 @@
   });
 
   $effect(() => {
-    void note.id;
-    untrack(() => resetEditorSelection());
+    const position = getScrollPosition(noteId);
+    untrack(() => {
+      resetEditorSelection();
+      editor.scrollTop = position;
+    });
   });
 
   $effect.pre(() => {
@@ -89,7 +96,7 @@
       titleInput.focus();
       titleInput.select();
     } else {
-      textarea.focus();
+      textarea.focus({ preventScroll: true });
     }
     clearFocusRequest();
   });
@@ -99,6 +106,7 @@
   bind:this={editor}
   id="editor"
   class="flex flex-1 flex-col items-center overflow-y-scroll px-8 max-sm:px-4"
+  onscroll={() => saveScrollPosition(noteId, editor.scrollTop)}
 >
   <div
     class={[

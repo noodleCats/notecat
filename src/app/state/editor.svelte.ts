@@ -1,8 +1,10 @@
 import { variables } from "@/data/variables";
+import type { UUIDv4 } from "@/shared/uuid";
 
 const EDITOR_FONT_STORAGE_KEY = "editor-font";
 const DEFAULT_FONT = "system-ui";
 const EDITOR_SPELLCHECK_STORAGE_KEY = "editor-spellcheck";
+const SCROLL_POSITION_STORAGE_KEY = "scroll-position";
 
 type EditorFont = "system-ui" | "monospace";
 type SelectionRange = {
@@ -56,6 +58,16 @@ export function setEditorSpellcheck(enabled: boolean) {
 
 export function toggleEditorSpellcheck() {
   setEditorSpellcheck(!editorState.spellcheck);
+}
+
+export function getScrollPosition(noteId: UUIDv4): number {
+  const key = `${SCROLL_POSITION_STORAGE_KEY}:${noteId}`;
+  return Number(variables.session.get(key)) || 0;
+}
+
+export function saveScrollPosition(noteId: UUIDv4, position: number) {
+  const key = `${SCROLL_POSITION_STORAGE_KEY}:${noteId}`;
+  variables.session.set(key, position > 0 ? position.toString() : null);
 }
 
 export function updateEditorSelection(selection: SelectionRange) {
