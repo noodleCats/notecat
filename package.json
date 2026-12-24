@@ -11,7 +11,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "lint": "oxlint",
     "format": "oxfmt",
-    "test": "vitest"
+    "test": "vitest",
+    "verify": "bun run format --check && bun run lint && bun run test run && bun run check && bun run build"
   },
   "devDependencies": {
     "@lucide/svelte": "^1.96.0",
