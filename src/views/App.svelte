@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
   import { registerAppShortcuts } from "@/app/shortcuts";
+  import { disableTransitionsOnResize } from "@/app/state/layout.svelte";
   import { setTickInterval } from "@/app/state/time.svelte";
   import { closeDialog, dialogState } from "@/app/state/dialog.svelte";
   import Header from "@/components/header/Header.svelte";
@@ -21,6 +22,7 @@
     const cleanups: (() => void)[] = [
       registerAppShortcuts(),
       setTickInterval(),
+      disableTransitionsOnResize(),
     ];
 
     return () => cleanups.forEach((cleanup) => cleanup());

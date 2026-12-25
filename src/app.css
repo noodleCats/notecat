@@ -87,6 +87,10 @@
   }
 }
 
+:root.resizing {
+  --default-transition-duration: 0s;
+}
+
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
 
