@@ -2,12 +2,7 @@
 
 a minimal, local-first note taking app in your browser
 
-<img 
-  width="2230" 
-  height="1586" 
-  alt="A screenshot of a browser with Notecat open. The note is titled 'Notecat' and it reads: 'A cat that notes'" 
-  src="https://github.com/user-attachments/assets/6733cbb0-450b-4593-bef0-e20c9d8ef02a" 
-/>
+<img width="2054" height="1462" alt="image" src="https://github.com/user-attachments/assets/d57fd2e0-ffe0-4a19-8a9b-4cc81b4c67be" />
 
 ## Usage
 
