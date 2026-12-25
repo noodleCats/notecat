@@ -72,7 +72,7 @@
 
 <aside
   class={[
-    "sidebar flex flex-col overflow-hidden border-r border-border bg-bg-sidebar",
+    "sidebar flex flex-col overflow-hidden border-r border-default bg-sidebar",
     !shown && "collapsed",
     narrow && "narrow",
   ]}

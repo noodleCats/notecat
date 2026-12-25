@@ -41,8 +41,8 @@
   class={[
     "row rounded-md p-2.5 transition-colors",
     active
-      ? "bg-bg-active"
-      : "hover:bg-bg-hover focus-visible:bg-bg-hover has-focus-visible:bg-bg-hover",
+      ? "bg-active"
+      : "hover:bg-hover focus-visible:bg-hover has-focus-visible:bg-hover",
     className,
   ]}
 >
@@ -50,8 +50,8 @@
     <p
       class={[
         "min-w-0 flex-1 truncate",
-        dimmed ? "text-sm text-text-secondary" : "text-text",
-        !title && "text-text-secondary",
+        dimmed ? "text-sm text-secondary" : "text-primary",
+        !title && "text-secondary",
         active && "font-semibold",
       ]}
     >
@@ -68,7 +68,7 @@
           {timestamp}
           label={timestampLabel}
           short
-          class="text-xs text-text-tertiary tabular-nums"
+          class="text-xs text-tertiary tabular-nums"
         />
       </div>
       <div class="actions absolute right-0 flex">
@@ -80,7 +80,7 @@
     <p
       class={[
         "mt-0.5 truncate",
-        dimmed ? "text-xs text-text-tertiary" : "text-sm text-text-secondary",
+        dimmed ? "text-xs text-tertiary" : "text-sm text-secondary",
       ]}
     >
       <Highlight text={preview} ranges={previewRanges} />

@@ -1,12 +1,12 @@
 <svg viewBox="0 0 92 92" fill="none" xmlns="http://www.w3.org/2000/svg">
   <style>
     :root {
-      color: var(--color-text, black);
+      color: var(--text-color-primary, black);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        color: var(--color-text, white);
+        color: var(--text-color-primary, white);
       }
     }
   </style>

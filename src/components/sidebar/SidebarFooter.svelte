@@ -23,7 +23,7 @@
     class={[
       "grid border-t transition-[grid-template-rows,border-color]",
       open
-        ? "grid-rows-[1fr] border-border"
+        ? "grid-rows-[1fr] border-default"
         : "grid-rows-[0fr] border-transparent",
     ]}
     inert={!open}
@@ -39,7 +39,7 @@
       bind:this={toggleButton}
       variant="ghost"
       size="sm"
-      class="text-text-secondary hover:text-text"
+      class="text-secondary hover:text-primary"
       aria-expanded={open}
       aria-controls="trash-drawer"
       onclick={toggleTrashOpen}
@@ -47,7 +47,7 @@
       <Trash size={16} />
       <span>Trash</span>
       {#if trashedNotes.length > 0}
-        <span class="text-text-tertiary">{trashedNotes.length}</span>
+        <span class="text-tertiary">{trashedNotes.length}</span>
       {/if}
       <span class={["flex transition-[rotate]", open && "rotate-180"]}
         ><ChevronUp size={16} /></span
@@ -65,7 +65,7 @@
         <Button
           variant="ghost"
           size="sm"
-          class="text-text-danger"
+          class="text-danger"
           onclick={requestEmptyTrash}
         >
           Empty trash

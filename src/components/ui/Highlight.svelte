@@ -30,7 +30,7 @@
 
 {#each segments as segment, index (index)}
   {#if segment.marked}
-    <mark class="rounded-xs bg-highlight text-text">{segment.text}</mark>
+    <mark class="rounded-xs bg-highlight text-primary">{segment.text}</mark>
   {:else}
     {segment.text}
   {/if}

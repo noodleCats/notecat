@@ -70,28 +70,28 @@
       delay: 50,
     }}
   >
-    <div class="text-text">
+    <div class="text-primary">
       <Icon icon={errorIcon} --size="5.5rem" />
     </div>
 
-    <h1 id={titleId} class="mt-6 text-2xl font-semibold text-text">
+    <h1 id={titleId} class="mt-6 text-2xl font-semibold text-primary">
       {title}
     </h1>
-    <p id={contentId} class="mt-2 text-balance text-text-secondary">
+    <p id={contentId} class="mt-2 text-balance text-secondary">
       {content}
     </p>
 
     <div
-      class="mt-8 w-full overflow-hidden rounded-lg border border-border bg-bg-sidebar text-left"
+      class="mt-8 w-full overflow-hidden rounded-lg border border-default bg-sidebar text-left"
     >
       <div
-        class="flex items-center justify-between border-b border-border py-1 pr-1 pl-3"
+        class="flex items-center justify-between border-b border-default py-1 pr-1 pl-3"
       >
-        <h2 class="text-sm font-medium text-text-danger">Error</h2>
+        <h2 class="text-sm font-medium text-danger">Error</h2>
         <Button
           variant="ghost"
           size="sm"
-          class="text-text-tertiary hover:text-text"
+          class="text-tertiary hover:text-primary"
           onclick={copyDetails}
         >
           {#if copyState === "copied"}
@@ -104,14 +104,14 @@
         </Button>
       </div>
       <p
-        class="max-h-40 overflow-y-auto px-3 py-2.5 font-mono text-sm wrap-break-word text-text"
+        class="max-h-40 overflow-y-auto px-3 py-2.5 font-mono text-sm wrap-break-word text-primary"
       >
         {error.message}
       </p>
     </div>
 
     <div class="mt-6 flex w-full flex-wrap items-center justify-between gap-3">
-      <TextLink href={issueUrl} class="text-sm text-text-tertiary">
+      <TextLink href={issueUrl} class="text-sm text-tertiary">
         View issues on GitHub
       </TextLink>
       <Button onclick={() => window.location.reload()}>Reload</Button>

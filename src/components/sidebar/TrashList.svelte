@@ -112,7 +112,7 @@
   bind:this={drawer}
 >
   {#if notes.length === 0}
-    <p class="p-3 text-center text-sm text-text-secondary">Trash is empty</p>
+    <p class="p-3 text-center text-sm text-secondary">Trash is empty</p>
   {:else}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
@@ -148,6 +148,9 @@
     height: var(--fade-height);
     margin-inline: -0.625rem;
     pointer-events: none;
-    background: linear-gradient(transparent, var(--color-bg-sidebar) 80%);
+    background: linear-gradient(
+      transparent,
+      var(--background-color-sidebar) 80%
+    );
   }
 </style>

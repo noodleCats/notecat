@@ -150,7 +150,7 @@
 >
   <div
     class={[
-      "flex min-h-full w-full max-w-3xl flex-col bg-bg text-text",
+      "flex min-h-full w-full max-w-3xl flex-col bg-base text-primary",
       editorState.font === "monospace" && "font-mono",
     ]}
   >
@@ -159,8 +159,8 @@
       rows="1"
       id="title-input"
       class={[
-        "block w-full shrink-0 resize-none overflow-hidden border-b border-border pt-8 pb-2 text-2xl font-semibold wrap-break-word outline-none",
-        "selection:bg-text selection:text-bg placeholder:text-text-secondary max-sm:pt-5",
+        "block w-full shrink-0 resize-none overflow-hidden border-b border-default pt-8 pb-2 text-2xl font-semibold wrap-break-word outline-none",
+        "selection:bg-inverse selection:text-inverse placeholder:text-secondary max-sm:pt-5",
       ]}
       value={note.title}
       oninput={ontitleinput}
@@ -177,7 +177,7 @@
         bind:this={textarea}
         class={[
           "block w-full resize-none overflow-hidden pb-[50vh] wrap-break-word whitespace-pre-wrap outline-none",
-          "selection:bg-text selection:text-bg placeholder:text-text-secondary",
+          "selection:bg-inverse selection:text-inverse placeholder:text-secondary",
         ]}
         {onselectionchange}
         onfocus={() => updateTextareaFocused(true)}

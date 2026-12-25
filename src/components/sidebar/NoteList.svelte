@@ -128,16 +128,14 @@
     />
   {:else}
     {#if searching}
-      <p class="p-3 text-center text-sm text-text-secondary">
-        No matching notes
-      </p>
+      <p class="p-3 text-center text-sm text-secondary">No matching notes</p>
     {/if}
   {/each}
   {#if moreCount > 0}
     <Button
       variant="ghost"
       size="sm"
-      class="shrink-0 text-text-secondary hover:text-text"
+      class="shrink-0 text-secondary hover:text-primary"
       onclick={showMore}
     >
       Show {moreCount} more
@@ -165,7 +163,10 @@
   .note-list::before {
     top: -1px;
     margin: 0 -0.625rem calc(0.125rem - var(--fade-height));
-    background: linear-gradient(var(--color-bg-sidebar) 20%, transparent);
+    background: linear-gradient(
+      var(--background-color-sidebar) 20%,
+      transparent
+    );
     opacity: 0;
     transition: opacity var(--default-transition-duration);
   }
@@ -177,6 +178,9 @@
   .note-list::after {
     bottom: -1px;
     margin: 0 -0.625rem;
-    background: linear-gradient(transparent, var(--color-bg-sidebar) 80%);
+    background: linear-gradient(
+      transparent,
+      var(--background-color-sidebar) 80%
+    );
   }
 </style>

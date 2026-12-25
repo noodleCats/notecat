@@ -11,21 +11,21 @@
 
 <ul
   id="recent-notes"
-  class="w-full divide-y divide-border overflow-hidden rounded-xl border border-border text-left"
+  class="w-full divide-y divide-default overflow-hidden rounded-xl border border-default text-left"
 >
   {#each recent as note (note.id)}
     {const preview = $derived(formatPreview(note.content))}
     <li>
       <button
         type="button"
-        class="block w-full cursor-pointer px-4 py-3 text-left -outline-offset-2 transition-colors hover:bg-bg-hover focus-visible:bg-bg-hover"
+        class="block w-full cursor-pointer px-4 py-3 text-left -outline-offset-2 transition-colors hover:bg-hover focus-visible:bg-hover"
         onclick={() => openNote(note)}
       >
         <span class="flex items-center gap-2">
           <span
             class={[
               "min-w-0 flex-1 truncate",
-              note.title ? "text-text" : "text-text-secondary",
+              note.title ? "text-primary" : "text-secondary",
             ]}
           >
             {note.title || "Untitled"}
@@ -35,12 +35,12 @@
             timestamp={note.updatedAt}
             label="Edited"
             short
-            class="text-xs text-text-tertiary tabular-nums"
+            class="text-xs text-tertiary tabular-nums"
           />
         </span>
 
         {#if preview}
-          <span class="mt-0.5 block truncate text-sm text-text-secondary">
+          <span class="mt-0.5 block truncate text-sm text-secondary">
             {preview}
           </span>
         {/if}

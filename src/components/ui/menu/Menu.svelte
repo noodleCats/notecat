@@ -56,9 +56,9 @@
     role="menuitem"
     tabindex={menubar.tabStop === label ? 0 : -1}
     class={[
-      "rounded-md border-none bg-none px-2 py-1 text-text-secondary",
-      "hover:cursor-pointer hover:bg-bg-hover focus-visible:bg-bg-hover",
-      open && "cursor-pointer bg-bg-hover",
+      "rounded-md border-none bg-none px-2 py-1 text-secondary",
+      "hover:cursor-pointer hover:bg-hover focus-visible:bg-hover",
+      open && "cursor-pointer bg-hover",
     ]}
     aria-haspopup="menu"
     aria-expanded={open}
@@ -75,7 +75,7 @@
       role="menu"
       aria-label={label}
       tabindex="-1"
-      class="group/menu absolute z-10 origin-top-left rounded-xl border border-border bg-bg-sidebar p-1.5 shadow-md outline-none"
+      class="group/menu absolute z-10 origin-top-left rounded-xl border border-default bg-sidebar p-1.5 shadow-md outline-none"
       in:scale={{
         start: 0.975,
         opacity: 1,

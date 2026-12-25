@@ -60,7 +60,7 @@
 >
   <button
     type="button"
-    class="block cursor-pointer rounded-sm p-1.5 text-icon transition-colors hover:bg-bg-hover hover:text-icon-hover aria-expanded:bg-bg-hover aria-expanded:text-icon-hover"
+    class="block cursor-pointer rounded-sm p-1.5 text-icon transition-colors hover:bg-hover hover:text-icon-hover aria-expanded:bg-hover aria-expanded:text-icon-hover"
     title="Note info"
     aria-label="Note info"
     aria-expanded={open}
@@ -73,7 +73,7 @@
   {#if open}
     <div
       id={panelId}
-      class="absolute top-full right-0 z-10 mt-1 flex w-max origin-top-right flex-col gap-2.5 rounded-xl border border-border bg-bg-sidebar px-3.5 py-3 text-sm shadow-md"
+      class="absolute top-full right-0 z-10 mt-1 flex w-max origin-top-right flex-col gap-2.5 rounded-xl border border-default bg-sidebar px-3.5 py-3 text-sm shadow-md"
       in:scale={{
         start: 0.975,
         opacity: 1,
@@ -81,15 +81,15 @@
         easing: cubicOut,
       }}
     >
-      <div class="text-text-secondary tabular-nums sm:hidden">
+      <div class="text-secondary tabular-nums sm:hidden">
         {#each counts as count, index (index)}
           <p>{count}</p>
         {/each}
       </div>
       {#each dates as { label, timestamp } (label)}
         <div>
-          <p class="text-text"><RelativeTime {timestamp} {label} /></p>
-          <p class="text-text-secondary">{formatDate(timestamp)}</p>
+          <p class="text-primary"><RelativeTime {timestamp} {label} /></p>
+          <p class="text-secondary">{formatDate(timestamp)}</p>
         </div>
       {/each}
     </div>

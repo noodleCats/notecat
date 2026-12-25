@@ -69,8 +69,8 @@
   aria-describedby={hintId}
   class="
     flex w-full cursor-default items-center justify-between gap-4 rounded-lg
-    px-2 py-1.5 whitespace-nowrap text-text outline-none
-    focus:bg-bg-sidebar-hover
+    px-2 py-1.5 whitespace-nowrap text-primary outline-none
+    focus:bg-sidebar-hover
   "
   {onkeydown}
   onpointermove={(event) => focusOnPointerMove(event)}
@@ -87,13 +87,13 @@
   <span
     class={[
       "relative flex rounded-md p-0.5",
-      focused ? "bg-bg-button-hover" : "bg-bg-button",
+      focused ? "bg-button-hover" : "bg-button",
     ]}
     aria-hidden="true"
   >
     <span
       class="
-        absolute inset-y-0.5 left-0.5 w-6 rounded bg-bg shadow-sm
+        absolute inset-y-0.5 left-0.5 w-6 rounded bg-base shadow-sm
         transition-[translate] duration-150 motion-reduce:transition-none
       "
       style:translate="{index * 100}% 0"
@@ -110,7 +110,7 @@
         class={[
           "relative flex size-6 cursor-pointer items-center justify-center rounded",
           optionIndex === index
-            ? "text-text"
+            ? "text-primary"
             : "text-icon hover:text-icon-hover",
         ]}
         onmousedown={(event) => event.preventDefault()}

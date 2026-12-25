@@ -56,14 +56,14 @@
 
 <div class="flex items-center gap-1 px-2.5 pt-2 pb-0.5">
   <search
-    class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-icon transition-colors focus-within:bg-bg-sidebar-hover hover:bg-bg-sidebar-hover"
+    class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-icon transition-colors focus-within:bg-sidebar-hover hover:bg-sidebar-hover"
     id="sidebar-search"
   >
     <span class="flex shrink-0"><Search size={16} /></span>
     <input
       bind:this={input}
       type="search"
-      class="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-text outline-none placeholder:text-text-tertiary pointer-coarse:text-base"
+      class="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-primary outline-none placeholder:text-tertiary pointer-coarse:text-base"
       placeholder="Search..."
       aria-label="Search notes"
       aria-controls="note-list"
@@ -91,7 +91,7 @@
   </search>
   <button
     type="button"
-    class="cursor-pointer rounded-md p-1.5 text-icon transition-colors hover:bg-bg-sidebar-hover hover:text-icon-hover"
+    class="cursor-pointer rounded-md p-1.5 text-icon transition-colors hover:bg-sidebar-hover hover:text-icon-hover"
     title="New note"
     aria-label="New note"
     onclick={createNoteAndFocus}

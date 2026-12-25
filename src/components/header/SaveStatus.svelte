@@ -43,7 +43,7 @@
   <!-- Unlike "Saved", this stays until a save succeeds, so it can be
        hovered for the explanation -->
   <div
-    class="flex shrink-0 items-center gap-1.5 text-text-danger select-none max-[23rem]:text-xs"
+    class="flex shrink-0 items-center gap-1.5 text-danger select-none max-[23rem]:text-xs"
     title="Your latest edits aren't stored yet. Notecat keeps retrying; storage may be full."
     aria-hidden="true"
   >
@@ -63,7 +63,7 @@
   >
     <span
       class={[
-        "whitespace-nowrap text-text-tertiary max-sm:hidden",
+        "whitespace-nowrap text-tertiary max-sm:hidden",
         labelVisible
           ? "opacity-100"
           : "opacity-0 transition-opacity duration-500",

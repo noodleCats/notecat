@@ -22,12 +22,12 @@
   aria-describedby={contentId}
   ondismiss={() => close()}
   onopen={() => lastButtonRef?.focus()}
-  class="max-w-100 bg-bg p-6"
+  class="max-w-100 bg-base p-6"
 >
-  <h2 id={titleId} class="mb-2 text-xl font-semibold text-text">
+  <h2 id={titleId} class="mb-2 text-xl font-semibold text-primary">
     {title}
   </h2>
-  <p id={contentId} class="mb-6 text-text-secondary">{content}</p>
+  <p id={contentId} class="mb-6 text-secondary">{content}</p>
   {#if buttons.length > 0}
     <div class="flex flex-wrap gap-3">
       {#each buttons.slice(0, -1) as button}

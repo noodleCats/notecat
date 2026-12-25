@@ -39,7 +39,7 @@ export default defineConfig({
         name: "Notecat",
         short_name: "Notecat",
         description: "A minimal, local-first note-taking app",
-        // Both match the dark theme's --color-bg in src/app.css
+        // Both match the dark theme's --background-color-base in src/app.css
         theme_color: "#101010",
         background_color: "#101010",
         icons: [

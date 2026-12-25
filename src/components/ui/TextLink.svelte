@@ -21,7 +21,7 @@
   target="_blank"
   rel="noopener noreferrer"
   class={[
-    "rounded-sm underline decoration-text-tertiary underline-offset-2 transition-colors hover:text-text hover:decoration-text",
+    "rounded-sm underline decoration-(--text-color-tertiary) underline-offset-2 transition-colors hover:text-primary hover:decoration-(--text-color-primary)",
     className,
   ]}
   {...rest}>{@render children()}</a

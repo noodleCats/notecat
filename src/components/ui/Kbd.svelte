@@ -21,17 +21,14 @@
     class={[
       "min-w-[1.5em] rounded-md px-1 py-0.5 text-center font-sans text-sm shadow-md [transition:inherit]",
       disabled
-        ? "bg-inherit text-text-disabled"
-        : [
-            "text-text-secondary",
-            highlighted ? "bg-bg-button-hover" : "bg-bg-button",
-          ],
+        ? "bg-inherit text-disabled"
+        : ["text-secondary", highlighted ? "bg-button-hover" : "bg-button"],
     ]}>{text}</kbd
   >
 {/snippet}
 
 {#snippet plus()}
-  <span class={disabled ? "text-text-disabled" : "text-text-secondary"}>+</span>
+  <span class={disabled ? "text-disabled" : "text-secondary"}>+</span>
 {/snippet}
 
 <span

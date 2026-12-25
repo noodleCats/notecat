@@ -120,7 +120,7 @@
   ondismiss={() => close()}
   {onopen}
   layout="px-4 pt-[12vh]"
-  class="flex h-fit max-h-[min(36rem,76vh)] w-full max-w-xl flex-col overflow-hidden bg-bg-sidebar"
+  class="flex h-fit max-h-[min(36rem,76vh)] w-full max-w-xl flex-col overflow-hidden bg-sidebar"
 >
   <div class="flex items-center gap-3 px-4">
     <span class="shrink-0 text-icon"><SearchIcon size={20} /></span>
@@ -128,7 +128,7 @@
       bind:this={input}
       type="text"
       role="combobox"
-      class="min-w-0 flex-1 bg-transparent py-4 text-lg text-text outline-none placeholder:text-text-secondary"
+      class="min-w-0 flex-1 bg-transparent py-4 text-lg text-primary outline-none placeholder:text-secondary"
       placeholder="Search notes"
       aria-label="Search notes"
       aria-expanded="true"
@@ -152,7 +152,7 @@
       id="switcher-results"
       role="listbox"
       aria-label="Notes"
-      class="min-h-0 overflow-y-auto border-t border-border p-2"
+      class="min-h-0 overflow-y-auto border-t border-default p-2"
       onmousedown={(event) => event.preventDefault()}
     >
       {#each items as { note, match }, index (note.id)}
@@ -168,7 +168,7 @@
           aria-selected={selected}
           class={[
             "cursor-pointer rounded-lg px-3 py-2",
-            selected && "bg-bg-active",
+            selected && "bg-active",
           ]}
           onpointermove={() => (selectedIndex = index)}
           onclick={() => selectResult(note)}
@@ -177,7 +177,7 @@
             <p
               class={[
                 "min-w-0 flex-1 truncate",
-                note.title ? "text-text" : "text-text-secondary",
+                note.title ? "text-primary" : "text-secondary",
                 selected && "font-semibold",
               ]}
             >
@@ -191,11 +191,11 @@
               timestamp={note.updatedAt}
               label="Edited"
               short
-              class="shrink-0 text-xs text-text-tertiary tabular-nums"
+              class="shrink-0 text-xs text-tertiary tabular-nums"
             />
           </div>
           {#if preview}
-            <p class="mt-0.5 truncate text-sm text-text-secondary">
+            <p class="mt-0.5 truncate text-sm text-secondary">
               <Highlight text={preview} ranges={match?.snippet?.ranges} />
             </p>
           {/if}
@@ -209,20 +209,20 @@
           aria-selected={showMoreActive}
           class={[
             "flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm",
-            showMoreActive && "bg-bg-active",
+            showMoreActive && "bg-active",
           ]}
           onpointermove={() => (selectedIndex = items.length)}
           onclick={showMore}
         >
           <span
             class={[
-              "min-w-0 flex-1 truncate text-text-secondary",
-              showMoreActive && "font-semibold text-text",
+              "min-w-0 flex-1 truncate text-secondary",
+              showMoreActive && "font-semibold text-primary",
             ]}
           >
             Show {Math.min(remaining, RESULT_LIMIT)} more
           </span>
-          <span class="shrink-0 text-xs text-text-tertiary tabular-nums">
+          <span class="shrink-0 text-xs text-tertiary tabular-nums">
             {items.length} of {total}
           </span>
         </li>
@@ -230,7 +230,7 @@
     </ul>
   {:else}
     <p
-      class="border-t border-border px-4 py-8 text-center text-sm text-text-secondary"
+      class="border-t border-default px-4 py-8 text-center text-sm text-secondary"
     >
       {query.trim() ? `No notes match “${query.trim()}”.` : "No notes yet."}
     </p>

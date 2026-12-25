@@ -16,7 +16,7 @@
 {#snippet newNoteButton(hasNotes: boolean)}
   <Button
     variant="ghost"
-    class="text-text"
+    class="text-primary"
     aria-keyshortcuts={toAriaKeyshortcuts(shortcuts.new)}
     onclick={createNoteAndFocus}
     onpointerenter={() => (hovered = true)}
@@ -33,7 +33,7 @@
 >
   <div
     class={[
-      "text-text-tertiary opacity-20",
+      "text-tertiary opacity-20",
       hasNotes
         ? "[@container(height<35rem)]:hidden"
         : "[@container(height<15rem)]:hidden",
@@ -41,9 +41,7 @@
   >
     <Icon icon={pawPrints} --size="10rem" />
   </div>
-  <div
-    class="flex w-full max-w-96 flex-col items-center gap-3 text-text-secondary"
-  >
+  <div class="flex w-full max-w-96 flex-col items-center gap-3 text-secondary">
     {#if hasNotes}
       <h2>Pick up where you left off,</h2>
       <RecentNotes />

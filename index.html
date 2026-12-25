@@ -58,7 +58,7 @@
       })();
     </script>
     <style>
-      /* Shown before app.css loads; match --color-text/--color-bg there */
+      /* Shown before app.css loads; match --text-color-primary/--background-color-base there */
       :root {
         --boot-fg: oklch(97% 0 none);
         --boot-track: oklch(37.1% 0 none);
@@ -81,8 +81,8 @@
       }
 
       #app {
-        color: var(--color-text, var(--boot-fg));
-        background-color: var(--color-bg, var(--boot-bg));
+        color: var(--text-color-primary, var(--boot-fg));
+        background-color: var(--background-color-base, var(--boot-bg));
         display: flex;
         flex-direction: column;
       }
