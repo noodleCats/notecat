@@ -1,6 +1,6 @@
 <script lang="ts">
   import { notekeeper } from "@/app/notekeeper.svelte";
-  import { openNote } from "@/app/commands";
+  import { openNote } from "@/app/commands/notes";
   import { formatPreview } from "@/lib/formatting";
   import RelativeTime from "@/components/ui/RelativeTime.svelte";
 

@@ -2,7 +2,7 @@
   import ChevronUp from "@lucide/svelte/icons/chevron-up";
   import Trash from "@lucide/svelte/icons/trash";
   import { notekeeper } from "@/app/notekeeper.svelte";
-  import { requestEmptyTrash } from "@/app/commands";
+  import { requestEmptyTrash } from "@/app/commands/trash";
   import { sidebarState, toggleTrashOpen } from "@/app/state/sidebar.svelte";
   import Button from "@/components/ui/Button.svelte";
   import TrashList from "@/components/sidebar/TrashList.svelte";

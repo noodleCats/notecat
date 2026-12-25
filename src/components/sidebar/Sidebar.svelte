@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
-  import { openNote } from "@/app/commands";
+  import { openNote } from "@/app/commands/notes";
   import { narrowLayout } from "@/app/state/layout.svelte";
   import {
     sidebarState,

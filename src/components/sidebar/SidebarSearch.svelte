@@ -2,7 +2,7 @@
   import Plus from "@lucide/svelte/icons/plus";
   import Search from "@lucide/svelte/icons/search";
   import X from "@lucide/svelte/icons/x";
-  import { createNoteAndFocus } from "@/app/commands";
+  import { createNoteAndFocus } from "@/app/commands/notes";
   import { sidebarState, setSearchQuery } from "@/app/state/sidebar.svelte";
   import { formatCount } from "@/lib/formatting";
   import { isComposing } from "@/lib/keyboard";

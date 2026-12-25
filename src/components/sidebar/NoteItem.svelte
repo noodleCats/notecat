@@ -1,7 +1,8 @@
 <script lang="ts">
   import X from "@lucide/svelte/icons/x";
   import Trash from "@lucide/svelte/icons/trash";
-  import { closeActiveNote, openNote, trashNote } from "@/app/commands";
+  import { closeActiveNote, openNote } from "@/app/commands/notes";
+  import { trashNote } from "@/app/commands/trash";
   import { formatPreview } from "@/lib/formatting";
   import type { SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";

@@ -3,7 +3,7 @@
   import Icon from "@/components/ui/Icon.svelte";
   import Kbd from "@/components/ui/Kbd.svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
-  import { createNoteAndFocus } from "@/app/commands";
+  import { createNoteAndFocus } from "@/app/commands/notes";
   import { shortcuts } from "@/app/shortcuts";
   import { toAriaKeyshortcuts } from "@/lib/keyboard";
   import RecentNotes from "./RecentNotes.svelte";

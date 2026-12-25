@@ -1,12 +1,11 @@
+import { closeActiveNote, createNoteAndFocus } from "./commands/notes";
 import {
-  closeActiveNote,
-  createNoteAndFocus,
   openQuickSwitcher,
   returnToNote,
   toggleMonospace,
   toggleSidebar,
   toggleSpellcheck,
-} from "./commands";
+} from "./commands/view";
 import { dialogState } from "./state/dialog.svelte";
 import { menuState } from "./state/menu.svelte";
 import type { Shortcut } from "@/types/shortcut";

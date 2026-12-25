@@ -1,7 +1,8 @@
 <script lang="ts">
   import CircleArrowUp from "@lucide/svelte/icons/circle-arrow-up";
   import PanelLeft from "@lucide/svelte/icons/panel-left";
-  import { saveAndUpdate, toggleSidebar } from "@/app/commands";
+  import { saveAndUpdate } from "@/app/commands/edits";
+  import { toggleSidebar } from "@/app/commands/view";
   import { shortcuts } from "@/app/shortcuts";
   import { isSidebarShown } from "@/app/state/sidebar.svelte";
   import { formatShortcut, toAriaKeyshortcuts } from "@/lib/keyboard";

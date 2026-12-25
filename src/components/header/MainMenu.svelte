@@ -1,21 +1,21 @@
 <script lang="ts">
   import { notekeeper } from "@/app/notekeeper.svelte";
+  import { closeActiveNote, createNoteAndFocus } from "@/app/commands/notes";
   import {
-    closeActiveNote,
-    createNoteAndFocus,
     exportActiveNoteAsText,
-    backUpAllNotes,
     exportAllNotesAsZip,
-    importNotes,
-    restoreFromBackup,
+  } from "@/app/commands/export";
+  import { backUpAllNotes, restoreFromBackup } from "@/app/commands/backup";
+  import { importNotes } from "@/app/commands/import";
+  import {
     openQuickSwitcher,
-    trashActiveNote,
     toggleByteSize,
     toggleMonospace,
     toggleSpellcheck,
     openKeyboardShortcuts,
     openAbout,
-  } from "@/app/commands";
+  } from "@/app/commands/view";
+  import { trashActiveNote } from "@/app/commands/trash";
   import { shortcuts } from "@/app/shortcuts";
   import { editorState } from "@/app/state/editor.svelte";
   import { menuState } from "@/app/state/menu.svelte";

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
-  import { trashNote } from "@/app/commands";
+  import { trashNote } from "@/app/commands/trash";
   import type { SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
   import NoteItem from "@/components/sidebar/NoteItem.svelte";

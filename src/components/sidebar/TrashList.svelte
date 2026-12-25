@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { requestDeleteNote, restoreNote } from "@/app/commands";
+  import { requestDeleteNote, restoreNote } from "@/app/commands/trash";
   import type { Note } from "@/shared/note";
   import TrashItem from "@/components/sidebar/TrashItem.svelte";
 

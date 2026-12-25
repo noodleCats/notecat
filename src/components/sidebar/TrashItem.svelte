@@ -1,7 +1,7 @@
 <script lang="ts">
   import Undo2 from "@lucide/svelte/icons/undo-2";
   import Trash from "@lucide/svelte/icons/trash";
-  import { requestDeleteNote, restoreNote } from "@/app/commands";
+  import { requestDeleteNote, restoreNote } from "@/app/commands/trash";
   import { formatPreview } from "@/lib/formatting";
   import type { Note } from "@/shared/note";
   import SidebarRow from "@/components/sidebar/SidebarRow.svelte";
