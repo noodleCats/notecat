@@ -145,12 +145,12 @@
 <div
   bind:this={editor}
   id="editor"
-  class="flex flex-1 flex-col items-center overflow-y-scroll px-8 max-sm:px-4"
+  class="flex flex-1 scroll-pb-28 flex-col items-center overflow-y-scroll px-8 max-sm:px-4"
   onscroll={() => saveScrollPosition(noteId, editor.scrollTop)}
 >
   <div
     class={[
-      "flex min-h-full w-full max-w-3xl flex-col bg-base text-primary",
+      "flex min-h-full w-full max-w-3xl shrink-0 flex-col bg-base text-primary",
       editorState.font === "monospace" && "font-mono",
     ]}
   >
@@ -159,8 +159,8 @@
       rows="1"
       id="title-input"
       class={[
-        "block w-full shrink-0 resize-none overflow-hidden border-b border-default pt-8 pb-2 text-2xl font-semibold wrap-break-word outline-none",
-        "selection:bg-inverse selection:text-inverse placeholder:text-secondary max-sm:pt-5",
+        "block w-full shrink-0 resize-none overflow-hidden border-b border-default pt-12 pb-2 text-2xl font-semibold wrap-break-word outline-none",
+        "selection:bg-inverse selection:text-inverse placeholder:text-secondary max-sm:pt-6",
       ]}
       value={note.title}
       oninput={ontitleinput}
@@ -192,4 +192,10 @@
         placeholder="Write your notes here..."></textarea>
     </div>
   </div>
+
+  <!-- Keeps the counts below the dock readable. In here rather than in the dock,
+  so that it doesn't cover the scrollbar -->
+  <div
+    class="pointer-events-none sticky bottom-0 -mt-24 h-24 w-full shrink-0 bg-linear-to-t from-(--background-color-base) from-35% to-transparent"
+  ></div>
 </div>

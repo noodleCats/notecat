@@ -1,7 +1,8 @@
 import type { Note } from "@/shared/note";
 import { notekeeper } from "../notekeeper.svelte";
-import { requestFocusTitle } from "../state/editor.svelte";
-import { setSidebarOverlayOpen } from "../state/sidebar.svelte";
+import { requestFocusContent, requestFocusTitle } from "../state/editor.svelte";
+import { finePointer } from "../state/layout.svelte";
+import { setNotesPanelOpen, notesPanelState } from "../state/panel.svelte";
 import { settleEdits } from "./edits";
 import { showError } from "./shared";
 
@@ -17,6 +18,8 @@ export async function createNoteAndFocus() {
     return;
   }
 
+  // It closes itself when it loses focus, but it might not have had it
+  setNotesPanelOpen(false);
   requestFocusTitle();
 }
 
@@ -25,9 +28,11 @@ export async function openNote(note: Note) {
   if (!alreadyOpen && (await settleEdits()))
     await notekeeper.selectNote(note.id);
 
-  // The sidebar only closes itself when the active note changes, which it
-  // doesn't if this note was already open
-  setSidebarOverlayOpen(false);
+  // The note list had focus and is about to go, so the note takes it
+  if (notesPanelState.open) {
+    setNotesPanelOpen(false);
+    if (finePointer.current) requestFocusContent();
+  }
 }
 
 export async function closeActiveNote() {

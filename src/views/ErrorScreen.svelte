@@ -82,7 +82,7 @@
     </p>
 
     <div
-      class="mt-8 w-full overflow-hidden rounded-lg border border-default bg-sidebar text-left"
+      class="mt-8 w-full overflow-hidden rounded-lg border border-default bg-surface text-left"
     >
       <div
         class="flex items-center justify-between border-b border-default py-1 pr-1 pl-3"

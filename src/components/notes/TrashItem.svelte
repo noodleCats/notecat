@@ -4,8 +4,8 @@
   import { requestDeleteNote, restoreNote } from "@/app/commands/trash";
   import { formatPreview } from "@/lib/formatting";
   import type { Note } from "@/shared/note";
-  import SidebarRow from "@/components/sidebar/SidebarRow.svelte";
-  import SidebarRowAction from "@/components/sidebar/SidebarRowAction.svelte";
+  import NoteRow from "@/components/notes/NoteRow.svelte";
+  import NoteRowAction from "@/components/notes/NoteRowAction.svelte";
 
   interface Props {
     note: Note;
@@ -19,7 +19,7 @@
 </script>
 
 <!-- Keyboard users restore and delete from the row itself (see `TrashList`) -->
-<SidebarRow
+<NoteRow
   title={note.title}
   preview={formatPreview(note.content)}
   timestamp={note.deletedAt ?? note.updatedAt}
@@ -31,15 +31,15 @@
   data-note-id={note.id}
 >
   {#snippet actions()}
-    <SidebarRowAction label="Restore note" onclick={() => restoreNote(note)}>
+    <NoteRowAction label="Restore note" onclick={() => restoreNote(note)}>
       <Undo2 size={16} />
-    </SidebarRowAction>
-    <SidebarRowAction
+    </NoteRowAction>
+    <NoteRowAction
       label="Delete forever"
       danger
       onclick={() => requestDeleteNote(note)}
     >
       <Trash size={16} />
-    </SidebarRowAction>
+    </NoteRowAction>
   {/snippet}
-</SidebarRow>
+</NoteRow>

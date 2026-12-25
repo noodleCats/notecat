@@ -10,13 +10,14 @@
   }
 
   interface Props {
+    icon: Component<{ size?: number }>;
     label: string;
     options: Option[];
     value: T;
     onchange: (value: T) => void;
   }
 
-  let { label, options, value, onchange }: Props = $props();
+  let { icon: LabelIcon, label, options, value, onchange }: Props = $props();
 
   const index = $derived(
     Math.max(
@@ -68,9 +69,9 @@
   aria-label="{label}: {options[index]?.label}"
   aria-describedby={hintId}
   class="
-    flex w-full cursor-default items-center justify-between gap-4 rounded-lg
-    px-2 py-1.5 whitespace-nowrap text-primary outline-none
-    focus:bg-sidebar-hover
+    flex h-10 w-full cursor-default items-center gap-3 rounded-lg px-2.5 whitespace-nowrap text-primary
+    outline-none focus:bg-surface-hover max-[23rem]:gap-2
+    max-[23rem]:px-1.5
   "
   {onkeydown}
   onpointermove={(event) => focusOnPointerMove(event)}
@@ -78,7 +79,10 @@
   onfocus={() => (focused = true)}
   onblur={() => (focused = false)}
 >
-  <span class="group-has-[[role=menuitemcheckbox]]/menu:pl-6">{label}</span>
+  <span class="shrink-0 text-icon" aria-hidden="true"
+    ><LabelIcon size={18} /></span
+  >
+  <span>{label}</span>
   <!-- A plain menuitem doesn't say it can be changed, so spell it out -->
   <span id={hintId} class="sr-only"
     >Use Left and Right arrow keys to change</span
@@ -86,7 +90,7 @@
 
   <span
     class={[
-      "relative flex rounded-md p-0.5",
+      "relative ml-auto flex rounded-md p-0.5",
       focused ? "bg-button-hover" : "bg-button",
     ]}
     aria-hidden="true"

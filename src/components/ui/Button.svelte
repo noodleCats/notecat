@@ -31,7 +31,7 @@
       "border border-default bg-button text-primary transition hover:bg-button-hover motion-safe:active:scale-96",
     danger:
       "border border-danger bg-danger text-neutral-50 transition hover:bg-danger-hover motion-safe:active:scale-96",
-    ghost: "transition-colors hover:bg-sidebar-hover",
+    ghost: "transition-colors hover:bg-surface-hover",
   };
 
   const sizes = {

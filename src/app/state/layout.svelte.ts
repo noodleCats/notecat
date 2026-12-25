@@ -3,10 +3,18 @@ import { MediaQuery } from "svelte/reactivity";
 const RESIZE_END_MS = 100;
 
 /**
- * Below Tailwind's `md` breakpoint (the `max-md:` variant), the sidebar
- * floats over the editor instead of sitting beside it
+ * Without a precise pointer there's likely an on-screen keyboard, which
+ * focusing a text field would bring up
  */
-export const narrowLayout = new MediaQuery("(width < 48rem)");
+export const finePointer = new MediaQuery("(pointer: fine)");
+
+/**
+ * A device that likely has no keyboard, too narrow for the theme switch to
+ * share a row in the menu (the `max-[27rem]:` variant)
+ */
+export const touchPhone = new MediaQuery(
+  "(width < 27rem) and (not (any-pointer: fine))",
+);
 
 export function disableTransitionsOnResize(): () => void {
   const root = document.documentElement;

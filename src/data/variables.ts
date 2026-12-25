@@ -117,20 +117,6 @@ export const variables = {
     fallback: false,
   }),
 
-  sidebarWidth: defineVariable({
-    scope: "local",
-    key: "sidebar-width",
-    format: positiveNumber,
-    fallback: null,
-  }),
-
-  sidebarVisibility: defineVariable({
-    scope: "session",
-    key: "sidebar-visibility",
-    format: oneOf("visible", "hidden"),
-    fallback: "visible",
-  }),
-
   scrollPosition: (noteId: UUIDv4) =>
     defineVariable({
       scope: "session",

@@ -17,11 +17,11 @@
   --text-color-inverse: var(--background-color-base);
 
   --background-color-base: var(--color-neutral-925);
-  --background-color-sidebar: var(--color-neutral-900);
+  --background-color-surface: var(--color-neutral-900);
   --background-color-hover: oklch(23.5% 0 0);
-  /* Hover for controls drawn on the sidebar surface (icon buttons, menus);
-     bg-hover is too close to bg-sidebar to read there */
-  --background-color-sidebar-hover: var(--color-neutral-800);
+  /* Hover for controls drawn on bg-surface (icon buttons, menus);
+     bg-hover is too close to bg-surface to read there */
+  --background-color-surface-hover: var(--color-neutral-800);
   --background-color-active: var(--color-neutral-800);
   --background-color-button: var(--color-neutral-800);
   --background-color-button-hover: var(--color-neutral-700);
@@ -54,9 +54,9 @@
   --text-color-danger: var(--color-rose-700);
 
   --background-color-base: oklch(100% 0 0);
-  --background-color-sidebar: var(--color-neutral-100);
+  --background-color-surface: var(--color-neutral-100);
   --background-color-hover: oklch(94.5% 0 0);
-  --background-color-sidebar-hover: var(--color-neutral-200);
+  --background-color-surface-hover: var(--color-neutral-200);
   --background-color-active: var(--color-neutral-200);
   --background-color-button: var(--color-neutral-100);
   --background-color-button-hover: var(--color-neutral-200);

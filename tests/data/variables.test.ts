@@ -36,7 +36,7 @@ describe("variables", () => {
   it("uses the fallback when nothing is stored", () => {
     expect(variables.theme.get()).toBe("system");
     expect(variables.byteSizeShown.get()).toBe(false);
-    expect(variables.sidebarWidth.get()).toBeNull();
+    expect(variables.scrollPosition(NOTE_ID).get()).toBe(0);
     expect(variables.activeNoteId.get()).toBeNull();
   });
 
@@ -51,11 +51,11 @@ describe("variables", () => {
   });
 
   it.each(["", "wide", "0", "-300", "Infinity", "NaN"])(
-    "rejects %j as a sidebar width",
+    "rejects %j as a scroll position",
     (stored) => {
-      local.set("sidebar-width", stored);
+      session.set(`scroll-position:${NOTE_ID}`, stored);
 
-      expect(variables.sidebarWidth.get()).toBeNull();
+      expect(variables.scrollPosition(NOTE_ID).get()).toBe(0);
     },
   );
 
@@ -63,27 +63,27 @@ describe("variables", () => {
     local.set("theme", "dark");
     local.set("show-byte-size", "false");
     local.set("editor-spellcheck", "true");
-    local.set("sidebar-width", "300.5");
     local.set("active-note-id", NOTE_ID);
+    session.set(`scroll-position:${NOTE_ID}`, "300.5");
 
     expect(variables.theme.get()).toBe("dark");
     expect(variables.byteSizeShown.get()).toBe(false);
     expect(variables.editorSpellcheck.get()).toBe(true);
-    expect(variables.sidebarWidth.get()).toBe(300.5);
     expect(variables.activeNoteId.get()).toBe(NOTE_ID);
+    expect(variables.scrollPosition(NOTE_ID).get()).toBe(300.5);
   });
 
   it("stores values as strings in the variable's scope", () => {
     variables.editorSpellcheck.set(true);
-    variables.sidebarWidth.set(300.5);
-    variables.sidebarVisibility.set("hidden");
+    variables.editorFont.set("monospace");
+    variables.scrollPosition(NOTE_ID).set(300.5);
 
     expect(Object.fromEntries(local)).toEqual({
       "editor-spellcheck": "true",
-      "sidebar-width": "300.5",
+      "editor-font": "monospace",
     });
     expect(Object.fromEntries(session)).toEqual({
-      "sidebar-visibility": "hidden",
+      [`scroll-position:${NOTE_ID}`]: "300.5",
     });
   });
 

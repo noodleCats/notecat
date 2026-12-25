@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import type { Component, Snippet } from "svelte";
   import Check from "@lucide/svelte/icons/check";
   import { toAriaKeyshortcuts } from "@/lib/keyboard";
   import type { ShortcutKeys } from "@/types/shortcut";
@@ -8,14 +8,23 @@
   import { blurOnPointerLeave, focusOnPointerMove } from "./hover";
 
   interface Props {
+    icon: Component<{ size?: number }>;
     onclick: () => void | Promise<void>;
+    /** Only shown on wide screens */
     shortcut?: ShortcutKeys;
     disabled?: boolean;
     checked?: boolean;
     children: Snippet;
   }
 
-  let { onclick, shortcut, disabled, checked, children }: Props = $props();
+  let {
+    icon: Icon,
+    onclick,
+    shortcut,
+    disabled,
+    checked,
+    children,
+  }: Props = $props();
 
   const menubar = getMenubarContext();
 
@@ -40,10 +49,11 @@
   aria-keyshortcuts={shortcut ? toAriaKeyshortcuts(shortcut) : undefined}
   tabindex="-1"
   class="
-    flex w-full items-center justify-between gap-4 rounded-lg border-none
-    bg-none px-2 py-1.5 whitespace-nowrap text-primary
-    not-aria-disabled:hover:cursor-pointer focus:bg-sidebar-hover
+    group/item flex h-10 w-full items-center gap-3 rounded-lg border-none
+    bg-none px-2.5 whitespace-nowrap text-primary not-aria-disabled:hover:cursor-pointer
+    focus:bg-surface-hover
     aria-disabled:cursor-not-allowed aria-disabled:text-disabled
+    max-[23rem]:gap-2 max-[23rem]:px-1.5
   "
   aria-disabled={disabled}
   onclick={onItemClick}
@@ -52,15 +62,20 @@
   onfocus={() => (focused = true)}
   onblur={() => (focused = false)}
 >
-  <span class="relative group-has-[[role=menuitemcheckbox]]/menu:pl-6">
-    {#if checked}
-      <span class="absolute inset-y-0 left-0 flex items-center text-icon">
-        <Check size={16} />
-      </span>
-    {/if}
-    {@render children()}
-  </span>
+  <span
+    class="shrink-0 text-icon group-aria-disabled/item:text-disabled"
+    aria-hidden="true"><Icon size={18} /></span
+  >
+  {@render children()}
+  {#if checked !== undefined}
+    <!-- Keeps its space, so checking an item doesn't resize the menu -->
+    <span class={["shrink-0 text-icon", !checked && "invisible"]}>
+      <Check size={16} />
+    </span>
+  {/if}
   {#if shortcut}
-    <Kbd {...shortcut} {disabled} highlighted={focused} />
+    <span class="ml-auto pl-2 max-md:hidden">
+      <Kbd {...shortcut} {disabled} highlighted={focused} />
+    </span>
   {/if}
 </button>

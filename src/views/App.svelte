@@ -5,8 +5,7 @@
   import { disableTransitionsOnResize } from "@/app/state/layout.svelte";
   import { setTickInterval } from "@/app/state/time.svelte";
   import { closeDialog, dialogState } from "@/app/state/dialog.svelte";
-  import Header from "@/components/header/Header.svelte";
-  import Sidebar from "@/components/sidebar/Sidebar.svelte";
+  import Dock from "@/components/dock/Dock.svelte";
   import Editor from "@/components/editor/Editor.svelte";
   import Print from "@/components/editor/Print.svelte";
   import Empty from "@/components/editor/Empty.svelte";
@@ -35,14 +34,13 @@
 
 <!-- A note prints on its own (see Print), without the rest of the app -->
 <div class={["contents", activeNote !== null && "print:hidden"]}>
-  <Header />
   <main class="relative isolate flex min-h-0 flex-1">
-    <Sidebar />
     {#if activeNote !== null}
       <Editor note={activeNote} />
     {:else}
       <Empty />
     {/if}
+    <Dock />
 
     {#if dialogState.current}
       {const ActiveDialog = $derived(dialogState.current.component)}

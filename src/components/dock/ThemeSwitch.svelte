@@ -2,6 +2,7 @@
   import Monitor from "@lucide/svelte/icons/monitor";
   import Moon from "@lucide/svelte/icons/moon";
   import Sun from "@lucide/svelte/icons/sun";
+  import SunMoon from "@lucide/svelte/icons/sun-moon";
   import {
     setThemePreference,
     themeState,
@@ -17,6 +18,7 @@
 </script>
 
 <MenuSwitch
+  icon={SunMoon}
   label="Theme"
   options={themes}
   value={themeState.preference}

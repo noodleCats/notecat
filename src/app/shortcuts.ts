@@ -3,7 +3,7 @@ import {
   openQuickSwitcher,
   returnToNote,
   toggleMonospace,
-  toggleSidebar,
+  toggleNotesPanel,
   toggleSpellcheck,
 } from "./commands/view";
 import { dialogState } from "./state/dialog.svelte";
@@ -36,11 +36,11 @@ export const shortcuts = {
     alt: true,
     action: toggleSpellcheck,
   },
-  sidebar: {
+  notesPanel: {
     key: "B",
-    description: "Toggle sidebar",
+    description: "Open note list",
     ctrl: true,
-    action: toggleSidebar,
+    action: toggleNotesPanel,
   },
   search: {
     key: "K",

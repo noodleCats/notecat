@@ -6,12 +6,14 @@
   import { getMenubarContext } from "./context";
 
   interface Props {
-    /** Shown on the trigger button; also identifies the menu in the menubar */
+    /** Names the trigger button, and identifies the menu in the menubar */
     label: string;
+    /** Shown on the trigger button instead of the label */
+    trigger?: Snippet;
     children: Snippet;
   }
 
-  let { label, children }: Props = $props();
+  let { label, trigger, children }: Props = $props();
 
   const menubar = getMenubarContext();
   const open = $derived(menubar.open === label);
@@ -50,22 +52,29 @@
   // The rest of the keyboard navigation lives in `Menubar`, which sees every menu
 </script>
 
-<div class="relative" data-menu={label}>
+<!-- Not positioned, so the menu centers on the dock rather than its trigger -->
+<div data-menu={label}>
   <button
     type="button"
     role="menuitem"
     tabindex={menubar.tabStop === label ? 0 : -1}
     class={[
-      "rounded-md border-none bg-none px-2 py-1 text-secondary",
-      "hover:cursor-pointer hover:bg-hover focus-visible:bg-hover",
-      open && "cursor-pointer bg-hover",
+      "flex size-10 items-center justify-center rounded-xl border-none bg-none text-primary",
+      "hover:cursor-pointer hover:bg-surface-hover focus-visible:bg-surface-hover",
+      open && "cursor-pointer bg-surface-hover",
     ]}
+    title={trigger && label}
+    aria-label={trigger && label}
     aria-haspopup="menu"
     aria-expanded={open}
     {onclick}
     {onpointerenter}
   >
-    {label}
+    {#if trigger}
+      {@render trigger()}
+    {:else}
+      {label}
+    {/if}
   </button>
 
   {#if open}
@@ -75,7 +84,7 @@
       role="menu"
       aria-label={label}
       tabindex="-1"
-      class="group/menu absolute z-10 origin-top-left rounded-xl border border-default bg-sidebar p-1.5 shadow-md outline-none"
+      class="group/menu absolute bottom-full left-1/2 z-10 mb-2 grid max-h-[calc(100dvh-7rem)] w-max max-w-[calc(100%-1.5rem)] origin-bottom -translate-x-1/2 grid-cols-2 overflow-y-auto rounded-2xl border border-default bg-surface text-base shadow-md outline-none max-[23rem]:text-sm sm:grid-cols-[repeat(3,auto)] sm:grid-rows-[auto_1fr]"
       in:scale={{
         start: 0.975,
         opacity: 1,

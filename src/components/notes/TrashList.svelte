@@ -2,7 +2,7 @@
   import { tick } from "svelte";
   import { requestDeleteNote, restoreNote } from "@/app/commands/trash";
   import type { Note } from "@/shared/note";
-  import TrashItem from "@/components/sidebar/TrashItem.svelte";
+  import TrashItem from "@/components/notes/TrashItem.svelte";
 
   interface Props {
     notes: Note[];
@@ -150,7 +150,7 @@
     pointer-events: none;
     background: linear-gradient(
       transparent,
-      var(--background-color-sidebar) 80%
+      var(--background-color-surface) 80%
     );
   }
 </style>

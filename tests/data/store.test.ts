@@ -69,7 +69,7 @@ describe("variableStore", () => {
       "localStorage",
       createFakeStorage({
         "notecat:font": "mono",
-        "notecat:sidebar:width": "240",
+        "notecat:scroll-position:1": "240",
         "another:font": "serif",
         font: "sans",
       }),
@@ -77,7 +77,7 @@ describe("variableStore", () => {
     const store = await loadStore();
 
     expect(store.local.get("font")).toBe("mono");
-    expect(store.local.get("sidebar:width")).toBe("240");
+    expect(store.local.get("scroll-position:1")).toBe("240");
     expect(store.local.get("another:font")).toBeNull();
     expect(store.local.get("missing")).toBeNull();
   });

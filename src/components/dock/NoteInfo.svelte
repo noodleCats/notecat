@@ -9,11 +9,9 @@
 
   interface Props {
     note: Note;
-    /** Shown on phones, which don't have room for them in the header */
-    counts: string[];
   }
 
-  let { note, counts }: Props = $props();
+  let { note }: Props = $props();
 
   const id = $props.id();
   const panelId = `${id}-panel`;
@@ -52,28 +50,27 @@
   onkeydowncapture={ondocumentkeydown}
 />
 
-<div
-  bind:this={root}
-  id="note-info"
-  class="relative shrink-0 sm:-mr-1 sm:-ml-1.5"
-  {onfocusout}
->
+<!-- On phones, there's only room for the panel in the middle of the dock -->
+<div bind:this={root} id="note-info" class="shrink-0 sm:relative" {onfocusout}>
   <button
     type="button"
-    class="block cursor-pointer rounded-sm p-1.5 text-icon transition-colors hover:bg-hover hover:text-icon-hover aria-expanded:bg-hover aria-expanded:text-icon-hover"
+    class={[
+      "flex size-10 cursor-pointer items-center justify-center rounded-xl transition-colors hover:bg-surface-hover hover:text-icon-hover",
+      open ? "bg-surface-hover text-icon-hover" : "text-icon",
+    ]}
     title="Note info"
     aria-label="Note info"
     aria-expanded={open}
     aria-controls={open ? panelId : undefined}
     onclick={() => (open = !open)}
   >
-    <Info size={20} class="sm:size-4" />
+    <Info size={16} />
   </button>
 
   {#if open}
     <div
       id={panelId}
-      class="absolute top-full right-0 z-10 mt-1 flex w-max origin-top-right flex-col gap-2.5 rounded-xl border border-default bg-sidebar px-3.5 py-3 text-sm shadow-md"
+      class="absolute bottom-full left-1/2 z-10 mb-2 flex w-max origin-bottom -translate-x-1/2 flex-col gap-4 rounded-2xl border border-default bg-surface px-5 py-4 text-sm shadow-md sm:mb-3.25"
       in:scale={{
         start: 0.975,
         opacity: 1,
@@ -81,15 +78,12 @@
         easing: cubicOut,
       }}
     >
-      <div class="text-secondary tabular-nums sm:hidden">
-        {#each counts as count, index (index)}
-          <p>{count}</p>
-        {/each}
-      </div>
       {#each dates as { label, timestamp } (label)}
         <div>
           <p class="text-primary"><RelativeTime {timestamp} {label} /></p>
-          <p class="text-secondary">{formatDate(timestamp)}</p>
+          <p class="mt-1 text-xs text-secondary">
+            {formatDate(timestamp)}
+          </p>
         </div>
       {/each}
     </div>

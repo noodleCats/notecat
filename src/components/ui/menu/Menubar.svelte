@@ -74,6 +74,41 @@
     return list[(index + list.length) % list.length];
   }
 
+  function getLeft(item: HTMLElement) {
+    return item.getBoundingClientRect().left;
+  }
+
+  /** Groups the items by where they start, from left to right */
+  function getColumns(items: HTMLElement[]) {
+    const columns: HTMLElement[][] = [];
+    for (const item of items.toSorted((a, b) => getLeft(a) - getLeft(b))) {
+      const column = columns.at(-1);
+      // Groups above each other can be a pixel out of line
+      if (column && getLeft(item) - getLeft(column[0]) < 8) column.push(item);
+      else columns.push([item]);
+    }
+    return columns;
+  }
+
+  /** Moves to the closest item in the next or previous column */
+  function focusBeside(menu: HTMLElement, target: HTMLElement, step: 1 | -1) {
+    const items = getItems(menu);
+    // With nothing highlighted, both keys start at the first item
+    if (!items.includes(target)) {
+      items[0]?.focus();
+      return;
+    }
+
+    const columns = getColumns(items);
+    const index = columns.findIndex((column) => column.includes(target));
+    const { top } = target.getBoundingClientRect();
+    const distance = (item: HTMLElement) =>
+      Math.abs(item.getBoundingClientRect().top - top);
+    wrap(columns, index + step)
+      .toSorted((a, b) => distance(a) - distance(b))[0]
+      .focus();
+  }
+
   async function openAndFocus(menu: HTMLElement, item: "first" | "last") {
     show(getLabel(menu));
     await tick();
@@ -122,11 +157,11 @@
           items.at(-1)?.focus();
           break;
         case "ArrowRight":
-        case "ArrowLeft": {
-          const step = event.key === "ArrowRight" ? 1 : -1;
-          void openAndFocus(wrap(menus, menuIndex + step), "first");
+          focusBeside(menu, target, 1);
           break;
-        }
+        case "ArrowLeft":
+          focusBeside(menu, target, -1);
+          break;
         case "Escape":
           close();
           getTrigger(menu)?.focus();
@@ -186,7 +221,7 @@
 <svelte:document {onclick} onkeydown={ondocumentkeydown} />
 
 <div
-  class="flex min-w-0 items-center"
+  class="flex shrink-0 items-center"
   role="menubar"
   tabindex="-1"
   bind:this={menubar}

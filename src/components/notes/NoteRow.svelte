@@ -17,7 +17,7 @@
     active?: boolean;
     /** Secondary rows (e.g. trashed notes) recede behind live ones */
     dimmed?: boolean;
-    /** `SidebarRowAction`s, revealed on hover/focus in place of the timestamp */
+    /** `NoteRowAction`s, revealed on hover/focus in place of the timestamp */
     actions: Snippet;
   }
 

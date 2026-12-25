@@ -36,7 +36,7 @@
   </div>
 
   <dl
-    class="mt-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-lg border border-default bg-sidebar px-4 py-3 text-sm"
+    class="mt-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-lg border border-default bg-surface px-4 py-3 text-sm"
   >
     <dt class="text-tertiary">Version</dt>
     <dd class="text-right text-primary">{__APP_VERSION__}</dd>

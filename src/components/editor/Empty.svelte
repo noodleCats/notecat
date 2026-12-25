@@ -29,7 +29,7 @@
 
 <div
   id="empty"
-  class="@container-size flex min-w-0 flex-1 flex-col items-center justify-center-safe gap-6 overflow-y-auto px-5 py-8 text-center"
+  class="@container-size flex min-w-0 flex-1 flex-col items-center justify-center-safe gap-6 overflow-y-auto px-5 pt-8 pb-28 text-center"
 >
   <div
     class={[

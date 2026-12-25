@@ -4,7 +4,7 @@
   import { trashNote } from "@/app/commands/trash";
   import type { SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
-  import NoteItem from "@/components/sidebar/NoteItem.svelte";
+  import NoteItem from "@/components/notes/NoteItem.svelte";
   import Button from "@/components/ui/Button.svelte";
 
   interface Props {
@@ -14,11 +14,11 @@
     /** How many notes "Show more" would add */
     moreCount: number;
     onshowmore: () => void;
-    /** ArrowUp on the first row */
-    onexittop: () => void;
+    /** Arrow keys past either end, or the last row went away */
+    onexit: () => void;
   }
 
-  let { items, searching, moreCount, onshowmore, onexittop }: Props = $props();
+  let { items, searching, moreCount, onshowmore, onexit }: Props = $props();
 
   const activeId = $derived(notekeeper.activeNote?.id);
 
@@ -40,6 +40,10 @@
 
   export function focusFirst() {
     rows()[0]?.focus();
+  }
+
+  export function focusLast() {
+    rows().at(-1)?.focus();
   }
 
   async function showMore() {
@@ -70,7 +74,7 @@
     if (document.activeElement !== document.body) return;
 
     const remaining = rows();
-    if (remaining.length === 0) onexittop();
+    if (remaining.length === 0) onexit();
     else remaining[Math.min(index, remaining.length - 1)].focus();
   }
 
@@ -80,9 +84,12 @@
 
     const all = rows();
     const index = all.indexOf(row);
-    if (index === 0 && event.key === "ArrowUp") {
+    if (
+      (index === 0 && event.key === "ArrowUp") ||
+      (index === all.length - 1 && event.key === "ArrowDown")
+    ) {
       event.preventDefault();
-      onexittop();
+      onexit();
       return;
     }
 
@@ -127,9 +134,9 @@
       tabbable={note.id === tabbableId}
     />
   {:else}
-    {#if searching}
-      <p class="p-3 text-center text-sm text-secondary">No matching notes</p>
-    {/if}
+    <p class="p-3 text-center text-sm text-secondary">
+      {searching ? "No matching notes" : "No notes yet"}
+    </p>
   {/each}
   {#if moreCount > 0}
     <Button
@@ -164,7 +171,7 @@
     top: -1px;
     margin: 0 -0.625rem calc(0.125rem - var(--fade-height));
     background: linear-gradient(
-      var(--background-color-sidebar) 20%,
+      var(--background-color-surface) 20%,
       transparent
     );
     opacity: 0;
@@ -180,7 +187,7 @@
     margin: 0 -0.625rem;
     background: linear-gradient(
       transparent,
-      var(--background-color-sidebar) 80%
+      var(--background-color-surface) 80%
     );
   }
 </style>

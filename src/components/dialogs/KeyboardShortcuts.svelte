@@ -25,7 +25,7 @@
   </h2>
 
   <dl
-    class="mt-4 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2.5 rounded-lg border border-default bg-sidebar px-4 py-3 text-sm"
+    class="mt-4 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2.5 rounded-lg border border-default bg-surface px-4 py-3 text-sm"
   >
     {#each Object.values<Shortcut>(shortcuts) as { description, key, ctrl, alt, shift }}
       <dt class="text-primary">{description}</dt>

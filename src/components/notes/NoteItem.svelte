@@ -6,8 +6,8 @@
   import { formatPreview } from "@/lib/formatting";
   import type { SearchMatch } from "@/lib/search";
   import type { Note } from "@/shared/note";
-  import SidebarRow from "@/components/sidebar/SidebarRow.svelte";
-  import SidebarRowAction from "@/components/sidebar/SidebarRowAction.svelte";
+  import NoteRow from "@/components/notes/NoteRow.svelte";
+  import NoteRowAction from "@/components/notes/NoteRowAction.svelte";
 
   interface Props {
     note: Note;
@@ -37,7 +37,7 @@
   }
 </script>
 
-<SidebarRow
+<NoteRow
   class="cursor-pointer"
   title={note.title}
   titleRanges={match?.titleRanges}
@@ -58,13 +58,13 @@
 >
   {#snippet actions()}
     {#if isActive}
-      <SidebarRowAction label="Close note" onclick={onCloseClick}>
+      <NoteRowAction label="Close note" onclick={onCloseClick}>
         <X size={16} />
-      </SidebarRowAction>
+      </NoteRowAction>
     {:else}
-      <SidebarRowAction label="Move to trash" onclick={onTrashClick}>
+      <NoteRowAction label="Move to trash" onclick={onTrashClick}>
         <Trash size={16} />
-      </SidebarRowAction>
+      </NoteRowAction>
     {/if}
   {/snippet}
-</SidebarRow>
+</NoteRow>

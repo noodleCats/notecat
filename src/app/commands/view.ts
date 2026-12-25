@@ -7,18 +7,15 @@ import {
   toggleEditorFont,
   toggleEditorSpellcheck,
 } from "../state/editor.svelte";
-import { narrowLayout } from "../state/layout.svelte";
-import {
-  setSidebarOverlayOpen,
-  toggleSidebarVisibility,
-} from "../state/sidebar.svelte";
+import { setNotesPanelOpen, notesPanelState } from "../state/panel.svelte";
 import { openNote } from "./notes";
 import QuickSwitcher from "@/components/dialogs/QuickSwitcher.svelte";
 import About from "@/components/dialogs/About.svelte";
 import KeyboardShortcuts from "@/components/dialogs/KeyboardShortcuts.svelte";
 
-export function toggleSidebar() {
-  toggleSidebarVisibility();
+export function toggleNotesPanel() {
+  if (notesPanelState.open) returnToNote();
+  else setNotesPanelOpen(true);
 }
 
 export async function openQuickSwitcher() {
@@ -32,7 +29,7 @@ export async function openQuickSwitcher() {
 
 /** Where Escape ends up once nothing else wants it */
 export function returnToNote() {
-  if (narrowLayout.current) setSidebarOverlayOpen(false);
+  setNotesPanelOpen(false);
 
   if (notekeeper.activeNote !== null) requestFocusContent();
   else if (document.activeElement instanceof HTMLElement)
