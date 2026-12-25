@@ -25,7 +25,7 @@
   {/if}
 
   <div
-    class="pointer-events-auto flex min-w-0 items-center gap-0.5 rounded-2xl border border-default bg-surface p-1 text-sm shadow-md"
+    class="pointer-events-auto flex min-w-0 items-center gap-1 rounded-2xl border border-default bg-surface p-1 text-sm shadow-md"
   >
     <MainMenu />
     <NotesToggle bind:element={notesToggle} />

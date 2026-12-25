@@ -84,7 +84,7 @@
       role="menu"
       aria-label={label}
       tabindex="-1"
-      class="group/menu absolute bottom-full left-1/2 z-10 mb-2 grid max-h-[calc(100dvh-7rem)] w-max max-w-[calc(100%-1.5rem)] origin-bottom -translate-x-1/2 grid-cols-2 overflow-y-auto rounded-2xl border border-default bg-surface text-base shadow-md outline-none max-[23rem]:text-sm sm:grid-cols-[repeat(3,auto)] sm:grid-rows-[auto_1fr]"
+      class="group/menu absolute bottom-full left-1/2 z-10 mb-2 grid max-h-[calc(100dvh-7rem)] w-max max-w-[calc(100%-1.5rem)] origin-bottom -translate-x-1/2 grid-cols-2 overflow-y-auto rounded-2xl border border-default bg-surface text-base text-primary shadow-md outline-none max-[23rem]:text-sm sm:grid-cols-[repeat(3,auto)]"
       in:scale={{
         start: 0.975,
         opacity: 1,

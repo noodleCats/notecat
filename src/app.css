@@ -25,6 +25,8 @@
   --background-color-active: var(--color-neutral-800);
   --background-color-button: var(--color-neutral-800);
   --background-color-button-hover: var(--color-neutral-700);
+  /* Track of a switch that's off */
+  --background-color-switch: var(--color-neutral-700);
   --background-color-inverse: var(--text-color-primary);
 
   --border-color-default: var(--color-neutral-750);
@@ -60,6 +62,7 @@
   --background-color-active: var(--color-neutral-200);
   --background-color-button: var(--color-neutral-100);
   --background-color-button-hover: var(--color-neutral-200);
+  --background-color-switch: var(--color-neutral-300);
 
   --border-color-default: oklch(89% 0 0);
 

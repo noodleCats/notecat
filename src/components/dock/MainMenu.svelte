@@ -40,12 +40,6 @@
   import ThemeSwitch from "./ThemeSwitch.svelte";
   import notecatLogo from "@/assets/logo.svg?raw";
 
-  // Phones only fit two columns, so some groups go below the others, with their
-  // items in pairs. The gap makes up for the padding and border between the
-  // groups above, so the columns line up
-  const phoneRows =
-    "max-sm:col-span-2 max-sm:grid max-sm:grid-flow-row-dense max-sm:grid-cols-2 max-sm:gap-x-4.5 max-sm:border-t max-[23rem]:gap-x-2.5";
-
   const noActiveNote = $derived(notekeeper.activeNote === null);
 </script>
 
@@ -55,7 +49,7 @@
       <Icon icon={notecatLogo} --size="28px" />
     {/snippet}
 
-    <MenuGroup label="Note" class="sm:row-span-2">
+    <MenuGroup label="Note">
       <MenuItem
         icon={Plus}
         shortcut={shortcuts.new}
@@ -76,7 +70,7 @@
       </MenuItem>
     </MenuGroup>
 
-    <MenuGroup label="Import and export" class="border-l sm:pb-0">
+    <MenuGroup label="Import and export" class="border-l">
       <MenuItem icon={Download} onclick={importNotes}>Import…</MenuItem>
       <MenuItem
         icon={Upload}
@@ -94,27 +88,10 @@
       </MenuItem>
     </MenuGroup>
 
-    <!-- Continues the column above, except on phones, where it would leave a
-         gap beside it -->
-    <MenuGroup label="Backup" class={["sm:border-l sm:pt-0", phoneRows]}>
-      <MenuItem
-        icon={Archive}
-        disabled={notekeeper.allNotes.length === 0}
-        onclick={backUpAllNotes}
-      >
-        Back up all
-      </MenuItem>
-      <MenuItem icon={ArchiveRestore} onclick={restoreFromBackup}>
-        Restore…
-      </MenuItem>
-    </MenuGroup>
-
+    <!-- Phones only fit two columns, so this goes below them -->
     <MenuGroup
-      label="View and help"
-      class={[
-        "sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:border-l",
-        phoneRows,
-      ]}
+      label="View"
+      class="max-sm:col-span-2 max-sm:border-t sm:border-l"
     >
       <MenuItem
         icon={Type}
@@ -139,7 +116,25 @@
       >
         Byte size
       </MenuItem>
-      <div class="max-[27rem]:col-span-2"><ThemeSwitch /></div>
+      <ThemeSwitch />
+    </MenuGroup>
+
+    <!-- On phones, the gap makes up for the padding and border between the groups
+         above, so the items line up with theirs -->
+    <MenuGroup
+      label="Backup and help"
+      class="col-span-full border-t py-1 text-sm text-secondary max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4.5 max-[23rem]:gap-x-2.5 sm:flex sm:justify-between sm:*:w-auto"
+    >
+      <MenuItem
+        icon={Archive}
+        disabled={notekeeper.allNotes.length === 0}
+        onclick={backUpAllNotes}
+      >
+        Back up all
+      </MenuItem>
+      <MenuItem icon={ArchiveRestore} onclick={restoreFromBackup}>
+        Restore…
+      </MenuItem>
       {#if !touchPhone.current}
         <MenuItem icon={Keyboard} onclick={openKeyboardShortcuts}>
           Shortcuts…

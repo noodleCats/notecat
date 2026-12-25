@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
-  import Check from "@lucide/svelte/icons/check";
   import { toAriaKeyshortcuts } from "@/lib/keyboard";
   import type { ShortcutKeys } from "@/types/shortcut";
   import Kbd from "@/components/ui/Kbd.svelte";
@@ -13,6 +12,7 @@
     /** Only shown on wide screens */
     shortcut?: ShortcutKeys;
     disabled?: boolean;
+    /** Makes the item a switch, which keeps the menu open when clicked */
     checked?: boolean;
     children: Snippet;
   }
@@ -50,7 +50,7 @@
   tabindex="-1"
   class="
     group/item flex h-10 w-full items-center gap-3 rounded-lg border-none
-    bg-none px-2.5 whitespace-nowrap text-primary not-aria-disabled:hover:cursor-pointer
+    bg-none px-2.5 whitespace-nowrap not-aria-disabled:hover:cursor-pointer
     focus:bg-surface-hover
     aria-disabled:cursor-not-allowed aria-disabled:text-disabled
     max-[23rem]:gap-2 max-[23rem]:px-1.5
@@ -67,15 +67,29 @@
     aria-hidden="true"><Icon size={18} /></span
   >
   {@render children()}
-  {#if checked !== undefined}
-    <!-- Keeps its space, so checking an item doesn't resize the menu -->
-    <span class={["shrink-0 text-icon", !checked && "invisible"]}>
-      <Check size={16} />
-    </span>
-  {/if}
-  {#if shortcut}
-    <span class="ml-auto pl-2 max-md:hidden">
-      <Kbd {...shortcut} {disabled} highlighted={focused} />
+  {#if shortcut || checked !== undefined}
+    <span class="ml-auto flex shrink-0 items-center gap-3">
+      {#if shortcut}
+        <span class="pl-2 max-md:hidden">
+          <Kbd {...shortcut} {disabled} highlighted={focused} />
+        </span>
+      {/if}
+      {#if checked !== undefined}
+        <!-- High contrast modes drop the backgrounds, but show the borders -->
+        <span
+          class={[
+            "flex h-4.5 w-7.5 rounded-full border border-transparent p-px transition-colors",
+            checked ? "bg-inverse" : "bg-switch",
+          ]}
+        >
+          <span
+            class={[
+              "size-3.5 rounded-full border border-transparent transition-[translate,background-color]",
+              checked ? "translate-x-3 bg-base" : "bg-icon",
+            ]}
+          ></span>
+        </span>
+      {/if}
     </span>
   {/if}
 </button>

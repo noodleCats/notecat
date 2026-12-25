@@ -23,10 +23,10 @@
   bind:this={element}
   type="button"
   class={[
-    "flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-3 text-left font-medium text-primary transition-colors hover:bg-surface-hover",
+    "flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl border border-default px-3 text-left font-medium text-primary transition-colors hover:bg-surface-hover",
     // Fixed, so that editing the title doesn't resize the dock
     activeNote !== null && "w-48 flex-initial",
-    open && "bg-surface-hover",
+    open ? "bg-surface-hover" : "bg-base",
   ]}
   title="{open ? 'Close' : 'Open'} note list ({formatShortcut(
     shortcuts.notesPanel,

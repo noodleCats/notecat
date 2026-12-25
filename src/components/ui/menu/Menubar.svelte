@@ -74,23 +74,7 @@
     return list[(index + list.length) % list.length];
   }
 
-  function getLeft(item: HTMLElement) {
-    return item.getBoundingClientRect().left;
-  }
-
-  /** Groups the items by where they start, from left to right */
-  function getColumns(items: HTMLElement[]) {
-    const columns: HTMLElement[][] = [];
-    for (const item of items.toSorted((a, b) => getLeft(a) - getLeft(b))) {
-      const column = columns.at(-1);
-      // Groups above each other can be a pixel out of line
-      if (column && getLeft(item) - getLeft(column[0]) < 8) column.push(item);
-      else columns.push([item]);
-    }
-    return columns;
-  }
-
-  /** Moves to the closest item in the next or previous column */
+  /** Moves to the next or previous item in the same row, if there are any */
   function focusBeside(menu: HTMLElement, target: HTMLElement, step: 1 | -1) {
     const items = getItems(menu);
     // With nothing highlighted, both keys start at the first item
@@ -99,14 +83,14 @@
       return;
     }
 
-    const columns = getColumns(items);
-    const index = columns.findIndex((column) => column.includes(target));
     const { top } = target.getBoundingClientRect();
-    const distance = (item: HTMLElement) =>
-      Math.abs(item.getBoundingClientRect().top - top);
-    wrap(columns, index + step)
-      .toSorted((a, b) => distance(a) - distance(b))[0]
-      .focus();
+    // Items beside each other can be a pixel out of line
+    const row = items
+      .map((item) => ({ item, rect: item.getBoundingClientRect() }))
+      .filter(({ rect }) => Math.abs(rect.top - top) < 8)
+      .toSorted((a, b) => a.rect.left - b.rect.left)
+      .map(({ item }) => item);
+    wrap(row, row.indexOf(target) + step).focus();
   }
 
   async function openAndFocus(menu: HTMLElement, item: "first" | "last") {

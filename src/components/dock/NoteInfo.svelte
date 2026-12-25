@@ -3,9 +3,15 @@
   import { cubicOut } from "svelte/easing";
   import { prefersReducedMotion } from "svelte/motion";
   import { scale } from "svelte/transition";
-  import { formatDate } from "@/lib/formatting";
+  import { time } from "@/app/state/time.svelte";
+  import {
+    formatByteSize,
+    formatDate,
+    formatRelativeDate,
+    formatShortDate,
+  } from "@/lib/formatting";
+  import { getByteSize } from "@/lib/stats";
   import type { Note } from "@/shared/note";
-  import RelativeTime from "@/components/ui/RelativeTime.svelte";
 
   interface Props {
     note: Note;
@@ -17,8 +23,16 @@
   const panelId = `${id}-panel`;
 
   const dates = $derived([
-    { label: "Created", timestamp: note.createdAt },
-    { label: "Updated", timestamp: note.updatedAt },
+    {
+      label: "Edited",
+      timestamp: note.updatedAt,
+      text: formatRelativeDate(note.updatedAt, time.now),
+    },
+    {
+      label: "Created",
+      timestamp: note.createdAt,
+      text: formatShortDate(note.createdAt),
+    },
   ]);
 
   let open = $state(false);
@@ -68,9 +82,9 @@
   </button>
 
   {#if open}
-    <div
+    <dl
       id={panelId}
-      class="absolute bottom-full left-1/2 z-10 mb-2 flex w-max origin-bottom -translate-x-1/2 flex-col gap-4 rounded-2xl border border-default bg-surface px-5 py-4 text-sm shadow-md sm:mb-3.25"
+      class="absolute bottom-full left-1/2 z-10 mb-2 grid w-max origin-bottom -translate-x-1/2 grid-cols-[auto_auto] gap-x-7 gap-y-1.5 rounded-2xl border border-default bg-surface px-4.5 py-3.5 text-sm shadow-md sm:mb-3.25"
       in:scale={{
         start: 0.975,
         opacity: 1,
@@ -78,14 +92,19 @@
         easing: cubicOut,
       }}
     >
-      {#each dates as { label, timestamp } (label)}
-        <div>
-          <p class="text-primary"><RelativeTime {timestamp} {label} /></p>
-          <p class="mt-1 text-xs text-secondary">
-            {formatDate(timestamp)}
-          </p>
-        </div>
+      {#each dates as { label, timestamp, text } (label)}
+        <dt class="text-tertiary">{label}</dt>
+        <dd class="text-right text-primary">
+          <time
+            datetime={new Date(timestamp).toISOString()}
+            title={formatDate(timestamp)}>{text}</time
+          >
+        </dd>
       {/each}
-    </div>
+      <dt class="text-tertiary">Size</dt>
+      <dd class="text-right text-primary">
+        {formatByteSize(getByteSize(note.content))}
+      </dd>
+    </dl>
   {/if}
 </div>

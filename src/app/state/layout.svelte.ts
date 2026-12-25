@@ -8,10 +8,7 @@ const RESIZE_END_MS = 100;
  */
 export const finePointer = new MediaQuery("(pointer: fine)");
 
-/**
- * A device that likely has no keyboard, too narrow for the theme switch to
- * share a row in the menu (the `max-[27rem]:` variant)
- */
+/** A device that likely has no keyboard to use shortcuts with */
 export const touchPhone = new MediaQuery(
   "(width < 27rem) and (not (any-pointer: fine))",
 );
