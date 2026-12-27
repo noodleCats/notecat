@@ -2,16 +2,20 @@
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import { notekeeper } from "@/app/notekeeper.svelte";
   import { isDockHidden, setScrollingDown } from "@/app/state/dock.svelte";
+  import { finePointer } from "@/app/state/layout.svelte";
   import {
     editorState,
     resetEditorSelection,
     clearFocusRequest,
+    clearRevealRequest,
     getScrollPosition,
     saveScrollPosition,
     updateEditorSelection,
     updateTextareaFocused,
   } from "@/app/state/editor.svelte";
   import { createScrollDirection } from "@/lib/scroll";
+  import type { TextRange } from "@/lib/search";
+  import { getTextRects } from "@/lib/textarea";
   import type { Note } from "@/shared/note";
   import Markdown from "./Markdown.svelte";
 
@@ -32,6 +36,10 @@
   let wasPreviewing = editorState.previewing;
 
   const scrollDirection = createScrollDirection();
+
+  /** The highlighted search match, until it fades out */
+  let revealed = $state.raw<TextRange | null>(null);
+  let revealedRects = $state.raw<DOMRect[]>([]);
 
   function resizeTitle() {
     titleInput.style.height = "0px";
@@ -63,6 +71,8 @@
       progress === undefined
         ? scrollTop
         : progress * (editor.scrollHeight - editor.clientHeight);
+
+    if (revealed) revealedRects = getTextRects(textarea, revealed);
   }
 
   // The title is a textarea so that it wraps, but it's still a single line.
@@ -87,6 +97,22 @@
     }
     notekeeper.updateActiveNote("title", titleInput.value);
     resizeFields();
+  }
+
+  function reveal(range: TextRange) {
+    if (!textarea) return;
+
+    revealed = range;
+    revealedRects = getTextRects(textarea, range);
+
+    // Moving the caret focuses the textarea in some browsers, which would open
+    // the keyboard on a touchscreen
+    if (finePointer.current) textarea.setSelectionRange(range.end, range.end);
+
+    const textareaTop =
+      textarea.getBoundingClientRect().top - editor.getBoundingClientRect().top;
+    const matchTop = revealedRects[0]?.top ?? 0;
+    editor.scrollTop += textareaTop + matchTop - editor.clientHeight / 3;
   }
 
   function onscroll() {
@@ -131,6 +157,13 @@
     untrack(() => resizeFields());
   });
 
+  // Otherwise, the highlight would stay behind and cover the wrong text
+  $effect(() => {
+    void noteId;
+    void note.content;
+    revealed = null;
+  });
+
   $effect(() => {
     const position = getScrollPosition(noteId);
     untrack(() => {
@@ -158,6 +191,17 @@
       resizeFields(progress);
       resetScrollDirection();
     });
+  });
+
+  // When leaving the preview, the effect above resizes the textarea and restores
+  // the scroll position after a tick. This waits for that, or the scroll to the
+  // match would be undone
+  $effect(() => {
+    const range = editorState.revealRequest;
+    if (range === null) return;
+
+    clearRevealRequest();
+    void tick().then(() => reveal(range));
   });
 
   $effect(() => {
@@ -208,10 +252,31 @@
     <div
       bind:this={contentField}
       class={[
-        "flex-1 text-xl/8 max-sm:text-lg/7",
+        "relative isolate flex-1 text-xl/8 max-sm:text-lg/7",
         editorState.previewing ? "mt-3.5" : "mt-4",
       ]}
     >
+      <!-- Textareas can't highlight part of their text, so this goes behind it -->
+      {#key revealed}
+        {#if revealed && !editorState.previewing}
+          <div
+            class="revealed pointer-events-none absolute inset-0 -z-10"
+            aria-hidden="true"
+            onanimationend={() => (revealed = null)}
+          >
+            {#each revealedRects as { x, y, width, height }}
+              <div
+                class="absolute rounded-xs bg-highlight"
+                style:left="{x}px"
+                style:top="{y}px"
+                style:width="{width}px"
+                style:height="{height}px"
+              ></div>
+            {/each}
+          </div>
+        {/if}
+      {/key}
+
       {#if editorState.previewing}
         <!-- Focusable so it can be scrolled with the keyboard -->
         <div
@@ -261,3 +326,25 @@
     ]}
   ></div>
 </div>
+
+<style>
+  .revealed {
+    animation: reveal 2.5s forwards;
+  }
+
+  @keyframes reveal {
+    0%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .revealed {
+      animation-timing-function: step-end;
+    }
+  }
+</style>

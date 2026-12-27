@@ -23,10 +23,11 @@ export function toggleNotesPanel() {
 }
 
 export async function openQuickSwitcher() {
-  const note = await openDialog(QuickSwitcher, {});
-  if (note === null) return;
+  const result = await openDialog(QuickSwitcher, {});
+  if (result === null) return;
 
-  await openNote(note);
+  const { note, match } = result;
+  await openNote(note, match);
   // Picking a note is for writing in it
   if (notekeeper.activeNote?.id === note.id) requestFocusContent();
 }

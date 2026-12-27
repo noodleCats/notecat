@@ -1,4 +1,5 @@
 import { variables } from "@/data/variables";
+import type { TextRange } from "@/lib/search";
 import type { UUIDv4 } from "@/shared/uuid";
 
 type EditorFont = "system-ui" | "monospace";
@@ -12,6 +13,8 @@ type FocusRequest = "title" | "content" | null;
 
 export const editorState = $state({
   focusRequest: null as FocusRequest,
+  /** Text to scroll to and highlight once the editor shows the note */
+  revealRequest: null as TextRange | null,
   font: variables.editorFont.get(),
   spellcheck: variables.editorSpellcheck.get(),
   byteSizeShown: variables.byteSizeShown.get(),
@@ -33,6 +36,14 @@ export function requestFocusContent() {
 
 export function clearFocusRequest() {
   editorState.focusRequest = null;
+}
+
+export function requestReveal(range: TextRange) {
+  editorState.revealRequest = range;
+}
+
+export function clearRevealRequest() {
+  editorState.revealRequest = null;
 }
 
 export function setEditorFont(font: EditorFont) {

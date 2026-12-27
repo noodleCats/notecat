@@ -11,7 +11,7 @@
     setSearchQuery,
     setNotesPanelOpen,
   } from "@/app/state/panel.svelte";
-  import { searchNotes } from "@/lib/search";
+  import { searchNotes, type SearchMatch } from "@/lib/search";
   import { pinnedFirst, type Note } from "@/shared/note";
   import NoteList from "@/components/notes/NoteList.svelte";
   import NotesFooter from "@/components/notes/NotesFooter.svelte";
@@ -34,10 +34,12 @@
   const found = $derived(
     searchNotes(notekeeper.notes, notesPanelState.searchQuery, limit),
   );
-  // Reused between updates, as a row updates whenever it's given a new object
-  const unfilteredItems = new WeakMap<Note, { note: Note }>();
+  type ListItem = { note: Note; match?: SearchMatch };
 
-  function toListItem(note: Note): { note: Note } {
+  // Reused between updates, as a row updates whenever it's given a new object
+  const unfilteredItems = new WeakMap<Note, ListItem>();
+
+  function toListItem(note: Note): ListItem {
     let item = unfilteredItems.get(note);
     if (item === undefined) {
       item = { note };
@@ -46,7 +48,7 @@
     return item;
   }
 
-  const listItems = $derived(
+  const listItems = $derived<ListItem[]>(
     found?.results ??
       pinnedFirst(notekeeper.notes).map((note) => toListItem(note)),
   );
@@ -61,8 +63,8 @@
   let noteList: NoteList;
 
   function openFirstNote() {
-    const first = listItems[0]?.note;
-    if (first) void openNote(first);
+    const first = listItems[0];
+    if (first) void openNote(first.note, first.match);
   }
 
   // Deleting from the trash asks for confirmation, which mustn't close the

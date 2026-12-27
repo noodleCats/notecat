@@ -28,7 +28,7 @@
   const preview = $derived(match?.snippet?.text ?? formatPreview(note.content));
 
   async function onclick() {
-    await openNote(note);
+    await openNote(note, match);
   }
 
   async function onPinClick(event: MouseEvent) {

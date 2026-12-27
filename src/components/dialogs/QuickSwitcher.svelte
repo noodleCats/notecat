@@ -16,7 +16,9 @@
   import Highlight from "@/components/ui/Highlight.svelte";
   import RelativeTime from "@/components/ui/RelativeTime.svelte";
 
-  let { close }: DialogProps<Note> = $props();
+  type Item = { note: Note; match?: SearchMatch };
+
+  let { close }: DialogProps<Item> = $props();
 
   const RESULT_LIMIT = 50;
   const SHOW_MORE_ID = "switcher-show-more";
@@ -26,7 +28,7 @@
   const found = $derived(searchNotes(notekeeper.notes, query, limit));
 
   // With no query, this doubles as a switcher for recent notes
-  const items = $derived<{ note: Note; match?: SearchMatch }[]>(
+  const items = $derived<Item[]>(
     found?.results ??
       notekeeper.notes.slice(0, limit).map((note) => ({ note })),
   );
@@ -40,23 +42,19 @@
   let selectedIndex = $state(0);
   // Results can shrink underneath the selection, e.g. when a note is trashed
   const activeIndex = $derived(Math.min(selectedIndex, rowCount - 1));
-  const activeNote = $derived(items[activeIndex]?.note);
+  const activeItem = $derived(items[activeIndex]);
   const showMoreActive = $derived(
     remaining > 0 && activeIndex === items.length,
   );
   const activeId = $derived(
-    activeNote
-      ? `switcher-result-${activeNote.id}`
+    activeItem
+      ? `switcher-result-${activeItem.note.id}`
       : showMoreActive
         ? SHOW_MORE_ID
         : undefined,
   );
 
   let input: HTMLInputElement;
-
-  function selectResult(note: Note) {
-    close(note);
-  }
 
   // The selection stays at the same index, landing on the first new note
   function showMore() {
@@ -65,7 +63,7 @@
 
   function activateRow() {
     if (showMoreActive) showMore();
-    else if (activeNote) selectResult(activeNote);
+    else if (activeItem) close(activeItem);
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -171,7 +169,7 @@
             selected && "bg-active",
           ]}
           onpointermove={() => (selectedIndex = index)}
-          onclick={() => selectResult(note)}
+          onclick={() => close({ note, match })}
         >
           <div class="flex items-center gap-2">
             <p

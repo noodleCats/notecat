@@ -1,8 +1,10 @@
+import type { SearchMatch } from "@/lib/search";
 import { isPinned, type Note } from "@/shared/note";
 import { notekeeper } from "../notekeeper.svelte";
 import {
   requestFocusContent,
   requestFocusTitle,
+  requestReveal,
   setPreviewing,
 } from "../state/editor.svelte";
 import { finePointer } from "../state/layout.svelte";
@@ -29,10 +31,17 @@ export async function createNoteAndFocus() {
   requestFocusTitle();
 }
 
-export async function openNote(note: Note) {
+/** Scrolls to the search result if a `match` is given */
+export async function openNote(note: Note, match?: SearchMatch) {
   const alreadyOpen = notekeeper.activeNote?.id === note.id;
   if (!alreadyOpen && (await settleEdits()))
     await notekeeper.selectNote(note.id);
+
+  if (match?.openAt && notekeeper.activeNote?.id === note.id) {
+    // The match is a position in the original text, not in the preview
+    setPreviewing(false);
+    requestReveal(match.openAt);
+  }
 
   // The note list had focus and is about to go, so the note takes it
   if (notesPanelState.open) {

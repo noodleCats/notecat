@@ -13,8 +13,14 @@ export interface SearchSnippet {
 
 export interface SearchMatch {
   titleRanges: TextRange[];
-  /** Part of the line with the first match in the content, if any */
+  /** Part of the line with the best match in the content, if any */
   snippet: SearchSnippet | null;
+  /**
+   * The match in the content to scroll to when opening the note. `null` if
+   * there is none, or if the title has every term, since the user was probably
+   * looking for the note by name
+   */
+  openAt: TextRange | null;
 }
 
 export interface SearchResult {
@@ -32,10 +38,18 @@ interface FoldedNote {
   content: string;
   foldedTitle: string;
   foldedContent: string;
-  lastResult?: { queryKey: string; result: SearchResult };
+  lastResult?: { phrase: string; result: SearchResult };
+}
+
+interface Query {
+  /** The whole query, with single spaces between the words */
+  phrase: string;
+  terms: string[];
 }
 
 const COMBINING_MARK_REGEX = /\p{M}/gu;
+// Such as soft hyphens and zero-width spaces, which pasted text can contain
+const INVISIBLE_REGEX = /\p{Default_Ignorable_Code_Point}/gu;
 const FINAL_SIGMA_REGEX = /ς/gu;
 const WHITESPACE_REGEX = /\s+/u;
 
@@ -57,6 +71,7 @@ export function foldText(text: string): string {
       .replace(FINAL_SIGMA_REGEX, "σ")
       .normalize("NFKD")
       .replace(COMBINING_MARK_REGEX, "")
+      .replace(INVISIBLE_REGEX, "")
   );
 }
 
@@ -81,10 +96,10 @@ function foldNote(note: Note, previous: FoldedNote | undefined): FoldedNote {
   };
 }
 
-/** Splits a query into unique, folded terms */
-export function parseQuery(query: string): string[] {
-  const terms = foldText(query).split(WHITESPACE_REGEX).filter(Boolean);
-  return [...new Set(terms)];
+/** Folds a query and splits it into unique terms */
+export function parseQuery(query: string): Query {
+  const words = foldText(query).split(WHITESPACE_REGEX).filter(Boolean);
+  return { phrase: words.join(" "), terms: [...new Set(words)] };
 }
 
 /**
@@ -219,8 +234,9 @@ function findLineStart(text: string, lineNumber: number): number {
 }
 
 /**
- * Part of the line in `content` with the earliest match of any of the
- * (folded) terms, plus the ranges in it to highlight. `foldedContent` must be
+ * Part of the line in `content` with the best match, plus the ranges in it to
+ * highlight. The best match is the first place with the exact phrase, or with
+ * any of the terms if the phrase isn't there. `foldedContent` must be
  * `foldText(content)`.
  *
  * The snippet starts at the beginning of the line, or a little before the
@@ -228,24 +244,28 @@ function findLineStart(text: string, lineNumber: number): number {
  * `SNIPPET_LENGTH` characters long, without the `…`. Ranges are indices into
  * the snippet's `text`, including the `…`.
  *
+ * `bestMatch` is the position of that match in `content`.
+ *
  * Returns `null` if no term is in `content`
  */
 function findSnippet(
   content: string,
   foldedContent: string,
-  terms: string[],
-): SearchSnippet | null {
-  let firstMatch = -1;
-  for (const term of terms) {
-    const index = foldedContent.indexOf(term);
-    if (index !== -1 && (firstMatch === -1 || index < firstMatch))
-      firstMatch = index;
+  { phrase, terms }: Query,
+): { snippet: SearchSnippet; bestMatch: TextRange } | null {
+  const targets = foldedContent.includes(phrase) ? [phrase] : terms;
+
+  let foldedMatch = -1;
+  for (const target of targets) {
+    const index = foldedContent.indexOf(target);
+    if (index !== -1 && (foldedMatch === -1 || index < foldedMatch))
+      foldedMatch = index;
   }
-  if (firstMatch === -1) return null;
+  if (foldedMatch === -1) return null;
 
   // Folding keeps line breaks, so the match is on the same line of
   // `content`, though not necessarily at the same column
-  const foldedLineStart = foldedContent.lastIndexOf("\n", firstMatch - 1) + 1;
+  const foldedLineStart = foldedContent.lastIndexOf("\n", foldedMatch - 1) + 1;
   const lineStart = findLineStart(
     content,
     countLineBreaks(foldedContent, foldedLineStart),
@@ -259,25 +279,26 @@ function findSnippet(
     content,
     lineStart,
     lineEnd,
-    firstMatch - foldedLineStart,
+    foldedMatch - foldedLineStart,
   );
-  const longestTerm = Math.max(...terms.map((term) => term.length));
+  const longestTarget = Math.max(...targets.map(({ length }) => length));
   const windowStart = toCodePointBoundary(
     content,
     Math.max(lineStart, approximateStart - SNIPPET_SEARCH_RADIUS),
   );
   const windowEnd = Math.min(
     lineEnd,
-    approximateStart + SNIPPET_SEARCH_RADIUS + longestTerm,
+    approximateStart + SNIPPET_SEARCH_RADIUS + longestTarget,
   );
   const [windowMatch] = findRanges(
     content.slice(windowStart, windowEnd),
-    terms,
+    targets,
   );
   const matchStart = Math.min(
     lineEnd,
     windowMatch ? windowStart + windowMatch.start : approximateStart,
   );
+  const matchEnd = windowMatch ? windowStart + windowMatch.end : matchStart;
 
   let start = lineStart;
   if (matchStart - lineStart > SNIPPET_LEAD * 2) {
@@ -299,11 +320,31 @@ function findSnippet(
 
   const prefix = content.slice(lineStart, start).trim() === "" ? "" : "…";
   const text = content.slice(start, end).trimEnd();
-  const ranges = findRanges(text, terms).map((range) => ({
+  const ranges = findRanges(text, [phrase, ...terms]).map((range) => ({
     start: range.start + prefix.length,
     end: range.end + prefix.length,
   }));
-  return { text: prefix + text, ranges };
+  return {
+    snippet: { text: prefix + text, ranges },
+    bestMatch: { start: matchStart, end: matchEnd },
+  };
+}
+
+function findMatch(folded: FoldedNote, query: Query): SearchMatch {
+  const { phrase, terms } = query;
+  const titleTerms = terms.filter((term) => folded.foldedTitle.includes(term));
+  const inContent = findSnippet(folded.content, folded.foldedContent, query);
+  return {
+    titleRanges:
+      titleTerms.length > 0
+        ? findRanges(folded.title, [phrase, ...titleTerms])
+        : [],
+    snippet: inContent?.snippet ?? null,
+    openAt:
+      titleTerms.length === terms.length
+        ? null
+        : (inContent?.bestMatch ?? null),
+  };
 }
 
 /**
@@ -313,26 +354,20 @@ function findSnippet(
 function buildResult(
   note: Note,
   folded: FoldedNote,
-  terms: string[],
-  queryKey: string,
+  query: Query,
 ): SearchResult {
   const last =
-    folded.lastResult?.queryKey === queryKey
+    folded.lastResult?.phrase === query.phrase
       ? folded.lastResult.result
       : undefined;
   if (last?.note === note) return last;
 
-  const titleTerms = terms.filter((term) => folded.foldedTitle.includes(term));
   const result: SearchResult = {
     note,
     // Reloading the notes replaces their objects, but not where they match
-    match: last?.match ?? {
-      titleRanges:
-        titleTerms.length > 0 ? findRanges(folded.title, titleTerms) : [],
-      snippet: findSnippet(folded.content, folded.foldedContent, terms),
-    },
+    match: last?.match ?? findMatch(folded, query),
   };
-  folded.lastResult = { queryKey, result };
+  folded.lastResult = { phrase: query.phrase, result };
   return result;
 }
 
@@ -350,9 +385,9 @@ export function searchNotes(
   query: string,
   limit = Infinity,
 ): SearchResults | null {
-  const terms = parseQuery(query);
+  const parsedQuery = parseQuery(query);
+  const { terms } = parsedQuery;
   if (terms.length === 0) return null;
-  const queryKey = terms.join(" ");
 
   const nextFoldedNotes = new Map<string, FoldedNote>();
   type Match = { note: Note; folded: FoldedNote };
@@ -378,7 +413,7 @@ export function searchNotes(
   const matches = [...titleMatches, ...contentMatches];
   const results = matches
     .slice(0, limit)
-    .map(({ note, folded }) => buildResult(note, folded, terms, queryKey));
+    .map(({ note, folded }) => buildResult(note, folded, parsedQuery));
 
   return { results, total: matches.length };
 }

@@ -24,6 +24,13 @@ describe("foldText", () => {
     expect(foldText("Café ÉCOLE ﬁle Ｗide")).toBe("cafe ecole file wide");
   });
 
+  it.each(["\u00ad", "\u200b", "\u200c", "\u200d", "\u2060", "\ufeff"])(
+    "ignores the invisible character %j",
+    (character) => {
+      expect(foldText(`af${character}ter`)).toBe("after");
+    },
+  );
+
   it("keeps line breaks", () => {
     expect(foldText("A\nÉ\n")).toBe("a\ne\n");
   });
@@ -35,8 +42,8 @@ describe("foldText", () => {
 
 describe("parseQuery", () => {
   it("splits on whitespace and drops duplicates and blanks", () => {
-    expect(parseQuery("  Foo bar\tfoo  ")).toEqual(["foo", "bar"]);
-    expect(parseQuery("   ")).toEqual([]);
+    expect(parseQuery("  Foo bar\tfoo  ").terms).toEqual(["foo", "bar"]);
+    expect(parseQuery("   ").terms).toEqual([]);
   });
 });
 
@@ -134,6 +141,52 @@ describe("searchNotes", () => {
     )?.results[0]?.match.snippet;
     expect(long?.text).toMatch(/^…[a-z]/u);
     expect(long?.text.split(" ")[0]?.slice(1)).toMatch(/^(lorem|ipsum)$/u);
+  });
+
+  it.each([
+    ["on a later line", "first\nsecond\nthe Café menu", "cafe", "Café"],
+    ["late in a long line", `${"é".repeat(500)} needle`, "needle", "needle"],
+    ["after folding", `${"한국어 문장 ".repeat(10)}고양이`, "고양이", "고양이"],
+    ["of several terms", "one two three", "three two", "two"],
+    ["with an invisible character", "- af\u200bter", "after", "af\u200bter"],
+  ])("opens at the first match %s", (_, content, query, expected) => {
+    const openAt = searchNotes([makeNote("Note", content)], query)?.results[0]
+      ?.match.openAt;
+    expect(marked(content, openAt ? [openAt] : [])).toEqual([expected]);
+  });
+
+  it.each([
+    ["opens at the phrase", "after trashing", "after trashing"],
+    ["ignores case and extra spaces", " Undo  AFTER ", "undo after"],
+    ["falls back to the first term", "trashing after", "after"],
+  ])("prefers the exact phrase: %s", (_, query, expected) => {
+    const content = "the day after\nand undo after trashing, twice";
+    const match = searchNotes([makeNote("Note", content)], query)?.results[0]
+      ?.match;
+    expect(marked(content, match?.openAt ? [match.openAt] : [])).toEqual([
+      expected,
+    ]);
+  });
+
+  it.each([
+    ["cat food", ["Cat food"], ["cat food"]],
+    ["food cat", ["Cat", "food"], ["cat", "food"]],
+  ])("highlights %j as a whole if it's a phrase", (query, title, content) => {
+    const match = searchNotes([makeNote("Cat food", "the cat food")], query)
+      ?.results[0]?.match;
+    expect(marked("Cat food", match?.titleRanges ?? [])).toEqual(title);
+    expect(
+      marked(match?.snippet?.text ?? "", match?.snippet?.ranges ?? []),
+    ).toEqual(content);
+  });
+
+  it("only opens at a match when the title doesn't have every term", () => {
+    const note = makeNote("Cat food", "food for the cat, daily");
+    const openAt = (query: string) =>
+      searchNotes([note], query)?.results[0]?.match.openAt;
+
+    expect(openAt("cat food")).toBeNull();
+    expect(openAt("cat daily")).toEqual({ start: 13, end: 16 });
   });
 
   it("has no snippet when only the title matches", () => {
