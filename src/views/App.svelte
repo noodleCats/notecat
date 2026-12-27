@@ -30,7 +30,11 @@
 </script>
 
 <svelte:head>
-  <title>{activeNote ? `${activeNote.title} | Notecat` : `Notecat`}</title>
+  <title
+    >{activeNote
+      ? `${activeNote.title.trim() || "Untitled"} | Notecat`
+      : "Notecat"}</title
+  >
 </svelte:head>
 
 <!-- A note prints on its own (see Print), without the rest of the app -->
