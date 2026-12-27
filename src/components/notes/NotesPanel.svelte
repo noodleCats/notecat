@@ -24,11 +24,16 @@
 
   let { toggle }: Props = $props();
 
-  const RESULT_LIMIT = 50;
+  const INITIAL_NOTE_COUNT = 100;
+  const NOTE_BATCH_SIZE = 25;
+  const RESULT_BATCH_SIZE = 50;
+
+  const searching = $derived(notesPanelState.searchQuery.trim() !== "");
+  const batchSize = $derived(searching ? RESULT_BATCH_SIZE : NOTE_BATCH_SIZE);
 
   let limit = $derived.by(() => {
     void notesPanelState.searchQuery;
-    return RESULT_LIMIT;
+    return searching ? RESULT_BATCH_SIZE : INITIAL_NOTE_COUNT;
   });
 
   const found = $derived(
@@ -50,10 +55,12 @@
 
   const listItems = $derived<ListItem[]>(
     found?.results ??
-      pinnedFirst(notekeeper.notes).map((note) => toListItem(note)),
+      pinnedFirst(notekeeper.notes)
+        .slice(0, limit)
+        .map((note) => toListItem(note)),
   );
   const remaining = $derived(
-    found === null ? 0 : found.total - found.results.length,
+    (found?.total ?? notekeeper.notes.length) - listItems.length,
   );
 
   const duration = () => (prefersReducedMotion.current ? 0 : 120);
@@ -119,8 +126,8 @@
     bind:this={noteList}
     items={listItems}
     searching={found !== null}
-    moreCount={Math.min(remaining, RESULT_LIMIT)}
-    onshowmore={() => (limit += RESULT_LIMIT)}
+    moreCount={Math.min(remaining, batchSize)}
+    onshowmore={() => (limit += batchSize)}
     onexit={() => search.focus()}
   />
   <NotesFooter>

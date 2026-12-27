@@ -20,7 +20,10 @@
     items: Item[];
     /** Whether the list is filtered, so an empty one reads as no matches */
     searching: boolean;
-    /** How many notes "Show more" would add */
+    /**
+     * How many notes `onshowmore` would add. Search results have a button for
+     * it, and otherwise it's called when scrolling near the end
+     */
     moreCount: number;
     onshowmore: () => void;
     /** Arrow keys past either end, or the last row went away */
@@ -133,7 +136,11 @@
   let previousArrangement: string | null = null;
 
   $effect.pre(() => {
-    const moved = previousArrangement !== null && arrangement !== null;
+    const moved =
+      previousArrangement !== null &&
+      arrangement !== null &&
+      // Loading more notes only adds rows to the end, so nothing moves
+      !arrangement.startsWith(`${previousArrangement} `);
     previousArrangement = arrangement;
     if (moved) untrack(() => slide.prepare(list));
   });
@@ -155,6 +162,18 @@
     onshowmore();
     await tick();
     rows()[firstNewIndex]?.focus();
+  }
+
+  function onscroll() {
+    // A last scroll event can arrive after the list has closed
+    if (!list) return;
+
+    const { scrollTop, scrollHeight, clientHeight } = list;
+    scrolled = scrollTop > 0;
+
+    const distanceLeft = scrollHeight - clientHeight - scrollTop;
+    if (!searching && moreCount > 0 && distanceLeft < clientHeight * 2)
+      onshowmore();
   }
 
   function rowOf(target: EventTarget | null): HTMLElement | null {
@@ -182,7 +201,7 @@
     else remaining[Math.min(index, remaining.length - 1)].focus();
   }
 
-  async function togglePinOfRow(row: HTMLElement) {
+  async function togglePinOfRow(row: HTMLElement, index: number) {
     const item = items.find(({ note }) => note.id === row.dataset.noteId);
     if (item === undefined) return;
 
@@ -190,7 +209,10 @@
     await tick();
 
     // Rows lose focus when they're moved in the DOM
-    if (document.activeElement === document.body) row.focus();
+    if (document.activeElement !== document.body) return;
+
+    if (row.isConnected) row.focus();
+    else rows()[index]?.focus();
   }
 
   async function place(note: Note, pinIndex: number | null) {
@@ -372,7 +394,7 @@
       !(event.ctrlKey || event.altKey || event.metaKey)
     ) {
       event.preventDefault();
-      if (!event.repeat) void togglePinOfRow(row);
+      if (!event.repeat) void togglePinOfRow(row, index);
       return;
     }
 
@@ -400,7 +422,7 @@
   id="note-list"
   tabindex="-1"
   bind:this={list}
-  onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
+  {onscroll}
   {onfocusin}
   {onkeydown}
   {onpointerdown}
@@ -437,7 +459,7 @@
       {searching ? "No matching notes" : "No notes yet"}
     </p>
   {/each}
-  {#if moreCount > 0}
+  {#if searching && moreCount > 0}
     <Button
       variant="ghost"
       size="sm"
