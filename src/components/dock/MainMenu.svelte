@@ -6,6 +6,8 @@
   import FolderUp from "@lucide/svelte/icons/folder-up";
   import Info from "@lucide/svelte/icons/info";
   import Keyboard from "@lucide/svelte/icons/keyboard";
+  import Pin from "@lucide/svelte/icons/pin";
+  import PinOff from "@lucide/svelte/icons/pin-off";
   import Plus from "@lucide/svelte/icons/plus";
   import SpellCheck from "@lucide/svelte/icons/spell-check";
   import Trash from "@lucide/svelte/icons/trash";
@@ -13,7 +15,11 @@
   import Upload from "@lucide/svelte/icons/upload";
   import X from "@lucide/svelte/icons/x";
   import { notekeeper } from "@/app/notekeeper.svelte";
-  import { closeActiveNote, createNoteAndFocus } from "@/app/commands/notes";
+  import {
+    closeActiveNote,
+    createNoteAndFocus,
+    toggleActiveNotePin,
+  } from "@/app/commands/notes";
   import {
     exportActiveNoteAsText,
     exportAllNotesAsZip,
@@ -32,6 +38,7 @@
   import { editorState } from "@/app/state/editor.svelte";
   import { touchPhone } from "@/app/state/layout.svelte";
   import { menuState } from "@/app/state/menu.svelte";
+  import { isPinned } from "@/shared/note";
   import Menubar from "@/components/ui/menu/Menubar.svelte";
   import Menu from "@/components/ui/menu/Menu.svelte";
   import MenuItem from "@/components/ui/menu/MenuItem.svelte";
@@ -41,6 +48,9 @@
   import notecatLogo from "@/assets/logo.svg?raw";
 
   const noActiveNote = $derived(notekeeper.activeNote === null);
+  const pinned = $derived(
+    notekeeper.activeNote !== null && isPinned(notekeeper.activeNote),
+  );
 </script>
 
 <Menubar bind:open={menuState.open}>
@@ -64,6 +74,13 @@
         onclick={closeActiveNote}
       >
         Close note
+      </MenuItem>
+      <MenuItem
+        icon={pinned ? PinOff : Pin}
+        disabled={noActiveNote}
+        onclick={toggleActiveNotePin}
+      >
+        {pinned ? "Unpin note" : "Pin note"}
       </MenuItem>
       <MenuItem icon={Trash} disabled={noActiveNote} onclick={trashActiveNote}>
         Move to trash

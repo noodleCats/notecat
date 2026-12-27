@@ -1,9 +1,12 @@
 import { type Result, ResultAsync, err, ok, okAsync } from "neverthrow";
 import {
   type Note,
+  arrangePins,
   compareNewestFirst,
+  isPinned,
   isTrashed,
   newNote,
+  pinnedFirst,
 } from "@/shared/note";
 import { type Timestamp, getCurrentTime } from "@/shared/timestamp";
 import type { UUIDv4 } from "@/shared/uuid";
@@ -12,6 +15,7 @@ import {
   getAllNotes,
   getNotes,
   mergeNotes,
+  pinStoredNotes,
   requestPersistentStorageOnce,
   restoreStoredNote,
   saveNote,
@@ -138,6 +142,32 @@ class Notekeeper {
     return deleteTrashedNotes(noteIds)
       .orTee((error) => console.error("Failed to empty trash:", error))
       .andThen(() => this.refreshNotes(noteIds));
+  }
+
+  /**
+   * Puts the note at `index` among the pinned ones, or unpins it when that's
+   * `null`
+   */
+  movePin(noteId: UUIDv4, index: number | null): ResultAsync<void, DBError> {
+    const pinIndexes = arrangePins(
+      pinnedFirst(this.notes.filter(isPinned)),
+      noteId,
+      index,
+    );
+
+    // A save that's already under way could otherwise overwrite the pin
+    const prepared: ResultAsync<void, DBError> =
+      this.selectedNoteId !== null && pinIndexes.has(this.selectedNoteId)
+        ? this.flushEdits()
+        : okAsync();
+
+    return prepared
+      .andThen(() =>
+        pinStoredNotes(pinIndexes).orTee((error) =>
+          console.error("Failed to change pins:", error),
+        ),
+      )
+      .andThen(() => this.refreshNotes([...pinIndexes.keys()]));
   }
 
   get allNotes(): Note[] {
@@ -305,32 +335,19 @@ class Notekeeper {
       return ok();
     }
 
-    const notes =
+    const notes = this.keepDraft(
       changed === "all"
         ? result.value
-        : this.replaceLoadedNotes(changed, result.value);
-
-    const live: Note[] = [];
-    const trashed: Note[] = [];
-    for (const note of notes) {
-      (isTrashed(note) ? trashed : live).push(note);
-    }
-
-    this.trash = trashed.toSorted(
-      (left, right) => (right.deletedAt ?? 0) - (left.deletedAt ?? 0),
+        : this.replaceLoadedNotes(changed, result.value),
     );
 
-    const draft = this.unsavedEditsPresent ? this.activeNote : null;
-    if (draft) {
-      // Local unsaved edits win, including when a peer deletes or trashes
-      // the note. Its next save will persist the draft (without `deletedAt`)
-      // and notify the other contexts
-      this.notes = [draft, ...live.filter(({ id }) => id !== draft.id)];
-      this.trash = this.trash.filter(({ id }) => id !== draft.id);
-    } else {
-      this.notes = live;
-      if (this.selectedNoteId && !this.activeNote) this.clearSelection();
-    }
+    this.notes = notes.filter((note) => !isTrashed(note));
+    this.trash = notes
+      .filter(isTrashed)
+      .toSorted(
+        (left, right) => (right.deletedAt ?? 0) - (left.deletedAt ?? 0),
+      );
+    if (this.selectedNoteId && !this.activeNote) this.clearSelection();
 
     return ok();
   }
@@ -345,6 +362,21 @@ class Notekeeper {
       ...this.allNotes.filter(({ id }) => !changedIds.has(id)),
       ...stored,
     ].toSorted(compareNewestFirst);
+  }
+
+  /**
+   * Swaps the stored copy of the active note for ours while it has unsaved
+   * edits. If another tab trashed or deleted it, the next save brings it back
+   */
+  private keepDraft(notes: Note[]): Note[] {
+    const draft = this.unsavedEditsPresent ? this.activeNote : null;
+    if (!draft) return notes;
+
+    // Pins are saved separately, so saving an outdated one would undo the change
+    const stored = notes.find(({ id }) => id === draft.id);
+    if (stored) draft.pinIndex = stored.pinIndex;
+
+    return [draft, ...notes.filter(({ id }) => id !== draft.id)];
   }
 
   // Backs off exponentially so a persistent error (e.g. a full quota)

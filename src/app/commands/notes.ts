@@ -1,4 +1,4 @@
-import type { Note } from "@/shared/note";
+import { isPinned, type Note } from "@/shared/note";
 import { notekeeper } from "../notekeeper.svelte";
 import { requestFocusContent, requestFocusTitle } from "../state/editor.svelte";
 import { finePointer } from "../state/layout.svelte";
@@ -33,6 +33,27 @@ export async function openNote(note: Note) {
     setNotesPanelOpen(false);
     if (finePointer.current) requestFocusContent();
   }
+}
+
+/** Puts the note at `index` among the pinned ones, or unpins it when `null` */
+export async function movePin(note: Note, index: number | null) {
+  const action = index === null ? "unpin" : isPinned(note) ? "move" : "pin";
+  const result = await notekeeper.movePin(note.id, index);
+
+  if (result.isErr())
+    void showError(
+      `Couldn't ${action} note`,
+      `Failed to ${action} note. Please try again.`,
+    );
+}
+
+export async function togglePin(note: Note) {
+  await movePin(note, isPinned(note) ? null : 0);
+}
+
+export async function toggleActiveNotePin() {
+  const note = notekeeper.activeNote;
+  if (note !== null) await togglePin(note);
 }
 
 export async function closeActiveNote() {

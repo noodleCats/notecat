@@ -145,34 +145,39 @@ export function saveNote(note: Note): ResultAsync<void, DBError> {
 }
 
 /**
- * Reads a note and writes back `update(note)` in one transaction, so the
- * change applies to the stored copy rather than a stale in-memory one.
- * Skips the write if the note is gone or `update` returns null.
- * Resolves to whether the note was written.
+ * Applies `update` to the stored notes in a single transaction, so changes made
+ * by other tabs aren't overwritten. Notes are skipped if they don't exist or if
+ * `update` returns `null`. Resolves to the IDs of the updated notes.
  */
-function updateStoredNote(
-  noteId: UUIDv4,
+function updateStoredNotes(
+  noteIds: UUIDv4[],
   update: (note: Note) => Note | null,
-): ResultAsync<boolean, DBError> {
+): ResultAsync<UUIDv4[], DBError> {
   return query("update", async (db) => {
     const transaction = db.transaction(NOTES_STORE_NAME, "readwrite");
-    const stored = await transaction.store.get(noteId);
+    const stored = await Promise.all(
+      noteIds.map((noteId) => transaction.store.get(noteId)),
+    );
 
-    const updated = stored && isNote(stored) ? update(stored) : null;
-    if (updated) await transaction.store.put(updated, noteId);
+    const updated = stored
+      .map((note) => (note && isNote(note) ? update(note) : null))
+      .filter((note) => note !== null);
+    await Promise.all(
+      updated.map((note) => transaction.store.put(note, note.id)),
+    );
 
     await transaction.done;
-    return updated !== null;
-  }).andTee((written) => {
-    if (written) notifyNotesChanged([noteId]);
+    return updated.map(({ id }) => id);
+  }).andTee((writtenIds) => {
+    if (writtenIds.length > 0) notifyNotesChanged(writtenIds);
   });
 }
 
 export function trashStoredNote(
   noteId: UUIDv4,
   deletedAt: Timestamp,
-): ResultAsync<boolean, DBError> {
-  return updateStoredNote(noteId, (note) =>
+): ResultAsync<UUIDv4[], DBError> {
+  return updateStoredNotes([noteId], (note) =>
     isTrashed(note) ? null : { ...note, deletedAt },
   );
 }
@@ -180,11 +185,24 @@ export function trashStoredNote(
 export function restoreStoredNote(
   noteId: UUIDv4,
   updatedAt: Timestamp,
-): ResultAsync<boolean, DBError> {
-  return updateStoredNote(noteId, (note) => {
+): ResultAsync<UUIDv4[], DBError> {
+  return updateStoredNotes([noteId], (note) => {
     if (!isTrashed(note)) return null;
+
     const { deletedAt: _, ...restored } = note;
     return { ...restored, updatedAt };
+  });
+}
+
+export function pinStoredNotes(
+  pinIndexes: Map<UUIDv4, number | null>,
+): ResultAsync<UUIDv4[], DBError> {
+  return updateStoredNotes([...pinIndexes.keys()], (note) => {
+    if (isTrashed(note)) return null;
+
+    const { pinIndex: _, ...unpinned } = note;
+    const pinIndex = pinIndexes.get(note.id) ?? null;
+    return pinIndex === null ? unpinned : { ...unpinned, pinIndex };
   });
 }
 

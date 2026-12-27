@@ -96,6 +96,10 @@
   --default-transition-duration: 0s;
 }
 
+:root.dragging * {
+  cursor: grabbing !important;
+}
+
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
 

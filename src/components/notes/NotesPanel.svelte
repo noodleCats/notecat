@@ -12,7 +12,7 @@
     setNotesPanelOpen,
   } from "@/app/state/panel.svelte";
   import { searchNotes } from "@/lib/search";
-  import type { Note } from "@/shared/note";
+  import { pinnedFirst, type Note } from "@/shared/note";
   import NoteList from "@/components/notes/NoteList.svelte";
   import NotesFooter from "@/components/notes/NotesFooter.svelte";
   import NotesSearch from "@/components/notes/NotesSearch.svelte";
@@ -47,7 +47,8 @@
   }
 
   const listItems = $derived(
-    found?.results ?? notekeeper.notes.map((note) => toListItem(note)),
+    found?.results ??
+      pinnedFirst(notekeeper.notes).map((note) => toListItem(note)),
   );
   const remaining = $derived(
     found === null ? 0 : found.total - found.results.length,

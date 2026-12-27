@@ -1,5 +1,12 @@
-import { getInvalidNoteFields, isNote } from "@/shared/note";
+import {
+  arrangePins,
+  getInvalidNoteFields,
+  isNote,
+  pinnedFirst,
+  type Note,
+} from "@/shared/note";
 import { MAX_VALID_TIMESTAMP_MS } from "@/shared/timestamp";
+import type { UUIDv4 } from "@/shared/uuid";
 import { describe, expect, it } from "vitest";
 
 const validNote = {
@@ -27,10 +34,21 @@ describe("isNote", () => {
     expect(isNote({ ...validNote, deletedAt: 1790240200000 })).toBe(true);
   });
 
+  it("accepts a pinned note", () => {
+    expect(isNote({ ...validNote, pinIndex: 0 })).toBe(true);
+  });
+
   it.each([-1, NaN, "1790240200000", null])(
-    "rejects an invalid deletedAt %j",
-    (deletedAt) => {
-      expect(isNote({ ...validNote, deletedAt })).toBe(false);
+    "rejects a `deletedAt` of %j",
+    (value) => {
+      expect(isNote({ ...validNote, deletedAt: value })).toBe(false);
+    },
+  );
+
+  it.each([-1, 0.5, NaN, Infinity, "0", null])(
+    "rejects a `pinIndex` of %j",
+    (value) => {
+      expect(isNote({ ...validNote, pinIndex: value })).toBe(false);
     },
   );
 
@@ -84,6 +102,62 @@ describe("isNote", () => {
         expect(isNote({ ...validNote, [field]: value })).toBe(false);
       },
     );
+  });
+});
+
+const note = (id: string, pinIndex?: number) =>
+  ({ ...validNote, id, pinIndex }) as Note;
+
+const idsOf = (notes: Note[]) => notes.map(({ id }) => id).join("");
+
+describe("pinnedFirst", () => {
+  it("puts pinned notes on top, in the order of their indexes", () => {
+    const notes = [note("b"), note("d", 1), note("a"), note("c", 0)];
+    expect(idsOf(pinnedFirst(notes))).toBe("cdba");
+  });
+
+  it("orders pins that share an index the same way every time", () => {
+    const notes = [note("c", 1), note("b", 0), note("a", 0)];
+    expect(idsOf(pinnedFirst(notes))).toBe("abc");
+    expect(idsOf(pinnedFirst(notes.toReversed()))).toBe("abc");
+  });
+
+  it("leaves the given notes in place", () => {
+    const notes = [note("a"), note("b", 0)];
+    pinnedFirst(notes);
+    expect(idsOf(notes)).toBe("ab");
+  });
+});
+
+const arrange = (pins: Note[], id: string, index: number | null) =>
+  Object.fromEntries(arrangePins(pins, id as UUIDv4, index));
+
+describe("arrangePins", () => {
+  const pins = [note("a", 0), note("b", 1), note("c", 2)];
+
+  it("makes room for a newly pinned note", () => {
+    expect(arrange([], "x", 0)).toEqual({ x: 0 });
+    expect(arrange(pins, "x", 0)).toEqual({ x: 0, a: 1, b: 2, c: 3 });
+    expect(arrange(pins, "x", 2)).toEqual({ x: 2, c: 3 });
+    expect(arrange(pins, "x", 3)).toEqual({ x: 3 });
+  });
+
+  it("only changes the pins that move", () => {
+    expect(arrange(pins, "c", 0)).toEqual({ c: 0, a: 1, b: 2 });
+    expect(arrange(pins, "a", 1)).toEqual({ b: 0, a: 1 });
+  });
+
+  it("changes nothing when a pin stays where it is", () => {
+    expect(arrange(pins, "b", 1)).toEqual({});
+  });
+
+  it("unpins without touching the others", () => {
+    expect(arrange(pins, "b", null)).toEqual({ b: null });
+  });
+
+  it("clears up gaps and shared indexes", () => {
+    const uneven = [note("a", 0), note("b", 0), note("c", 5)];
+    expect(arrange(uneven, "c", 1)).toEqual({ c: 1, b: 2 });
   });
 });
 

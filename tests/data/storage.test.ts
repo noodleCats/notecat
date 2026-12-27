@@ -157,3 +157,49 @@ describe("mergeNotes", () => {
     expect(records.get(OLDER_ID)).toEqual(backup);
   });
 });
+
+async function pin(indexes: Record<string, number | null>) {
+  const { pinStoredNotes } = await import("@/data/storage");
+  return pinStoredNotes(
+    new Map(Object.entries(indexes)) as Map<UUIDv4, number | null>,
+  );
+}
+
+describe("pinStoredNotes", () => {
+  it("pins and unpins without counting as an edit", async () => {
+    const note = storedNote(OLDER_ID, 1);
+    records.set(OLDER_ID, note);
+
+    await pin({ [OLDER_ID]: 5 });
+    expect(records.get(OLDER_ID)).toEqual({ ...note, pinIndex: 5 });
+
+    await pin({ [OLDER_ID]: null });
+    expect(records.get(OLDER_ID)).toStrictEqual(note);
+  });
+
+  it("gives each note its own index", async () => {
+    const older = { ...storedNote(OLDER_ID, 1), pinIndex: 5 };
+    const newer = storedNote(NEWER_ID, 2);
+    records.set(OLDER_ID, older);
+    records.set(NEWER_ID, newer);
+
+    await pin({ [OLDER_ID]: 9, [NEWER_ID]: 5 });
+
+    expect(records.get(OLDER_ID)).toEqual({ ...older, pinIndex: 9 });
+    expect(records.get(NEWER_ID)).toEqual({ ...newer, pinIndex: 5 });
+  });
+
+  it("leaves out notes that were trashed or deleted in the meantime", async () => {
+    const trashed = { ...storedNote(OLDER_ID, 1), deletedAt: 3 };
+    const note = storedNote(NEWER_ID, 2);
+    records.set(OLDER_ID, trashed);
+    records.set(NEWER_ID, note);
+
+    const written = await pin({ [OLDER_ID]: 7, [BROKEN_ID]: 6, [NEWER_ID]: 5 });
+
+    expect(written.unwrapOr(null)).toEqual([NEWER_ID]);
+    expect(records.get(OLDER_ID)).toEqual(trashed);
+    expect(records.has(BROKEN_ID)).toBe(false);
+    expect(records.get(NEWER_ID)).toEqual({ ...note, pinIndex: 5 });
+  });
+});

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
+  import Pin from "@lucide/svelte/icons/pin";
   import type { Timestamp } from "@/shared/timestamp";
   import type { TextRange } from "@/lib/search";
   import Highlight from "@/components/ui/Highlight.svelte";
@@ -15,10 +16,14 @@
     /** Describes the timestamp in its tooltip, e.g. "Edited" */
     timestampLabel: string;
     active?: boolean;
+    /** Shows a pin icon, for lists that don't group pinned notes */
+    pinned?: boolean;
     /** Secondary rows (e.g. trashed notes) recede behind live ones */
     dimmed?: boolean;
     /** `NoteRowAction`s, revealed on hover/focus in place of the timestamp */
     actions: Snippet;
+    held?: boolean;
+    heldIcon?: Snippet;
   }
 
   let {
@@ -29,8 +34,11 @@
     timestamp,
     timestampLabel,
     active = false,
+    pinned = false,
     dimmed = false,
     actions,
+    held = false,
+    heldIcon,
     class: className,
     ...rest
   }: Props = $props();
@@ -39,14 +47,20 @@
 <div
   {...rest}
   class={[
-    "row rounded-md p-2.5 transition-colors",
-    active
-      ? "bg-active"
-      : "hover:bg-hover focus-visible:bg-hover has-focus-visible:bg-hover",
+    "row rounded-md p-2.5 transition-[background-color,box-shadow]",
+    // Backgrounds must be opaque, since rows can overlap while they move
+    held
+      ? "z-3 bg-surface-hover shadow-lg ring-1 shadow-black/30 ring-(--border-color-default)"
+      : active
+        ? "bg-active"
+        : "bg-surface hover:bg-hover focus-visible:bg-hover has-focus-visible:bg-hover",
     className,
   ]}
 >
   <div class="flex items-center gap-2">
+    {#if held}
+      {@render heldIcon?.()}
+    {/if}
     <p
       class={[
         "min-w-0 flex-1 truncate",
@@ -61,9 +75,15 @@
         Untitled
       {/if}
     </p>
-    <!-- Timestamp and actions share one slot, so hovering never reflows -->
-    <div class="relative flex shrink-0 items-center justify-end">
-      <div class="age flex">
+    <!-- Timestamp and actions share one slot, so hovering never reflows.
+    It fits two actions, so they don't cover the title -->
+    <div class="relative flex min-w-11 shrink-0 items-center justify-end">
+      <div class="age flex items-center gap-1.5">
+        {#if pinned}
+          <span class="flex text-icon" role="img" aria-label="Pinned">
+            <Pin size={12} class="fill-current" />
+          </span>
+        {/if}
         <RelativeTime
           {timestamp}
           label={timestampLabel}
@@ -71,9 +91,11 @@
           class="text-xs text-tertiary tabular-nums"
         />
       </div>
-      <div class="actions absolute right-0 flex">
-        {@render actions()}
-      </div>
+      {#if !held}
+        <div class="actions absolute right-0 flex">
+          {@render actions()}
+        </div>
+      {/if}
     </div>
   </div>
   {#if preview}
