@@ -1,5 +1,7 @@
 <script lang="ts">
   import CircleArrowUp from "@lucide/svelte/icons/circle-arrow-up";
+  import { prefersReducedMotion } from "svelte/motion";
+  import { fade } from "svelte/transition";
   import { saveAndUpdate } from "@/app/commands/edits";
   import { isDockHidden } from "@/app/state/dock.svelte";
 </script>
@@ -16,6 +18,7 @@ On phones, there's only room above it, where open panels cover the button -->
   ]}
   title="Reload to get the latest version"
   onclick={saveAndUpdate}
+  in:fade={{ duration: prefersReducedMotion.current ? 0 : 150 }}
 >
   <CircleArrowUp size={16} />
   <!-- Between phones and desktops, the label may not fit next to the dock -->
