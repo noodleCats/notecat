@@ -48,8 +48,8 @@
   }
 
   function resizeTextarea() {
-    // The preview hides the textarea, which leaves no height to measure
-    if (!textarea || textarea.hidden) return;
+    // The preview sets the field's height instead. Leaving it calls this again
+    if (!textarea || editorState.previewing) return;
 
     const scrollTop = editor.scrollTop;
     textarea.style.height = "0px";
@@ -298,25 +298,28 @@
         </div>
       {/if}
 
-      <!-- Hidden instead of removed in the preview, to keep the undo history -->
-      <textarea
-        bind:this={textarea}
-        hidden={editorState.previewing}
-        class={[
-          "block w-full resize-none overflow-hidden pb-[50vh] wrap-break-word whitespace-pre-wrap outline-none",
-          "selection:bg-inverse selection:text-inverse placeholder:text-secondary",
-        ]}
-        {onselectionchange}
-        onfocus={() => updateTextareaFocused(true)}
-        onblur={() => updateTextareaFocused(false)}
-        id="textarea"
-        value={note.content}
-        oninput={(event) => {
-          notekeeper.updateActiveNote("content", event.currentTarget.value);
-          resizeTextarea();
-        }}
-        spellcheck={editorState.spellcheck}
-        placeholder="Write your notes here..."></textarea>
+      <!-- Only made invisible in the preview, to keep the undo history. Firefox
+      clears it on changes that rebuild the textarea's layout, like
+      `display: none` or `overflow: hidden` on a parent -->
+      <div class={[editorState.previewing && "invisible h-0 overflow-clip"]}>
+        <textarea
+          bind:this={textarea}
+          class={[
+            "block w-full resize-none overflow-hidden pb-[50vh] wrap-break-word whitespace-pre-wrap outline-none",
+            "selection:bg-inverse selection:text-inverse placeholder:text-secondary",
+          ]}
+          {onselectionchange}
+          onfocus={() => updateTextareaFocused(true)}
+          onblur={() => updateTextareaFocused(false)}
+          id="textarea"
+          value={note.content}
+          oninput={(event) => {
+            notekeeper.updateActiveNote("content", event.currentTarget.value);
+            resizeTextarea();
+          }}
+          spellcheck={editorState.spellcheck}
+          placeholder="Write your notes here..."></textarea>
+      </div>
     </div>
   </div>
 
