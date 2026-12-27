@@ -67,6 +67,12 @@ const safeOpen = ResultAsync.fromThrowable(
       upgrade(database, oldVersion) {
         if (oldVersion < 1) database.createObjectStore(NOTES_STORE_NAME);
       },
+      // The browser can close the connection by itself, e.g. after a disk error.
+      // It can't be used again after that, so the next query opens a new one
+      terminated() {
+        console.warn("The notes database was closed by the browser");
+        db = null;
+      },
     }),
   (cause) => new DBError({ type: "open-failed", cause }),
 );
