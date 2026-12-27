@@ -3,6 +3,7 @@
   import { cubicOut } from "svelte/easing";
   import { prefersReducedMotion } from "svelte/motion";
   import { scale } from "svelte/transition";
+  import { isDockHidden } from "@/app/state/dock.svelte";
   import { time } from "@/app/state/time.svelte";
   import {
     formatByteSize,
@@ -37,6 +38,10 @@
 
   let open = $state(false);
   let root: HTMLDivElement;
+
+  $effect(() => {
+    if (isDockHidden()) open = false;
+  });
 
   const duration = () => (prefersReducedMotion.current ? 0 : 120);
 

@@ -4,11 +4,15 @@ import {
   editorState,
   requestFocusContent,
   setByteSizeShown,
+  setPreviewing,
   toggleEditorFont,
   toggleEditorSpellcheck,
 } from "../state/editor.svelte";
+import { finePointer } from "../state/layout.svelte";
+import { loadMarkdownRenderer } from "../state/markdown.svelte";
 import { setNotesPanelOpen, notesPanelState } from "../state/panel.svelte";
 import { openNote } from "./notes";
+import { showError } from "./shared";
 import QuickSwitcher from "@/components/dialogs/QuickSwitcher.svelte";
 import About from "@/components/dialogs/About.svelte";
 import KeyboardShortcuts from "@/components/dialogs/KeyboardShortcuts.svelte";
@@ -42,6 +46,30 @@ export function toggleMonospace() {
 
 export function toggleSpellcheck() {
   toggleEditorSpellcheck();
+}
+
+export async function toggleMarkdownPreview() {
+  if (notekeeper.activeNote === null) return;
+
+  if (editorState.previewing) {
+    setPreviewing(false);
+    // Focusing the text field on a touchscreen would open the keyboard
+    if (finePointer.current) requestFocusContent();
+    return;
+  }
+
+  try {
+    await loadMarkdownRenderer();
+  } catch (error) {
+    console.error("Failed to load the Markdown renderer:", error);
+    await showError(
+      "Couldn't show preview",
+      "Failed to load the Markdown preview. Please try again.",
+    );
+    return;
+  }
+  setPreviewing(true);
+  requestFocusContent();
 }
 
 export function toggleByteSize() {

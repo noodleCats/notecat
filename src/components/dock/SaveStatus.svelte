@@ -2,9 +2,7 @@
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
   import { notekeeper } from "@/app/notekeeper.svelte";
 
-  const failing = $derived(
-    notekeeper.unsavedEditsPresent && notekeeper.failingToSave,
-  );
+  const failing = $derived(notekeeper.failingToSave);
 </script>
 
 <!-- Kept mounted so screen readers announce the failure when it appears -->

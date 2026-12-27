@@ -5,6 +5,7 @@ import "@/app.css";
 import { Result, ResultAsync } from "neverthrow";
 import { mount } from "svelte";
 import { init } from "@/app/notekeeper.svelte";
+import { loadMarkdownRenderer } from "./app/state/markdown.svelte";
 import { updateState } from "./app/state/update.svelte";
 import { configureServiceWorker } from "@/data/updates";
 import App from "@/views/App.svelte";
@@ -64,6 +65,11 @@ function launch(): ResultAsync<void, Error> {
     .andThen(safeMountApp);
 }
 
+function preloadLazyModules() {
+  // Import failures are left to the features, which try again when needed
+  void Promise.allSettled([loadMarkdownRenderer(), import("@/lib/zip")]);
+}
+
 void safeConfigureServiceWorker((apply) => {
   updateState.apply = apply;
 }).orTee((error) =>
@@ -71,6 +77,7 @@ void safeConfigureServiceWorker((apply) => {
 );
 
 await launch()
+  .andTee(preloadLazyModules)
   .orTee((error) => console.error("Failed to start:", error))
   .orElse(safeMountErrorScreen)
   .match(window.hideLoader, (error) => {

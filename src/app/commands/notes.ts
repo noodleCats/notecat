@@ -1,6 +1,10 @@
 import { isPinned, type Note } from "@/shared/note";
 import { notekeeper } from "../notekeeper.svelte";
-import { requestFocusContent, requestFocusTitle } from "../state/editor.svelte";
+import {
+  requestFocusContent,
+  requestFocusTitle,
+  setPreviewing,
+} from "../state/editor.svelte";
 import { finePointer } from "../state/layout.svelte";
 import { setNotesPanelOpen, notesPanelState } from "../state/panel.svelte";
 import { settleEdits } from "./edits";
@@ -20,6 +24,8 @@ export async function createNoteAndFocus() {
 
   // It closes itself when it loses focus, but it might not have had it
   setNotesPanelOpen(false);
+  // There's nothing to preview in a new note, only to write
+  setPreviewing(false);
   requestFocusTitle();
 }
 

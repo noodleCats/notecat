@@ -20,6 +20,7 @@ export const editorState = $state({
     end: -1,
   },
   textareaFocused: false,
+  previewing: false,
 });
 
 export function requestFocusTitle() {
@@ -58,6 +59,10 @@ export function getScrollPosition(noteId: UUIDv4): number {
 
 export function saveScrollPosition(noteId: UUIDv4, position: number) {
   variables.scrollPosition(noteId).set(position);
+}
+
+export function setPreviewing(previewing: boolean) {
+  editorState.previewing = previewing;
 }
 
 export function setByteSizeShown(shown: boolean) {

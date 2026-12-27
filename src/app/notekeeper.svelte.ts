@@ -61,7 +61,9 @@ class Notekeeper {
     this.notes.find((note) => note.id === this.selectedNoteId) ?? null,
   );
   public unsavedEditsPresent = $state(false);
-  public failingToSave = $derived(this.consecutiveSaveFailures > 0);
+  public failingToSave = $derived(
+    this.unsavedEditsPresent && this.consecutiveSaveFailures > 0,
+  );
   public byteSize = $derived.by(() => this.measureAllNotes());
 
   start(): ResultAsync<void, DBError> {

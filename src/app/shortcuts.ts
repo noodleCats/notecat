@@ -2,6 +2,7 @@ import { closeActiveNote, createNoteAndFocus } from "./commands/notes";
 import {
   openQuickSwitcher,
   returnToNote,
+  toggleMarkdownPreview,
   toggleMonospace,
   toggleNotesPanel,
   toggleSpellcheck,
@@ -23,6 +24,12 @@ export const shortcuts = {
     description: "Close note",
     alt: true,
     action: closeActiveNote,
+  },
+  markdownPreview: {
+    key: "P",
+    description: "Toggle Markdown preview",
+    alt: true,
+    action: toggleMarkdownPreview,
   },
   monospace: {
     key: "M",
