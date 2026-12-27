@@ -13,7 +13,7 @@
 
 <button
   type="button"
-  class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-icon transition-colors hover:bg-surface-hover hover:text-icon-hover"
+  class="flex h-10 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-icon transition-colors hover:bg-surface-hover hover:text-icon-hover"
   title="{label} ({formatShortcut(shortcuts.markdownPreview)})"
   aria-label={label}
   aria-keyshortcuts={toAriaKeyshortcuts(shortcuts.markdownPreview)}

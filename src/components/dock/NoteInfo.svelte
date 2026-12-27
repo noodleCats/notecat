@@ -74,7 +74,7 @@
   <button
     type="button"
     class={[
-      "flex size-10 cursor-pointer items-center justify-center rounded-xl transition-colors hover:bg-surface-hover hover:text-icon-hover",
+      "flex h-10 w-8 cursor-pointer items-center justify-center rounded-xl transition-colors hover:bg-surface-hover hover:text-icon-hover",
       open ? "bg-surface-hover text-icon-hover" : "text-icon",
     ]}
     title="Note info"

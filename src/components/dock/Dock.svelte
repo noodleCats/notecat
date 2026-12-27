@@ -69,12 +69,21 @@ this checks where the focus goes instead -->
     ]}
   >
     <MainMenu />
+    <div
+      class={[
+        "flex min-w-0 items-center",
+        activeNote !== null && "-mr-px -ml-0.5",
+      ]}
+    >
+      {#if activeNote !== null}
+        <PreviewToggle />
+      {/if}
+      <NotesToggle bind:element={notesToggle} />
+      {#if activeNote !== null}
+        <NoteInfo note={activeNote} />
+      {/if}
+    </div>
     {#if activeNote !== null}
-      <PreviewToggle />
-    {/if}
-    <NotesToggle bind:element={notesToggle} />
-    {#if activeNote !== null}
-      <NoteInfo note={activeNote} />
       <SaveStatus />
     {/if}
     {#if updateState.apply}
