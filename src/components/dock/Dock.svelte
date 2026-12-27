@@ -86,11 +86,12 @@ this checks where the focus goes instead -->
     {#if activeNote !== null}
       <SaveStatus />
     {/if}
-    {#if updateState.apply}
-      <UpdateButton />
-    {/if}
     <NewNoteButton />
   </div>
+
+  {#if updateState.apply}
+    <UpdateButton />
+  {/if}
 
   <!-- Sits below the dock, so that the counts don't resize it -->
   {#if activeNote !== null}
