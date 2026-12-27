@@ -2,7 +2,7 @@
 
 a minimal, local-first note taking app in your browser
 
-<img width="2054" height="1462" alt="image" src="https://github.com/user-attachments/assets/d57fd2e0-ffe0-4a19-8a9b-4cc81b4c67be" />
+<img width="2144" height="1686" alt="image" src="https://github.com/user-attachments/assets/aafa25cd-eed3-438e-80b0-1286f7d2128d" />
 
 ## Usage
 
