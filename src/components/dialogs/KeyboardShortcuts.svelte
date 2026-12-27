@@ -41,26 +41,35 @@
   </dl>
 {/snippet}
 
-{#snippet heading(text: string)}
-  <h3 class="mt-4 mb-2 text-sm font-medium text-secondary">{text}</h3>
+{#snippet section(title: string, items: ShortcutInfo[])}
+  <section>
+    <h3 class="mb-2 text-sm font-medium text-secondary">{title}</h3>
+    {@render list(items)}
+  </section>
 {/snippet}
 
 <Dialog
   aria-labelledby={titleId}
   ondismiss={() => close()}
   onopen={() => closeButton?.focus()}
-  class="flex max-h-[calc(100%-2rem)] w-full max-w-sm flex-col bg-base p-6"
+  class="flex max-h-[calc(100%-2rem)] w-full max-w-sm flex-col bg-base p-6 md:max-w-3xl"
 >
   <h2 id={titleId} class="text-xl font-semibold text-primary">
     Keyboard shortcuts
   </h2>
 
-  <div class="mt-4 min-h-0 overflow-y-auto">
-    {@render list(Object.values<Shortcut>(shortcuts))}
-    {@render heading("In the note list")}
-    {@render list(NOTE_LIST_SHORTCUTS)}
-    {@render heading("In the trash")}
-    {@render list(TRASH_SHORTCUTS)}
+  <div class="mt-4 grid min-h-0 gap-x-6 gap-y-4 overflow-y-auto md:grid-cols-2">
+    <section>
+      <!-- Only needed to line up with the headings in the second column -->
+      <h3 class="mb-2 text-sm font-medium text-secondary max-md:hidden">
+        General
+      </h3>
+      {@render list(Object.values<Shortcut>(shortcuts))}
+    </section>
+    <div class="flex flex-col gap-4">
+      {@render section("In the note list", NOTE_LIST_SHORTCUTS)}
+      {@render section("In the trash", TRASH_SHORTCUTS)}
+    </div>
   </div>
 
   <div class="mt-6 flex justify-end">
