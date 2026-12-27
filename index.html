@@ -14,6 +14,7 @@
       content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
     />
     <meta name="description" content="A minimal, local-first note-taking app" />
+    <meta name="theme-color" content="#101010" />
     <title>Notecat</title>
     <link rel="canonical" href="https://notecat.page/" />
     <meta property="og:type" content="website" />
@@ -43,8 +44,9 @@
       content="The Notecat logo next to the word notecat and the tagline a cat that notes"
     />
     <script>
-      // Mirrors resolveTheme() in src/app/state/theme.svelte.ts, so the
-      // first paint is already in the right theme
+      // Mirrors resolveTheme() and THEME_COLORS in
+      // src/app/state/theme.svelte.ts, so the first paint is already in the
+      // right theme
       (() => {
         let preference = null;
         try {
@@ -55,6 +57,9 @@
           (preference !== "dark" &&
             matchMedia("(prefers-color-scheme: light)").matches);
         document.documentElement.dataset.theme = light ? "light" : "dark";
+        document.querySelector('meta[name="theme-color"]').content = light
+          ? "#ffffff"
+          : "#101010";
       })();
     </script>
     <style>
