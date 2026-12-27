@@ -28,8 +28,15 @@ describe("sanitizeFilenamePart", () => {
 });
 
 describe("titleFromFilename", () => {
-  it("strips the .txt extension in any case", () => {
+  it("strips text and Markdown extensions in any case", () => {
     expect(titleFromFilename("Groceries.TXT")).toBe("Groceries");
+    expect(titleFromFilename("README.md")).toBe("README");
+    expect(titleFromFilename("Ideas.Markdown")).toBe("Ideas");
+  });
+
+  it("strips only the last extension, and leaves unknown ones", () => {
+    expect(titleFromFilename("notes.md.txt")).toBe("notes.md");
+    expect(titleFromFilename("v1.2")).toBe("v1.2");
   });
 
   it("drops folders from zip paths", () => {

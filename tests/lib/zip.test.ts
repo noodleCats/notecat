@@ -26,10 +26,11 @@ describe("createTextZip", () => {
 });
 
 describe("readTextZip", () => {
-  it("keeps only .txt files, skipping folders and macOS metadata", () => {
+  it("keeps only text and Markdown files, skipping folders and macOS metadata", () => {
     const archive = zipSync({
       "notes/": new Uint8Array(),
       "notes/Ideas.TXT": strToU8("ideas"),
+      "notes/Plans.md": strToU8("# Plans"),
       "notes/image.png": new Uint8Array([1, 2, 3]),
       "notes/.hidden.txt": strToU8("hidden"),
       "__MACOSX/notes/Ideas.TXT": strToU8("metadata"),
@@ -37,6 +38,7 @@ describe("readTextZip", () => {
 
     expect(readTextZip(archive)).toEqual([
       { name: "notes/Ideas.TXT", content: "ideas" },
+      { name: "notes/Plans.md", content: "# Plans" },
     ]);
   });
 

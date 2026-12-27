@@ -1,4 +1,5 @@
 import { type Zippable, strToU8, unzipSync, zipSync } from "fflate";
+import { hasTextExtension } from "./filename";
 
 export interface TextFile {
   name: string;
@@ -38,12 +39,12 @@ function isTextEntry(path: string): boolean {
   if (segments.includes("__MACOSX")) return false;
 
   const basename = segments.at(-1) ?? "";
-  return !basename.startsWith(".") && /\.txt$/iu.test(basename);
+  return !basename.startsWith(".") && hasTextExtension(basename);
 }
 
 /**
- * Reads the `.txt` files out of a zip archive, ignoring everything else.
- * Throws if the data isn't a readable zip
+ * Reads the text and Markdown files out of a zip archive, ignoring everything
+ * else. Throws if the data isn't a readable zip
  */
 export function readTextZip(data: Uint8Array): TextFile[] {
   const entries = unzipSync(data, { filter: ({ name }) => isTextEntry(name) });

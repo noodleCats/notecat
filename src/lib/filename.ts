@@ -1,4 +1,9 @@
 const MAX_FILENAME_PART_LENGTH = 64;
+const TEXT_EXTENSION_REGEX = /\.(?:txt|md|markdown)$/iu;
+
+export function hasTextExtension(filename: string): boolean {
+  return TEXT_EXTENSION_REGEX.test(filename);
+}
 
 export function sanitizeFilenamePart(value: string): string {
   const sanitized = Array.from(value.trim())
@@ -13,7 +18,7 @@ export function sanitizeFilenamePart(value: string): string {
 
 export function titleFromFilename(filename: string): string {
   const basename = filename.split(/[/\\]/u).at(-1) ?? "";
-  const title = basename.replace(/\.txt$/iu, "").trim();
+  const title = basename.replace(TEXT_EXTENSION_REGEX, "").trim();
   return title || "Untitled";
 }
 

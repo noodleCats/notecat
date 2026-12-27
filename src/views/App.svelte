@@ -5,6 +5,7 @@
   import { disableTransitionsOnResize } from "@/app/state/layout.svelte";
   import { setTickInterval } from "@/app/state/time.svelte";
   import { closeDialog, dialogState } from "@/app/state/dialog.svelte";
+  import DropTarget from "@/components/DropTarget.svelte";
   import Dock from "@/components/dock/Dock.svelte";
   import Editor from "@/components/editor/Editor.svelte";
   import Print from "@/components/editor/Print.svelte";
@@ -41,6 +42,7 @@
       <Empty />
     {/if}
     <Dock />
+    <DropTarget />
 
     {#if dialogState.current}
       {const ActiveDialog = $derived(dialogState.current.component)}

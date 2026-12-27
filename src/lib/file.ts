@@ -1,3 +1,16 @@
+import { hasTextExtension } from "./filename";
+
+const TEXT_FILE_TYPES = new Set(["text/plain", "text/markdown"]);
+
+export function isZipFile(file: File): boolean {
+  // Windows reports zips as `application/x-zip-compressed`
+  return /\.zip$/iu.test(file.name) || /zip/u.test(file.type);
+}
+
+export function isTextFile(file: File): boolean {
+  return hasTextExtension(file.name) || TEXT_FILE_TYPES.has(file.type);
+}
+
 export function downloadFile(file: Blob, filename: string) {
   const url = URL.createObjectURL(file);
   const anchor = document.createElement("a");
