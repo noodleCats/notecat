@@ -116,6 +116,9 @@
   }
 
   function onscroll() {
+    // A last scroll event can arrive after the editor has closed
+    if (!editor) return;
+
     saveScrollPosition(noteId, editor.scrollTop);
     setScrollingDown(
       scrollDirection.update(

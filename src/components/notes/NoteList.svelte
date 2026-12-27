@@ -400,7 +400,7 @@
   id="note-list"
   tabindex="-1"
   bind:this={list}
-  onscroll={() => (scrolled = list.scrollTop > 0)}
+  onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
   {onfocusin}
   {onkeydown}
   {onpointerdown}
