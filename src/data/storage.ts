@@ -284,3 +284,20 @@ export function mergeNotes(notes: Note[]): ResultAsync<void, DBError> {
     })
     .map(() => undefined);
 }
+
+/**
+ * Deletes every stored note, even malformed ones, and stores the given ones
+ * instead. Uses a single transaction, so a failure leaves the old notes intact
+ */
+export function replaceAllNotes(notes: Note[]): ResultAsync<void, DBError> {
+  return query("replaceAll", async (db) => {
+    const transaction = db.transaction(NOTES_STORE_NAME, "readwrite");
+
+    await Promise.all([
+      transaction.store.clear(),
+      ...notes.map((note) => transaction.store.put(note, note.id)),
+    ]);
+
+    await transaction.done;
+  }).andTee(() => notifyNotesChanged("all"));
+}

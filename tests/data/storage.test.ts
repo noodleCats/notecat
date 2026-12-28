@@ -19,6 +19,7 @@ vi.mock("@/data/db", async (importOriginal) => ({
           put: async (value: unknown, key: string) => {
             records.set(key, value);
           },
+          clear: async () => records.clear(),
         },
         done: Promise.resolve(),
       }),
@@ -155,6 +156,21 @@ describe("mergeNotes", () => {
     await merge(backup);
 
     expect(records.get(OLDER_ID)).toEqual(backup);
+  });
+});
+
+describe("replaceAllNotes", () => {
+  it("leaves only the given notes, even if the stored ones are newer", async () => {
+    const backup = [storedNote(OLDER_ID, 1)];
+    records.set(OLDER_ID, storedNote(OLDER_ID, 5));
+    records.set(NEWER_ID, { ...storedNote(NEWER_ID, 2), deletedAt: 3 });
+    records.set(BROKEN_ID, { title: "Secret title", content: 123 });
+    const { replaceAllNotes } = await import("@/data/storage");
+
+    const result = await replaceAllNotes(backup as Note[]);
+
+    expect(result.isOk()).toBe(true);
+    expect([...records.values()]).toEqual(backup);
   });
 });
 

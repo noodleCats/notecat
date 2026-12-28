@@ -3,6 +3,7 @@ import { downloadFile, pickFile } from "@/lib/file";
 import { formatFilenameDate } from "@/lib/filename";
 import { notekeeper } from "../notekeeper.svelte";
 import { openDialog } from "../state/dialog.svelte";
+import { settleEdits } from "./edits";
 import { countNotes, showError } from "./shared";
 import Modal from "@/components/dialogs/Modal.svelte";
 
@@ -17,21 +18,48 @@ export async function backUpAllNotes() {
 async function confirmRestoreBackup(notes: Note[], fileName: string) {
   const choice = await openDialog(Modal, {
     title: "Restore from backup?",
-    content: `Restore ${countNotes(notes.length)} from '${fileName}'? They will be merged with your existing notes. If a note is in both, the most recently changed version is kept.`,
+    content: `'${fileName}' has ${countNotes(notes.length)}. Merge with your existing notes, or replace them?`,
     buttons: [
       { id: "cancel", label: "Cancel" },
-      { id: "restore", label: "Restore" },
+      { id: "replace", label: "Replace", variant: "danger" },
+      { id: "merge", label: "Merge" },
     ],
   });
 
-  if (choice !== "restore") return;
+  if (choice === "merge") await mergeBackup(notes);
+  else if (choice === "replace") await requestReplaceNotes(notes);
+}
 
+async function mergeBackup(notes: Note[]) {
   const result = await notekeeper.mergeNotes(notes);
-  if (result.isErr())
-    await showError(
-      "Restore failed",
-      "Failed to restore notes. Please try again.",
-    );
+  if (result.isErr()) await showRestoreError();
+}
+
+async function requestReplaceNotes(notes: Note[]) {
+  const existingCount = notekeeper.allNotes.length;
+  if (existingCount > 0) {
+    const choice = await openDialog(Modal, {
+      title: "Replace all notes?",
+      content: `${countNotes(existingCount)} will be permanently deleted, including the trash.`,
+      buttons: [
+        { id: "cancel", label: "Cancel" },
+        { id: "replace", label: "Replace all", variant: "danger" },
+      ],
+    });
+    if (choice !== "replace") return;
+  }
+
+  if (!(await settleEdits())) return;
+
+  const result = await notekeeper.replaceNotes(notes);
+  if (result.isErr()) await showRestoreError();
+}
+
+async function showRestoreError() {
+  await showError(
+    "Restore failed",
+    "Failed to restore notes. Please try again.",
+  );
 }
 
 export async function restoreFromBackup() {

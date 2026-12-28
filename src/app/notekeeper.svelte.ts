@@ -16,6 +16,7 @@ import {
   getNotes,
   mergeNotes,
   pinStoredNotes,
+  replaceAllNotes,
   requestPersistentStorageOnce,
   restoreStoredNote,
   saveNote,
@@ -194,6 +195,21 @@ class Notekeeper {
           .orTee((error) => console.error("Failed to merge notes:", error)),
       )
       .andThen(() => this.refreshNotes(notes.map(({ id }) => id)));
+  }
+
+  /** Deletes every note, including the trash, and stores the given ones instead */
+  replaceNotes(notes: Note[]): ResultAsync<void, DBError> {
+    return (
+      this.flushEdits()
+        // Deselect before replacing so a new edit can't bring the old note back
+        .map(() => this.clearSelection())
+        .andThen(() =>
+          replaceAllNotes(notes)
+            .andTee(requestPersistentStorageOnce)
+            .orTee((error) => console.error("Failed to replace notes:", error)),
+        )
+        .andThen(() => this.refreshNotes("all"))
+    );
   }
 
   updateActiveNote(field: EditableField, value: string): void {
